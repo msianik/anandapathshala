@@ -33,9 +33,13 @@ import {
   Eye,
   Scissors,
   FileText,
+  FileBadge,
+  Award,
+  FileOutput,
 } from 'lucide-react';
 import { OfficialStudentIdCardFront } from './OfficialStudentIdCardFront';
 import { downloadStudentIdCardImage } from '../utils/studentIdCardImageGenerator';
+import { AcademicCertificatesPanel, AcademicCardDocType } from './AcademicCertificatesPanel';
 
 export interface StudentIdCardModuleProps {
   students: Student[];
@@ -61,6 +65,7 @@ export const StudentIdCardModule: React.FC<StudentIdCardModuleProps> = ({
   );
 
   // View Options
+  const [activeDocTab, setActiveDocTab] = useState<'id_card' | AcademicCardDocType>('id_card');
   const [viewMode, setViewMode] = useState<'single' | 'batch'>('single');
   const [cardSideView, setCardSideView] = useState<'both' | 'front' | 'back'>('both');
   const [qrFormatMode, setQrFormatMode] = useState<'standard' | 'simple'>('standard');
@@ -335,6 +340,49 @@ export const StudentIdCardModule: React.FC<StudentIdCardModuleProps> = ({
           </div>
         </div>
       </div>
+
+      {/* ========================================================================= */}
+      {/* 1.5 ACADEMIC CARDS & CERTIFICATES TAB SWITCHER (Screen only)              */}
+      {/* ========================================================================= */}
+      <div className="bg-white rounded-2xl p-2 border border-slate-200 shadow-2xs flex flex-wrap gap-2 print:hidden">
+        {[
+          { id: 'id_card' as const, label: 'শিক্ষার্থী আইডি কার্ড', icon: IdCard },
+          { id: 'admit_card' as const, label: 'প্রবেশপত্র (Admit Card)', icon: FileBadge },
+          { id: 'guardian_card' as const, label: 'অভিভাবক কার্ড (Guardian)', icon: ShieldCheck },
+          { id: 'testimonial' as const, label: 'প্রশংসাপত্র (Testimonial)', icon: Award },
+          { id: 'tc' as const, label: 'ছাড়পত্র (TC)', icon: FileOutput },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const isActive = activeDocTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveDocTab(tab.id)}
+              className={`px-4 py-2.5 rounded-xl text-xs font-black flex items-center gap-2 transition cursor-pointer ${
+                isActive
+                  ? 'bg-emerald-700 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{tab.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {activeDocTab !== 'id_card' ? (
+        <AcademicCertificatesPanel
+          docType={activeDocTab}
+          students={students}
+          filteredStudents={filteredStudents}
+          currentStudent={currentStudent}
+          selectedClassFilter={selectedClassFilter}
+          onSelectStudent={setSelectedStudentId}
+        />
+      ) : (
+        <>
 
       {/* ========================================================================= */}
       {/* 2. FILTER & TOOLBAR CONTROLS (Screen only)                                */}
@@ -869,6 +917,8 @@ export const StudentIdCardModule: React.FC<StudentIdCardModuleProps> = ({
             })}
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );
