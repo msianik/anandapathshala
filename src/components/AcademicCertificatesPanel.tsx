@@ -81,19 +81,32 @@ export const AcademicCertificatesPanel: React.FC<AcademicCertificatesPanelProps>
     const generate = async () => {
       const nextMap: Record<string, string> = {};
       for (const std of targets) {
-        const payload = JSON.stringify({
-          docType,
-          studentId: std.id,
-          name: std.nameEn,
-          class: std.className,
-          roll: std.rollNo,
-          school: 'Ananda Pathshala',
-        });
+        const payload =
+          docType === 'admit_card'
+            ? [
+                'ANANDA PATHSHALA - EXAM ADMIT CARD',
+                `Name: ${std.nameEn || std.nameBn} (${std.nameBn})`,
+                `Student ID: ${std.id} | Roll: ${std.rollNo}`,
+                `Class: ${std.className} (${std.section || 'Golap'})`,
+                `Father: ${std.fatherNameBn}`,
+                `Mother: ${std.motherNameBn}`,
+                `Phone: ${std.emergencyPhone}`,
+                `Exam: ${examName}`,
+                `Room: ${examRoom}`,
+              ].join('\n')
+            : JSON.stringify({
+                docType,
+                studentId: std.id,
+                name: std.nameEn,
+                class: std.className,
+                roll: std.rollNo,
+                school: 'Ananda Pathshala',
+              });
         try {
           nextMap[std.id] = await QRCode.toDataURL(payload, {
-            width: 140,
+            width: 180,
             margin: 1,
-            color: { dark: '#0f172a', light: '#ffffff' },
+            color: { dark: '#24461e', light: '#ffffff' },
           });
         } catch {
           // ignore
@@ -126,106 +139,202 @@ export const AcademicCertificatesPanel: React.FC<AcademicCertificatesPanelProps>
     return (
       <div
         key={std.id}
-        className="bg-white border-2 border-emerald-700 rounded-2xl p-5 shadow-sm relative overflow-hidden print:shadow-none print:break-inside-avoid"
+        className="bg-[#fcfcf8] border border-slate-300 rounded-xl px-6 sm:px-10 pt-6 pb-8 shadow-md relative overflow-hidden print:shadow-none print:break-inside-avoid max-w-4xl mx-auto"
       >
-        {/* Top School Header */}
-        <div className="flex items-center justify-between border-b-2 border-emerald-100 pb-3 mb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded-xl bg-emerald-700 text-white flex items-center justify-center font-black text-xl shrink-0">
-              আ
-            </div>
-            <div>
-              <h3 className="text-lg font-black text-emerald-900 leading-tight">
-                {SCHOOL_PROFILE.nameBn}
-              </h3>
-              <p className="text-[11px] font-semibold text-slate-600">
-                {SCHOOL_PROFILE.addressBn} · মোবাইল: {SCHOOL_PROFILE.phoneBn}
-              </p>
-            </div>
-          </div>
-          <div className="text-right">
-            <span className="inline-block bg-amber-100 text-amber-900 border border-amber-300 px-3 py-1 rounded-lg text-xs font-black tracking-wide">
-              প্রবেশপত্র / ADMIT CARD
-            </span>
-            <p className="text-[11px] font-bold text-slate-600 mt-1">{examName}</p>
-          </div>
-        </div>
+        {/* Bottom-Left Curved Forest Green & Gold Corner Accent */}
+        <svg
+          viewBox="0 0 220 90"
+          className="absolute bottom-0 left-0 w-44 sm:w-52 h-20 pointer-events-none select-none"
+          preserveAspectRatio="none"
+        >
+          <path d="M0,10 Q65,70 215,90 L0,90 Z" fill="#e2b838" opacity="0.9" />
+          <path d="M0,32 Q70,75 190,90 L0,90 Z" fill="#24461e" />
+        </svg>
 
-        {/* Body */}
-        <div className="grid grid-cols-12 gap-4 items-center">
-          <div className="col-span-3 sm:col-span-2 flex flex-col items-center">
-            {std.photoUrl ? (
+        {/* Bottom-Right Curved Forest Green & Gold Corner Accent */}
+        <svg
+          viewBox="0 0 220 90"
+          className="absolute bottom-0 right-0 w-44 sm:w-52 h-20 pointer-events-none select-none"
+          preserveAspectRatio="none"
+        >
+          <path d="M220,10 Q140,70 10,90 L220,90 Z" fill="#24461e" />
+          <path d="M220,30 Q165,72 80,90 L220,90 Z" fill="#e2b838" opacity="0.92" />
+        </svg>
+
+        {/* Top Header: Logo (Left) + School Title & Address (Center) */}
+        <div className="relative z-10 flex flex-col sm:flex-row items-center sm:items-start gap-4 mb-5">
+          <div className="flex flex-col items-center shrink-0 sm:mt-1">
+            <div className="w-20 h-20 rounded-full border-2 border-[#24461e] bg-white p-1 shadow-xs overflow-hidden flex items-center justify-center">
               <img
-                src={std.photoUrl}
-                alt={std.nameBn}
-                className="w-20 h-24 object-cover rounded-xl border-2 border-emerald-200"
+                src="/assets/fb/logo.jpg"
+                alt="Ananda Pathshala Logo"
+                className="w-full h-full object-cover rounded-full"
               />
-            ) : (
-              <div className="w-20 h-24 rounded-xl bg-emerald-50 border-2 border-emerald-200 flex items-center justify-center text-emerald-700 font-black text-2xl">
-                {std.nameBn.charAt(0)}
-              </div>
-            )}
-            <span className="mt-1.5 text-[10px] font-bold text-slate-500">
-              ID: {std.id}
+            </div>
+            <span className="mt-1.5 text-xs font-extrabold text-[#24461e] tracking-tight">
+              আনন্দ পাঠশালা
             </span>
           </div>
 
-          <div className="col-span-9 sm:col-span-7 space-y-1.5 text-xs">
-            <div className="grid grid-cols-2 gap-x-3 gap-y-1">
-              <p>
-                <span className="text-slate-500 font-semibold">নাম:</span>{' '}
-                <strong className="text-slate-900">{std.nameBn}</strong>
-              </p>
-              <p>
-                <span className="text-slate-500 font-semibold">রোল নং:</span>{' '}
-                <strong className="text-emerald-800">{toBengaliNumber(std.rollNo)}</strong>
-              </p>
-              <p>
-                <span className="text-slate-500 font-semibold">শ্রেণি:</span>{' '}
-                <strong className="text-slate-900">{getSchoolClassNameBn(std.className)}</strong>
-              </p>
-              <p>
-                <span className="text-slate-500 font-semibold">শাখা:</span>{' '}
-                <strong className="text-slate-900">{std.section || 'গোলাপ'}</strong>
-              </p>
-              <p>
-                <span className="text-slate-500 font-semibold">পিতা:</span>{' '}
-                <span className="text-slate-800 font-medium">{std.fatherNameBn}</span>
-              </p>
-              <p>
-                <span className="text-slate-500 font-semibold">মাতা:</span>{' '}
-                <span className="text-slate-800 font-medium">{std.motherNameBn}</span>
-              </p>
-              <p>
-                <span className="text-slate-500 font-semibold">পরীক্ষা শুরু:</span>{' '}
-                <strong className="text-slate-900">{examStartDate}</strong>
-              </p>
-              <p>
-                <span className="text-slate-500 font-semibold">কক্ষ নং:</span>{' '}
-                <strong className="text-slate-900">{examRoom}</strong>
-              </p>
+          <div className="flex-1 text-center sm:pr-16">
+            <h2 className="text-3xl sm:text-4xl font-serif font-black text-[#24461e] tracking-tight leading-none">
+              Ananda Pathshala
+            </h2>
+            <p className="text-xs sm:text-[13px] font-semibold text-[#2b3a28] mt-2">
+              22, Purna Chandra Lahiri Lane, Goshala, Courtpara, Kushtia, Bangladesh-7000
+            </p>
+            <p className="text-xs sm:text-[13px] font-semibold text-[#2b3a28] mt-0.5">
+              E-mail- {SCHOOL_PROFILE.email || 'anandapathshala.bd@gmail.com'} &nbsp;&nbsp; Mobile- 01914-057511
+            </p>
+
+            {/* Gold-Bordered EXAM ADMIT CARD Badge */}
+            <div className="mt-3.5 inline-block border-2 border-[#d4af37] bg-white/80 px-6 py-1.5 shadow-2xs">
+              <span className="text-base sm:text-lg font-black tracking-wide text-[#2c3329]">
+                EXAM ADMIT CARD
+              </span>
             </div>
-            <p className="pt-1 text-[11px] text-emerald-800 font-bold">
-              সময়: {examTime}
+            <p className="text-[11px] font-bold text-[#24461e] mt-1">
+              {examName} · {examStartDate} · {examRoom}
             </p>
           </div>
+        </div>
 
-          <div className="col-span-12 sm:col-span-3 flex sm:flex-col items-center justify-between sm:justify-center gap-2 border-t sm:border-t-0 sm:border-l border-slate-100 pt-3 sm:pt-0 sm:pl-3">
-            {qrUrl && (
-              <img src={qrUrl} alt="QR" className="w-16 h-16 border border-slate-200 rounded-lg p-0.5" />
-            )}
-            <div className="text-center mt-2">
-              <div className="w-24 border-t border-slate-400 pt-1 text-[10px] font-bold text-slate-700">
-                প্রধান শিক্ষকের স্বাক্ষর
+        {/* Middle Section: Underlined Student Details (Left) + Photo & QR Code (Right) */}
+        <div className="relative z-10 grid grid-cols-12 gap-5 items-start mt-4">
+          {/* Left Form Lines */}
+          <div className="col-span-12 sm:col-span-8 space-y-3.5 text-xs sm:text-sm text-[#1e261c] pt-2">
+            <div className="flex items-baseline gap-2">
+              <span className="font-bold whitespace-nowrap min-w-[115px]">Student Name :</span>
+              <div className="flex-1 border-b border-slate-500 pb-0.5 font-black text-slate-900 px-1">
+                {std.nameEn || std.nameBn}{' '}
+                {std.nameEn && std.nameBn ? (
+                  <span className="text-xs font-semibold text-slate-600">({std.nameBn})</span>
+                ) : null}
+              </div>
+            </div>
+
+            <div className="flex items-baseline gap-2">
+              <span className="font-bold whitespace-nowrap min-w-[115px]">Father&apos;s Name :</span>
+              <div className="flex-1 border-b border-slate-500 pb-0.5 font-bold text-slate-800 px-1">
+                {std.fatherNameBn}
+              </div>
+            </div>
+
+            <div className="flex items-baseline gap-2">
+              <span className="font-bold whitespace-nowrap min-w-[115px]">Mother&apos;s Name :</span>
+              <div className="flex-1 border-b border-slate-500 pb-0.5 font-bold text-slate-800 px-1">
+                {std.motherNameBn}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-12 gap-3 pt-1">
+              <div className="col-span-6 flex items-baseline gap-2">
+                <span className="font-bold whitespace-nowrap">Class :</span>
+                <div className="flex-1 border-b border-slate-500 pb-0.5 font-black text-[#24461e] px-1">
+                  {std.className} ({std.section || 'Golap'})
+                </div>
+              </div>
+              <div className="col-span-6 flex items-baseline gap-2">
+                <span className="font-bold whitespace-nowrap">Student&apos;s ID :</span>
+                <div className="flex-1 border-b border-slate-500 pb-0.5 font-mono font-black text-slate-900 px-1">
+                  {std.id} (Roll: {std.rollNo})
+                </div>
               </div>
             </div>
           </div>
+
+          {/* Right: Double-Bordered Student Photo + Scannable QR Code */}
+          <div className="col-span-12 sm:col-span-4 flex items-center justify-center sm:justify-end gap-3">
+            {/* Student Photo Frame */}
+            <div className="p-1 rounded-xl border-2 border-[#d4af37] bg-white shadow-2xs">
+              <div className="w-28 h-32 rounded-lg border border-[#24461e] flex flex-col items-center justify-center overflow-hidden bg-[#fcfcf8]">
+                {std.photoUrl ? (
+                  <img
+                    src={std.photoUrl}
+                    alt={std.nameBn}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <div className="flex flex-col items-center justify-center text-[#24461e] px-2 text-center">
+                    <svg viewBox="0 0 64 64" className="w-12 h-12 stroke-[#24461e] fill-none" strokeWidth="2.5">
+                      <circle cx="32" cy="22" r="10" />
+                      <path d="M14 52c0-10 8-16 18-16s18 6 18 16" strokeLinecap="round" />
+                    </svg>
+                    <span className="text-[11px] font-bold leading-tight mt-1">
+                      Student
+                      <br />
+                      Photo
+                    </span>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Scannable QR Code for Student Details */}
+            {qrUrl && (
+              <div className="flex flex-col items-center p-1.5 rounded-xl border-2 border-[#d4af37] bg-white shadow-2xs">
+                <img
+                  src={qrUrl}
+                  alt={`QR ${std.id}`}
+                  className="w-20 h-20 rounded"
+                />
+                <span className="text-[9px] font-black text-[#24461e] mt-1 tracking-tight">
+                  SCAN DETAILS
+                </span>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* Footer Rules */}
-        <div className="mt-4 pt-2.5 border-t border-dashed border-slate-200 flex flex-wrap items-center justify-between text-[10px] text-slate-500 font-medium">
-          <span>* পরীক্ষা শুরুর ১৫ মিনিট পূর্বে আসন গ্রহণ করতে হবে।</span>
-          <span>* প্রবেশপত্র ব্যতীত পরীক্ষায় অংশগ্রহণ করা যাবে না।</span>
+        {/* Rules Box (Soft Sage-Green Rounded Container) */}
+        <div className="relative z-10 mt-6 rounded-xl border border-[#c5d1bc] bg-[#f3f6ef] px-5 py-3.5 text-xs text-[#263123] space-y-1.5">
+          <p className="flex items-start gap-2 font-medium">
+            <span className="w-2 h-2 rounded-full bg-[#24461e] mt-1.5 shrink-0" />
+            <span>Every student must arrive 10 minutes before the start of the exam.</span>
+          </p>
+          <p className="flex items-start gap-2 font-medium">
+            <span className="w-2 h-2 rounded-full bg-[#24461e] mt-1.5 shrink-0" />
+            <span>If a student arrives more than 15 minutes late, they will not be allowed to participate in the exam.</span>
+          </p>
+          <p className="flex items-start gap-2 font-medium">
+            <span className="w-2 h-2 rounded-full bg-[#24461e] mt-1.5 shrink-0" />
+            <span>Each exam will be conducted according to the exam routine.</span>
+          </p>
+          <p className="flex items-start gap-2 font-medium">
+            <span className="w-2 h-2 rounded-full bg-[#24461e] mt-1.5 shrink-0" />
+            <span>
+              Before entering the exam room, students must bring necessary items such as a board, pencil or pen, eraser, sharpener, and scale.
+            </span>
+          </p>
+        </div>
+
+        {/* Bottom Signatures */}
+        <div className="relative z-10 mt-10 mb-2 px-6 sm:px-14 flex items-end justify-between text-xs sm:text-sm font-bold text-[#222b20]">
+          <div className="text-center">
+            <div className="w-40 sm:w-44 border-t border-slate-700 pt-1.5">
+              Guardian&apos;s Signature
+            </div>
+          </div>
+
+          <div className="text-center relative">
+            {/* Stylized Principal Signature */}
+            <svg
+              viewBox="0 0 120 42"
+              className="w-24 h-9 mx-auto -mb-2 text-slate-800"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.6"
+            >
+              <path
+                d="M18,28 C22,8 44,6 42,20 C40,32 24,28 28,18 C32,10 48,18 44,32 C41,38 35,34 40,26 C46,18 58,20 64,22 C70,24 78,18 92,22"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+            <div className="w-40 sm:w-44 border-t border-slate-700 pt-1.5">
+              Principal&apos;s Signature
+            </div>
+          </div>
         </div>
       </div>
     );
