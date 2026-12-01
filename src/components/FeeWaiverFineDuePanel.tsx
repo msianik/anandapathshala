@@ -75,15 +75,22 @@ export const FeeWaiverFineDuePanel: React.FC<FeeWaiverFineDuePanelProps> = ({
       const netAmount = Math.max(0, baseFee - discount);
       return {
         id: `inv-bulk-${Date.now()}-${idx}`,
+        invoiceNo: `INV-${new Date().getFullYear()}-${String(invoices.length + idx + 1).padStart(4, '0')}`,
         studentId: std.id,
+        studentNameBn: std.nameBn,
+        className: std.className,
         monthBn: targetMonthBn,
-        amount: netAmount,
+        invoiceType: 'monthly',
+        totalAmount: baseFee,
         discountAmount: discount,
-        dueDateBn,
+        netAmount,
+        dueDate: dueDateBn,
         status: 'unpaid',
-        itemsBn: [
-          `মাসিক বেতন (${targetMonthBn}): ৳${toBengaliNumber(baseFee)}`,
-          ...(discount > 0 ? [`বিশেষ ছাড় (Waiver): -৳${toBengaliNumber(discount)}`] : []),
+        items: [
+          {
+            nameBn: `মাসিক বেতন (${targetMonthBn})`,
+            amount: baseFee,
+          },
         ],
       };
     });
@@ -110,15 +117,11 @@ export const FeeWaiverFineDuePanel: React.FC<FeeWaiverFineDuePanelProps> = ({
       if (onUpdateInvoices) {
         const updated = invoices.map((inv) => {
           if (inv.studentId === std.id && inv.status === 'unpaid') {
-            const nextAmt = Math.max(0, inv.amount - amt);
+            const nextAmt = Math.max(0, inv.netAmount - amt);
             return {
               ...inv,
-              amount: nextAmt,
+              netAmount: nextAmt,
               discountAmount: (inv.discountAmount || 0) + amt,
-              itemsBn: [
-                ...(inv.itemsBn || []),
-                `${wfNote || 'বিশেষ ছাড়'}: -৳${toBengaliNumber(amt)}`,
-              ],
             };
           }
           return inv;
@@ -138,10 +141,11 @@ export const FeeWaiverFineDuePanel: React.FC<FeeWaiverFineDuePanelProps> = ({
             inv.id === targetUnpaid.id
               ? {
                   ...inv,
-                  amount: inv.amount + amt,
-                  itemsBn: [
-                    ...(inv.itemsBn || []),
-                    `${wfNote || 'বিলম্ব জরিমানা (Fine)'}: +৳${toBengaliNumber(amt)}`,
+                  totalAmount: inv.totalAmount + amt,
+                  netAmount: inv.netAmount + amt,
+                  items: [
+                    ...(inv.items || []),
+                    { nameBn: wfNote || 'বিলম্ব জরিমানা (Fine)', amount: amt },
                   ],
                 }
               : inv
@@ -150,12 +154,18 @@ export const FeeWaiverFineDuePanel: React.FC<FeeWaiverFineDuePanelProps> = ({
         } else {
           const fineInv: FeeInvoice = {
             id: `inv-fine-${Date.now()}`,
+            invoiceNo: `INV-FINE-${Date.now().toString().slice(-4)}`,
             studentId: std.id,
+            studentNameBn: std.nameBn,
+            className: std.className,
             monthBn: targetMonthBn,
-            amount: amt,
-            dueDateBn,
+            invoiceType: 'custom',
+            totalAmount: amt,
+            discountAmount: 0,
+            netAmount: amt,
+            dueDate: dueDateBn,
             status: 'unpaid',
-            itemsBn: [`${wfNote || 'বিলম্ব জরিমানা (Fine)'}: ৳${toBengaliNumber(amt)}`],
+            items: [{ nameBn: wfNote || 'বিলম্ব জরিমানা (Fine)', amount: amt }],
           };
           onUpdateInvoices([fineInv, ...invoices]);
         }
@@ -172,13 +182,13 @@ export const FeeWaiverFineDuePanel: React.FC<FeeWaiverFineDuePanelProps> = ({
       const clsStudents = students.filter((s) => s.className === cls);
       const clsIds = new Set(clsStudents.map((s) => s.id));
       const clsInvoices = invoices.filter((inv) => clsIds.has(inv.studentId));
-      const totalBilled = clsInvoices.reduce((s, i) => s + i.amount, 0);
+      const totalBilled = clsInvoices.reduce((s, i) => s + i.netAmount, 0);
       const totalPaid = clsInvoices
         .filter((i) => i.status === 'paid')
-        .reduce((s, i) => s + i.amount, 0);
+        .reduce((s, i) => s + i.netAmount, 0);
       const totalDue = clsInvoices
         .filter((i) => i.status !== 'paid')
-        .reduce((s, i) => s + i.amount, 0);
+        .reduce((s, i) => s + i.netAmount, 0);
       return {
         cls,
         nameBn: getSchoolClassNameBn(cls),
@@ -206,10 +216,10 @@ export const FeeWaiverFineDuePanel: React.FC<FeeWaiverFineDuePanelProps> = ({
       .map((std) => {
         const stdInvs = invoices.filter((inv) => inv.studentId === std.id);
         const dueInvs = stdInvs.filter((inv) => inv.status !== 'paid');
-        const totalDue = dueInvs.reduce((sum, inv) => sum + inv.amount, 0);
+        const totalDue = dueInvs.reduce((sum, inv) => sum + inv.netAmount, 0);
         const totalPaid = stdInvs
           .filter((inv) => inv.status === 'paid')
-          .reduce((sum, inv) => sum + inv.amount, 0);
+          .reduce((sum, inv) => sum + inv.netAmount, 0);
         return {
           std,
           dueCount: dueInvs.length,

@@ -88,8 +88,8 @@ import { ROUTINE_UPDATE_EVENT, getClassRoutines } from './utils/routineLogic';
 import { AppUpdateChecker } from './components/AppUpdateChecker';
 
 const OverviewDashboard = lazy(() => import('./components/OverviewDashboard').then(m => ({ default: m.OverviewDashboard })));
-const TeacherPortalDashboard = lazy(() => import('./components/RolePortals').then(m => ({ default: m.TeacherPortalDashboard })));
-const ParentPortalDashboard = lazy(() => import('./components/RolePortals').then(m => ({ default: m.ParentPortalDashboard })));
+const TeacherPortalDashboard = lazy(() => import('./components/portals/TeacherPortalDashboard').then(m => ({ default: m.TeacherPortalDashboard })));
+const ParentPortalDashboard = lazy(() => import('./components/portals/ParentPortalDashboard').then(m => ({ default: m.ParentPortalDashboard })));
 const PickupModule = lazy(() => import('./components/PickupModule').then(m => ({ default: m.PickupModule })));
 const DigitalDiaryModule = lazy(() => import('./components/DigitalDiaryModule').then(m => ({ default: m.DigitalDiaryModule })));
 const SkillAssessmentModule = lazy(() => import('./components/SkillAssessmentModule').then(m => ({ default: m.SkillAssessmentModule })));
