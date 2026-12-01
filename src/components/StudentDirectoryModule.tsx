@@ -72,11 +72,13 @@ import {
   Radio,
   RefreshCw,
   Cloud,
+  ArrowUpRight,
 } from 'lucide-react';
 import { StudentIdCardModal } from './StudentIdCardModal';
 import { StudentProgressCardModal } from './StudentProgressCardModal';
 import { AcademicYearSelector } from './AcademicYearSelector';
 import { ClassSectionManagerModal } from './ClassSectionManagerModal';
+import { StudentPromotionModal, BulkAdmissionModal } from './StudentPromotionAndBulkModal';
 import { compressImageToDataUrl } from '../utils/imageCompressor';
 import { cloudSaveStudents } from '../lib/schoolCloudSync';
 import {
@@ -183,6 +185,8 @@ export const StudentDirectoryModule: React.FC<StudentDirectoryModuleProps> = ({
   const [idCardStudentId, setIdCardStudentId] = useState<string | undefined>(undefined);
   const [isProgressCardModalOpen, setIsProgressCardModalOpen] = useState(false);
   const [progressCardStudentId, setProgressCardStudentId] = useState<string | undefined>(undefined);
+  const [isPromotionModalOpen, setIsPromotionModalOpen] = useState(false);
+  const [isBulkModalOpen, setIsBulkModalOpen] = useState(false);
 
   const handleOpenIdCardModal = (studentId?: string) => {
     setIdCardStudentId(studentId || (filteredStudents[0]?.id ?? students[0]?.id));
@@ -918,14 +922,34 @@ export const StudentDirectoryModule: React.FC<StudentDirectoryModuleProps> = ({
               <span>{isCloudSyncing ? 'সিঙ্ক হচ্ছে...' : 'ক্লাউড সিঙ্ক'}</span>
             </button>
             {canEditStudents ? (
-              <button
-                type="button"
-                onClick={() => handleOpenAddModal()}
-                className="px-5 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-2xl text-xs sm:text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer"
-              >
-                <UserPlus className="w-4 h-4 sm:w-5 sm:h-5" />
-                <span>+ নতুন শিক্ষার্থী</span>
-              </button>
+              <>
+                <button
+                  type="button"
+                  onClick={() => setIsPromotionModalOpen(true)}
+                  className="px-4 py-3 bg-indigo-600/90 hover:bg-indigo-500 text-white font-bold rounded-2xl text-xs sm:text-sm border border-indigo-400/40 shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                  title="এক ক্লিকে শিক্ষার্থীদের পরবর্তী শ্রেণিতে প্রমোশন দিন"
+                >
+                  <ArrowUpRight className="w-4 h-4 text-amber-300" />
+                  <span>ক্লাস প্রমোশন</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setIsBulkModalOpen(true)}
+                  className="px-4 py-3 bg-teal-600/90 hover:bg-teal-500 text-white font-bold rounded-2xl text-xs sm:text-sm border border-teal-400/40 shadow-xs transition-all flex items-center gap-1.5 cursor-pointer"
+                  title="একসাথে একাধিক শিক্ষার্থী বা CSV ফাইল থেকে ভর্তি করুন"
+                >
+                  <Upload className="w-4 h-4 text-emerald-200" />
+                  <span>বাল্ক ভর্তি / CSV</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleOpenAddModal()}
+                  className="px-5 py-3 bg-amber-400 hover:bg-amber-300 text-slate-950 font-black rounded-2xl text-xs sm:text-sm shadow-md transition-all flex items-center gap-2 cursor-pointer"
+                >
+                  <UserPlus className="w-4 h-4 sm:w-5 sm:h-5" />
+                  <span>+ নতুন শিক্ষার্থী</span>
+                </button>
+              </>
             ) : currentRole === 'director' ? (
               <div className="px-4 py-2.5 bg-white/20 text-white border border-white/30 rounded-2xl text-xs font-black flex items-center gap-1.5 shadow-xs">
                 <span>👁️ সম্পূর্ণ ডাটাবেজ ভিউ মোড</span>
@@ -2346,6 +2370,26 @@ export const StudentDirectoryModule: React.FC<StudentDirectoryModuleProps> = ({
         currentRole={currentRole}
         onNavigateTab={onNavigateTab}
       />
+
+      {isPromotionModalOpen && (
+        <StudentPromotionModal
+          students={students}
+          academicYear={academicYear}
+          onUpdateStudent={onUpdateStudent}
+          onClose={() => setIsPromotionModalOpen(false)}
+          onSuccessMessage={(msg) => setToastMessage(msg)}
+        />
+      )}
+
+      {isBulkModalOpen && (
+        <BulkAdmissionModal
+          studentsCount={students.length}
+          academicYear={academicYear}
+          onAddStudent={onAddStudent}
+          onClose={() => setIsBulkModalOpen(false)}
+          onSuccessMessage={(msg) => setToastMessage(msg)}
+        />
+      )}
     </div>
   );
 };
