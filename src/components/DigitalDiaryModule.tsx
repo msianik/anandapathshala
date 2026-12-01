@@ -35,6 +35,7 @@ import {
   Radio
 } from 'lucide-react';
 import { CameraCaptureModal } from './CameraCaptureModal';
+import { HomeworkChecklistModule } from './HomeworkChecklistModule';
 
 const BN_MONTHS_MAP: Record<string, number> = {
   জানুয়ারি: 0,
@@ -313,6 +314,7 @@ export const DigitalDiaryModule: React.FC<DigitalDiaryModuleProps> = ({
   loggedInStudentId,
 }) => {
   const isParent = currentRole === 'parent';
+  const [diarySectionTab, setDiarySectionTab] = useState<'diary' | 'homework'>('diary');
 
   // Determine child student & class for parent role
   const childStudent = useMemo(() => {
@@ -668,6 +670,36 @@ export const DigitalDiaryModule: React.FC<DigitalDiaryModuleProps> = ({
         </div>
       )}
 
+      {/* Unified Diary & Homework Sub-Tab Switcher */}
+      <div className="bg-white rounded-2xl p-1.5 border border-slate-200 inline-flex gap-1.5 shadow-2xs">
+        <button
+          type="button"
+          onClick={() => setDiarySectionTab('diary')}
+          className={`px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer ${
+            diarySectionTab === 'diary'
+              ? 'bg-emerald-700 text-white shadow-xs'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          ডিজিটাল ডায়েরি ও পোস্ট
+        </button>
+        <button
+          type="button"
+          onClick={() => setDiarySectionTab('homework')}
+          className={`px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer ${
+            diarySectionTab === 'homework'
+              ? 'bg-amber-500 text-slate-950 shadow-xs'
+              : 'text-slate-600 hover:bg-slate-100'
+          }`}
+        >
+          হোমওয়ার্ক চেকলিস্ট
+        </button>
+      </div>
+
+      {diarySectionTab === 'homework' ? (
+        <HomeworkChecklistModule students={students} currentRole={currentRole} />
+      ) : (
+        <>
       {/* Class & Type Filter Bar */}
       <div className="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-2xs space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-3">
@@ -1630,6 +1662,8 @@ export const DigitalDiaryModule: React.FC<DigitalDiaryModuleProps> = ({
         onCapture={handleCameraPhotoCaptured}
         titleBn={newActivityType === 'homework_task' ? 'হোমওয়ার্ক বা পাঠ্যবইয়ের ছবি তুলুন' : 'আজকের ক্লাসরুম অ্যাক্টিভিটির ছবি তুলুন'}
       />
+        </>
+      )}
     </div>
   );
 };

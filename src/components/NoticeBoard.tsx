@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import { EmergencyNoticeBroadcastModal } from './EmergencyNoticeBroadcastModal';
 import { OfficialCircularPrintModal } from './OfficialCircularPrintModal';
+import { SmsManagementPanel } from './SmsManagementPanel';
 
 // =========================================================================
 // 1. TOP SCROLLING ANNOUNCEMENT TICKER COMPONENT
@@ -199,6 +200,7 @@ export const NoticeBoard: React.FC<NoticeBoardProps> = ({
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [showEmergencyBroadcastModal, setShowEmergencyBroadcastModal] = useState<boolean>(false);
   const [printCircularNotice, setPrintCircularNotice] = useState<SchoolNotice | null>(null);
+  const [hubTab, setHubTab] = useState<'notices' | 'sms'>('notices');
 
   // Social Media Connect: Facebook Page URL & automated link generator state
   const [facebookPageUrl, setFacebookPageUrl] = useState<string>(() => {
@@ -508,6 +510,33 @@ export const NoticeBoard: React.FC<NoticeBoardProps> = ({
         )}
       </div>
 
+      {isAdmin && (
+        <div className="bg-slate-100 p-1.5 rounded-2xl inline-flex gap-1.5">
+          <button
+            type="button"
+            onClick={() => setHubTab('notices')}
+            className={`px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer ${
+              hubTab === 'notices' ? 'bg-white text-slate-900 shadow-xs' : 'text-slate-600'
+            }`}
+          >
+            নোটিশ ও সার্কুলার
+          </button>
+          <button
+            type="button"
+            onClick={() => setHubTab('sms')}
+            className={`px-4 py-2 rounded-xl text-xs font-black transition cursor-pointer ${
+              hubTab === 'sms' ? 'bg-emerald-700 text-white shadow-xs' : 'text-slate-600'
+            }`}
+          >
+            SMS প্যানেল ও টেমপ্লেট
+          </button>
+        </div>
+      )}
+
+      {isAdmin && hubTab === 'sms' ? (
+        <SmsManagementPanel />
+      ) : (
+        <>
       {/* Filter Tabs Bar (Category Pills) & Search - Side by Side on Right */}
       <div className="flex items-center justify-between gap-2 sm:gap-4">
         {/* Category Buttons - Compact width, taller height, two-line text (Top on top, Bottom on bottom) */}
@@ -1288,6 +1317,8 @@ export const NoticeBoard: React.FC<NoticeBoardProps> = ({
         onClose={() => setPrintCircularNotice(null)}
         notice={printCircularNotice}
       />
+        </>
+      )}
     </section>
   );
 };
