@@ -49,9 +49,11 @@ import {
   Cloud,
   ArrowDownRight,
   ArrowUpRight,
+  CalendarOff,
 } from 'lucide-react';
 import { exportMonthlyAttendancePdf, generateAttendancePdfHtml, downloadAttendanceDocFile } from '../utils/attendancePdfExport';
 import { AbsentAlertModal } from './dashboard/AbsentAlertModal';
+import { LeaveManagementPanel } from './LeaveManagementPanel';
 import {
   syncBiometricAttendanceData,
   purgeMockAttendanceAndResetRealMode,
@@ -110,7 +112,7 @@ export const AttendanceModule: React.FC<AttendanceModuleProps> = ({
   const [activeLateStudentId, setActiveLateStudentId] = useState<string | null>(null);
   const [activeAbsentStudentId, setActiveAbsentStudentId] = useState<string | null>(null);
   const [alertSuccessBanner, setAlertSuccessBanner] = useState<string | null>(null);
-  const [attendanceViewMode, setAttendanceViewMode] = useState<'daily' | 'monthly_tracker'>('daily');
+  const [attendanceViewMode, setAttendanceViewMode] = useState<'daily' | 'monthly_tracker' | 'leave_management'>('daily');
 
   // ==========================================
   // Monthly Attendance Summary & CSV State
@@ -726,6 +728,19 @@ export const AttendanceModule: React.FC<AttendanceModuleProps> = ({
           >
             <TrendingUp className="w-4 h-4 text-emerald-600" />
             <span>শিক্ষার্থী ধারাবাহিক ট্র্যাকার (মাসিক রেজিস্টার)</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setAttendanceViewMode('leave_management')}
+            className={`px-4 py-2 rounded-lg text-xs font-black flex items-center gap-2 transition-all cursor-pointer ${
+              attendanceViewMode === 'leave_management'
+                ? 'bg-white text-amber-800 shadow-xs'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <CalendarOff className="w-4 h-4 text-amber-600" />
+            <span>ছুটির আবেদন ও অনুমোদন (Leave)</span>
           </button>
         </div>
 
@@ -1427,6 +1442,10 @@ export const AttendanceModule: React.FC<AttendanceModuleProps> = ({
       </div>
     </div>
   )}
+
+      {attendanceViewMode === 'leave_management' && (
+        <LeaveManagementPanel students={students} currentRole={currentRole} />
+      )}
 
       {/* ========================================================================= */}
       {/* MODAL: MONTHLY ATTENDANCE SUMMARY & CSV EXPORT DIALOG                     */}

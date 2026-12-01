@@ -32,6 +32,8 @@ import {
 import { ChildFeeHistoryBarChart } from './ChildFeeHistoryBarChart';
 import { ThreePartMoneyReceiptModal } from './ThreePartMoneyReceiptModal';
 import { SuperAdminFeeMasterPanel } from './SuperAdminFeeMasterPanel';
+import { SchoolAccountingAndPayrollPanel } from './SchoolAccountingAndPayrollPanel';
+import { FeeWaiverFineDuePanel } from './FeeWaiverFineDuePanel';
 import {
   CreditCard,
   CheckCircle2,
@@ -82,6 +84,7 @@ export const FeeAccountsModule: React.FC<FeeAccountsModuleProps> = ({
   onTriggerFeeReminderTest,
 }) => {
   const [filterStatus, setFilterStatus] = useState<string>('all');
+  const [adminSectionTab, setAdminSectionTab] = useState<'fees' | 'accounting' | 'waiver_due'>('fees');
   const [activePaymentInvoice, setActivePaymentInvoice] = useState<FeeInvoice | null>(null);
   const [paymentStep, setPaymentStep] = useState<'wallet' | 'otp' | 'pin' | 'success'>('wallet');
   const [walletPhone, setWalletPhone] = useState('০১৭২২-৩৩৪৪৫৫');
@@ -1594,6 +1597,42 @@ export const FeeAccountsModule: React.FC<FeeAccountsModuleProps> = ({
             </div>
           </div>
 
+          {/* Admin Section Sub-Tabs (Fees / Accounting & Payroll / Waiver, Fine & Due) */}
+          <div className="bg-white rounded-2xl p-2 border border-slate-200 shadow-2xs flex flex-wrap gap-2">
+            {[
+              { id: 'fees' as const, label: 'ফি কালেকশন ও ইনভয়েস' },
+              { id: 'accounting' as const, label: 'অ্যাকাউন্টিং, ক্যাশবুক ও স্টাফ বেতন' },
+              { id: 'waiver_due' as const, label: 'ছাড় (Waiver), জরিমানা ও বকেয়া রিপোর্ট' },
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setAdminSectionTab(tab.id)}
+                className={`px-4 py-2.5 rounded-xl text-xs font-black transition cursor-pointer ${
+                  adminSectionTab === tab.id
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          {adminSectionTab === 'accounting' ? (
+            <SchoolAccountingAndPayrollPanel
+              totalFeeCollected={summary.totalCollected}
+              canEdit={canEditFees}
+            />
+          ) : adminSectionTab === 'waiver_due' ? (
+            <FeeWaiverFineDuePanel
+              students={students}
+              invoices={invoices}
+              canEdit={canEditFees}
+              onUpdateInvoices={onUpdateInvoices}
+            />
+          ) : (
+            <>
           {/* School-Wide Fee KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div className="bg-white p-5 rounded-2xl border border-rose-200 bg-rose-50/20 shadow-2xs">
@@ -2457,6 +2496,8 @@ export const FeeAccountsModule: React.FC<FeeAccountsModuleProps> = ({
               );
             })}
           </div>
+            </>
+          )}
         </div>
       )}
 
