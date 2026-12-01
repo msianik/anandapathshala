@@ -82,6 +82,7 @@ import {
   MANAGEMENT_COMMITTEE,
 } from '../../data/mockData';
 import { getStoredStaffMembers, STAFF_CHANGE_EVENT } from '../../utils/staffManagementLogic';
+import { RoleModulePermissionsCard } from './RoleModulePermissionsCard';
 
 export interface SuperAdminAccessPanelProps {
   isSuperAdmin: boolean;
@@ -1897,6 +1898,8 @@ export const SuperAdminAccessPanel: React.FC<SuperAdminAccessPanelProps> = ({
           </div>
         </div>
       )}
+
+      <RoleModulePermissionsCard isSuperAdmin={isSuperAdmin} />
     </div>
   );
 };

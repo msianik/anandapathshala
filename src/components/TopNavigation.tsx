@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { UserRole, PortalAccount } from '../types/school';
 import { getRoleNavMetadata, getGroupedNavPillars, NavPillar } from '../utils/schoolLogic';
+import { ROLE_PERMISSIONS_CHANGE_EVENT } from '../utils/rolePermissionsLogic';
 import {
   ShieldCheck,
   BookOpen,
@@ -188,6 +189,13 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
     window.addEventListener(DIRECT_CHAT_STORAGE_EVENT, handleChatSync);
     return () => window.removeEventListener(DIRECT_CHAT_STORAGE_EVENT, handleChatSync);
   }, [currentRole, loggedInAccount]);
+
+  const [, setPermVersion] = useState(0);
+  useEffect(() => {
+    const onPermChange = () => setPermVersion((v) => v + 1);
+    window.addEventListener(ROLE_PERMISSIONS_CHANGE_EVENT, onPermChange);
+    return () => window.removeEventListener(ROLE_PERMISSIONS_CHANGE_EVENT, onPermChange);
+  }, []);
 
   const isSuperAdmin = currentRole === 'super_admin';
   const isAdmin = currentRole === 'admin';

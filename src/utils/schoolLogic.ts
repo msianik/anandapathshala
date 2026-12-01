@@ -27,6 +27,7 @@ import {
   INITIAL_STUDENTS,
 } from '../data/mockData';
 import { REAL_DEVICE_BIOMETRIC_LOGS } from '../data/realBiometricInitialData';
+import { getCustomRoleAllowedModules } from './rolePermissionsLogic';
 
 export const ALL_PORTAL_MODULE_IDS = [
   'overview',
@@ -2485,6 +2486,25 @@ export function getGroupedNavPillars(role: string, directorId?: string): NavPill
       ],
     },
   ];
+
+  const customAllowed = getCustomRoleAllowedModules(role);
+  if (customAllowed) {
+    const allowedSet = new Set(customAllowed);
+    return allPillars
+      .map((pillar) => {
+        const filteredItems = pillar.items.filter((item) => allowedSet.has(item.id));
+        if (filteredItems.length === 0) return null;
+        return {
+          ...pillar,
+          items: filteredItems,
+          itemIds: filteredItems.map((i) => i.id),
+          defaultTab: filteredItems.some((i) => i.id === pillar.defaultTab)
+            ? pillar.defaultTab
+            : filteredItems[0].id,
+        };
+      })
+      .filter((p): p is NavPillar => p !== null);
+  }
 
   if (role === 'teacher') {
     return [
