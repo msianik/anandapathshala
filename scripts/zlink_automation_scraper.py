@@ -190,49 +190,120 @@ def run_scraper():
             print(f"[✓] আনন্দ পাঠশালা পোর্টালে {len(records)} টি লাইভ পাঞ্চ সফলভাবে সংরক্ষিত হয়েছে!", flush=True)
             print(f"[✓] আউটপুট ফাইল: {OUTPUT_FILE}", flush=True)
 
-            # ৫. সরাসরি Google Cloud Firestore ডাটাবেজে লাইভ আপলোড
+            # ৫. সরাসরি Google Cloud Firestore ডাটাবেজে লাইভ মার্জ ও আপলোড
             try:
                 import urllib.request
                 from datetime import timezone, timedelta
+
                 bdt_tz = timezone(timedelta(hours=6))
                 fs_url = "https://firestore.googleapis.com/v1/projects/gen-lang-client-0036381817/databases/ai-studio-kindergartenscho-9ee82096-0aea-4672-a0ef-ed73933e59d3/documents/portal_data/biometric_logs"
-                values = []
-                for idx, r in enumerate(records[:300]):
+
+                bn_digits = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+                bn_months = [
+                    "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
+                    "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"
+                ]
+
+                def to_bn(val):
+                    return str(val).translate(bn_digits)
+
+                def format_bn_time(dt_obj):
+                    hr = dt_obj.hour
+                    if hr < 12:
+                        period = "সকাল"
+                    elif hr < 15:
+                        period = "দুপুর"
+                    elif hr < 18:
+                        period = "বিকাল"
+                    else:
+                        period = "রাত"
+                    hr12 = hr % 12 or 12
+                    return f"{period} {to_bn(f'{hr12:02d}:{dt_obj.minute:02d}')}"
+
+                def format_bn_date(dt_obj):
+                    return f"{to_bn(f'{dt_obj.day:02d}')} {bn_months[dt_obj.month - 1]} {to_bn(dt_obj.year)}"
+
+                # বিদ্যমান Firestore রেকর্ড পড়া যাতে পুরোনো ডেটা হারিয়ে না যায়
+                valid_existing_values = []
+                seen_bio_keys = set()
+                try:
+                    get_req = urllib.request.Request(fs_url, method="GET")
+                    with urllib.request.urlopen(get_req, timeout=15) as get_resp:
+                        if get_resp.status == 200:
+                            existing_doc = json.loads(get_resp.read().decode("utf-8"))
+                            raw_existing = existing_doc.get("fields", {}).get("items", {}).get("arrayValue", {}).get("values", [])
+                            for ev in raw_existing:
+                                ef = ev.get("mapValue", {}).get("fields", {})
+                                e_id = ef.get("enrollId", {}).get("stringValue", "")
+                                e_ts = ef.get("timestamp", {}).get("integerValue", "")
+                                # কেবল পূর্ণাঙ্গ BiometricPunchLog স্কিমার রেকর্ড সংরক্ষণ করা
+                                if e_id and e_ts and "punchTimeStr" in ef:
+                                    seen_bio_keys.add(f"{e_id}_{e_ts}")
+                                    valid_existing_values.append(ev)
+                except Exception as read_err:
+                    print(f"[!] বিদ্যমান Firestore রেকর্ড পড়তে সতর্কতা: {read_err}", flush=True)
+
+                now_ms = int(datetime.now(bdt_tz).timestamp() * 1000)
+                new_values = []
+                for idx, r in enumerate(records):
                     pt_str = str(r.get("punchTime", "")).strip()
-                    ts_ms = int(datetime.now(bdt_tz).timestamp() * 1000)
-                    punch_type = "entry"
+                    dt = datetime.now(bdt_tz)
                     try:
                         dt = datetime.strptime(pt_str[:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=bdt_tz)
-                        ts_ms = int(dt.timestamp() * 1000)
-                        punch_type = "exit" if dt.hour >= 12 else "entry"
                     except Exception:
                         pass
-                    enroll_id = str(r.get("enrollId", ""))
-                    values.append({
+                    ts_ms = int(dt.timestamp() * 1000)
+                    enroll_id = str(r.get("enrollId", "")).strip()
+                    dedup_key = f"{enroll_id}_{ts_ms}"
+                    if dedup_key in seen_bio_keys:
+                        continue
+                    seen_bio_keys.add(dedup_key)
+
+                    punch_type = "exit" if dt.hour >= 12 else "entry"
+                    if punch_type == "entry":
+                        status_val = "late" if (dt.hour > 8 or (dt.hour == 8 and dt.minute > 15)) else "on_time"
+                        status_label_bn = "বিলম্বিত" if status_val == "late" else "সময়মতো"
+                    else:
+                        status_val = "early_exit" if dt.hour < 12 else "regular_exit"
+                        status_label_bn = "আগে প্রস্থান" if status_val == "early_exit" else "নিয়মিত প্রস্থান"
+
+                    person_name = str(r.get("name", "")).strip()
+                    new_values.append({
                         "mapValue": {
                             "fields": {
                                 "id": {"stringValue": f"zlink-{enroll_id}-{ts_ms}-{idx}"},
-                                "userId": {"stringValue": str(r.get("userId", ""))},
                                 "enrollId": {"stringValue": enroll_id},
-                                "name": {"stringValue": str(r.get("name", ""))},
-                                "department": {"stringValue": str(r.get("department", ""))},
                                 "personType": {"stringValue": str(r.get("personType", "student"))},
+                                "personId": {"stringValue": enroll_id},
+                                "nameBn": {"stringValue": person_name},
+                                "nameEn": {"stringValue": person_name},
                                 "punchType": {"stringValue": punch_type},
-                                "punchTime": {"stringValue": pt_str},
-                                "time": {"stringValue": str(r.get("time", ""))},
+                                "punchTimeStr": {"stringValue": format_bn_time(dt)},
                                 "timestamp": {"integerValue": str(ts_ms)},
+                                "dateStr": {"stringValue": format_bn_date(dt)},
                                 "verificationMode": {"stringValue": str(r.get("verificationMode", "fingerprint"))},
-                                "deviceSn": {"stringValue": str(r.get("deviceSn", "JUS3251800031"))},
-                                "status": {"stringValue": str(r.get("status", "on_time"))},
-                                "fetchedAt": {"stringValue": str(r.get("fetchedAt", ""))}
+                                "status": {"stringValue": status_val},
+                                "statusLabelBn": {"stringValue": status_label_bn},
+                                "deviceId": {"stringValue": "DEV-M1-MAIN"},
+                                "deviceNameBn": {"stringValue": "মেইন গেট (ZKTeco SenseFP M1)"},
+                                "syncedAt": {"integerValue": str(now_ms)},
+                                "smsNotified": {"booleanValue": False}
                             }
                         }
                     })
+
+                merged_values = new_values + valid_existing_values
+                merged_values.sort(
+                    key=lambda v: int(v.get("mapValue", {}).get("fields", {}).get("timestamp", {}).get("integerValue", "0") or "0"),
+                    reverse=True
+                )
+                merged_values = merged_values[:1200]
+
                 body = {
                     "fields": {
-                        "items": {"arrayValue": {"values": values}},
-                        "count": {"integerValue": str(len(records))},
-                        "updatedAt": {"stringValue": datetime.now().isoformat()}
+                        "items": {"arrayValue": {"values": merged_values}},
+                        "count": {"integerValue": str(len(merged_values))},
+                        "updatedAt": {"stringValue": datetime.now(bdt_tz).isoformat()}
                     }
                 }
                 req = urllib.request.Request(
@@ -243,7 +314,7 @@ def run_scraper():
                 )
                 with urllib.request.urlopen(req, timeout=15) as resp:
                     if resp.status in (200, 204):
-                        print(f"[✓] Google Cloud Firestore-এ {len(records)} টি লাইভ বায়োমেট্রিক পাঞ্চ সিঙ্ক সম্পন্ন হয়েছে!", flush=True)
+                        print(f"[✓] Google Cloud Firestore-এ {len(new_values)}টি নতুনসহ মোট {len(merged_values)}টি লাইভ বায়োমেট্রিক পাঞ্চ মার্জ ও সিঙ্ক সম্পন্ন হয়েছে!", flush=True)
             except Exception as fs_err:
                 print(f"[!] Firestore ক্লাউড সিঙ্ক সতর্কতা: {fs_err}", flush=True)
 
