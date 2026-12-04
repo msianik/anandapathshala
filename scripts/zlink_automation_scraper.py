@@ -196,9 +196,11 @@ def run_scraper():
                 from datetime import timezone, timedelta
 
                 bdt_tz = timezone(timedelta(hours=6))
-                fs_url = "https://firestore.googleapis.com/v1/projects/gen-lang-client-0036381817/databases/ai-studio-kindergartenscho-9ee82096-0aea-4672-a0ef-ed73933e59d3/documents/portal_data/biometric_logs"
+                fs_base = "https://firestore.googleapis.com/v1/projects/gen-lang-client-0036381817/databases/ai-studio-kindergartenscho-9ee82096-0aea-4672-a0ef-ed73933e59d3/documents/portal_data"
+                fs_url = f"{fs_base}/biometric_logs"
 
                 bn_digits = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
+                en_digits = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
                 bn_months = [
                     "জানুয়ারি", "ফেব্রুয়ারি", "মার্চ", "এপ্রিল", "মে", "জুন",
                     "জুলাই", "আগস্ট", "সেপ্টেম্বর", "অক্টোবর", "নভেম্বর", "ডিসেম্বর"
@@ -223,6 +225,83 @@ def run_scraper():
                 def format_bn_date(dt_obj):
                     return f"{to_bn(f'{dt_obj.day:02d}')} {bn_months[dt_obj.month - 1]} {to_bn(dt_obj.year)}"
 
+                # শিক্ষার্থী ও শিক্ষকদের তালিকা Firestore থেকে লোড করা যাতে personId ও nameBn হুবহু মিলে যায়
+                student_lookup = {}
+                teacher_lookup = {}
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(f"{fs_base}/students", method="GET"), timeout=15) as s_resp:
+                        if s_resp.status == 200:
+                            s_doc = json.loads(s_resp.read().decode("utf-8"))
+                            for sv in s_doc.get("fields", {}).get("items", {}).get("arrayValue", {}).get("values", []):
+                                sf = sv.get("mapValue", {}).get("fields", {})
+                                sid = sf.get("id", {}).get("stringValue", "").strip()
+                                roll_bn = sf.get("rollNo", {}).get("stringValue", "").strip()
+                                roll_en = roll_bn.translate(en_digits)
+                                info = {
+                                    "id": sid,
+                                    "nameBn": sf.get("nameBn", {}).get("stringValue", "").strip(),
+                                    "nameEn": sf.get("nameEn", {}).get("stringValue", "").strip(),
+                                    "className": sf.get("className", {}).get("stringValue", "").strip(),
+                                    "rollNo": roll_bn,
+                                }
+                                if roll_en:
+                                    student_lookup[roll_en] = info
+                                if sid.startswith("std-zk-"):
+                                    student_lookup[sid.replace("std-zk-", "", 1)] = info
+                except Exception as st_err:
+                    print(f"[!] শিক্ষার্থী তালিকা লোড সতর্কতা: {st_err}", flush=True)
+
+                try:
+                    with urllib.request.urlopen(urllib.request.Request(f"{fs_base}/teachers", method="GET"), timeout=15) as t_resp:
+                        if t_resp.status == 200:
+                            t_doc = json.loads(t_resp.read().decode("utf-8"))
+                            for tv in t_doc.get("fields", {}).get("items", {}).get("arrayValue", {}).get("values", []):
+                                tf = tv.get("mapValue", {}).get("fields", {})
+                                tid = tf.get("id", {}).get("stringValue", "").strip()
+                                bio_id = tf.get("biometricEnrollId", {}).get("stringValue", "").strip()
+                                uname = tf.get("username", {}).get("stringValue", "").strip()
+                                info = {
+                                    "id": tid,
+                                    "nameBn": tf.get("nameBn", {}).get("stringValue", "").strip(),
+                                    "nameEn": tf.get("nameEn", {}).get("stringValue", "").strip(),
+                                }
+                                for k in (bio_id, uname, tid):
+                                    if k:
+                                        teacher_lookup[k.lower()] = info
+                except Exception as tc_err:
+                    print(f"[!] শিক্ষক তালিকা লোড সতর্কতা: {tc_err}", flush=True)
+
+                def resolve_person_fields(enroll_id, person_type, fallback_name):
+                    if person_type == "teacher":
+                        matched = teacher_lookup.get(enroll_id.lower())
+                        if matched:
+                            return {
+                                "personId": matched["id"] or enroll_id,
+                                "nameBn": matched["nameBn"] or fallback_name,
+                                "nameEn": matched["nameEn"] or fallback_name,
+                            }
+                        return {
+                            "personId": enroll_id,
+                            "nameBn": fallback_name,
+                            "nameEn": fallback_name,
+                        }
+                    matched = student_lookup.get(enroll_id)
+                    if matched:
+                        return {
+                            "personId": matched["id"] or f"std-zk-{enroll_id}",
+                            "nameBn": matched["nameBn"] or fallback_name,
+                            "nameEn": matched["nameEn"] or fallback_name,
+                            "className": matched["className"],
+                            "rollNo": matched["rollNo"] or to_bn(enroll_id),
+                        }
+                    default_id = f"std-zk-{enroll_id}" if enroll_id.isdigit() else enroll_id
+                    return {
+                        "personId": default_id,
+                        "nameBn": fallback_name,
+                        "nameEn": fallback_name,
+                        "rollNo": to_bn(enroll_id) if enroll_id.isdigit() else enroll_id,
+                    }
+
                 # বিদ্যমান Firestore রেকর্ড পড়া যাতে পুরোনো ডেটা হারিয়ে না যায়
                 valid_existing_values = []
                 seen_bio_keys = set()
@@ -234,11 +313,26 @@ def run_scraper():
                             raw_existing = existing_doc.get("fields", {}).get("items", {}).get("arrayValue", {}).get("values", [])
                             for ev in raw_existing:
                                 ef = ev.get("mapValue", {}).get("fields", {})
-                                e_id = ef.get("enrollId", {}).get("stringValue", "")
-                                e_ts = ef.get("timestamp", {}).get("integerValue", "")
+                                e_id = ef.get("enrollId", {}).get("stringValue", "").strip()
+                                e_ts = ef.get("timestamp", {}).get("integerValue", "").strip()
                                 # কেবল পূর্ণাঙ্গ BiometricPunchLog স্কিমার রেকর্ড সংরক্ষণ করা
                                 if e_id and e_ts and "punchTimeStr" in ef:
-                                    seen_bio_keys.add(f"{e_id}_{e_ts}")
+                                    dedup_key = f"{e_id}_{e_ts}"
+                                    if dedup_key in seen_bio_keys:
+                                        continue
+                                    seen_bio_keys.add(dedup_key)
+                                    e_type = ef.get("personType", {}).get("stringValue", "student")
+                                    e_name = ef.get("nameEn", {}).get("stringValue", "") or ef.get("nameBn", {}).get("stringValue", "")
+                                    resolved = resolve_person_fields(e_id, e_type, e_name)
+                                    ef["personId"] = {"stringValue": resolved["personId"]}
+                                    if resolved.get("nameBn"):
+                                        ef["nameBn"] = {"stringValue": resolved["nameBn"]}
+                                    if resolved.get("nameEn"):
+                                        ef["nameEn"] = {"stringValue": resolved["nameEn"]}
+                                    if resolved.get("className"):
+                                        ef["className"] = {"stringValue": resolved["className"]}
+                                    if resolved.get("rollNo"):
+                                        ef["rollNo"] = {"stringValue": resolved["rollNo"]}
                                     valid_existing_values.append(ev)
                 except Exception as read_err:
                     print(f"[!] বিদ্যমান Firestore রেকর্ড পড়তে সতর্কতা: {read_err}", flush=True)
@@ -268,29 +362,32 @@ def run_scraper():
                         status_label_bn = "আগে প্রস্থান" if status_val == "early_exit" else "নিয়মিত প্রস্থান"
 
                     person_name = str(r.get("name", "")).strip()
-                    new_values.append({
-                        "mapValue": {
-                            "fields": {
-                                "id": {"stringValue": f"zlink-{enroll_id}-{ts_ms}-{idx}"},
-                                "enrollId": {"stringValue": enroll_id},
-                                "personType": {"stringValue": str(r.get("personType", "student"))},
-                                "personId": {"stringValue": enroll_id},
-                                "nameBn": {"stringValue": person_name},
-                                "nameEn": {"stringValue": person_name},
-                                "punchType": {"stringValue": punch_type},
-                                "punchTimeStr": {"stringValue": format_bn_time(dt)},
-                                "timestamp": {"integerValue": str(ts_ms)},
-                                "dateStr": {"stringValue": format_bn_date(dt)},
-                                "verificationMode": {"stringValue": str(r.get("verificationMode", "fingerprint"))},
-                                "status": {"stringValue": status_val},
-                                "statusLabelBn": {"stringValue": status_label_bn},
-                                "deviceId": {"stringValue": "DEV-M1-MAIN"},
-                                "deviceNameBn": {"stringValue": "মেইন গেট (ZKTeco SenseFP M1)"},
-                                "syncedAt": {"integerValue": str(now_ms)},
-                                "smsNotified": {"booleanValue": False}
-                            }
-                        }
-                    })
+                    person_type = str(r.get("personType", "student"))
+                    resolved = resolve_person_fields(enroll_id, person_type, person_name)
+                    item_fields = {
+                        "id": {"stringValue": f"zlink-{enroll_id}-{ts_ms}-{idx}"},
+                        "enrollId": {"stringValue": enroll_id},
+                        "personType": {"stringValue": person_type},
+                        "personId": {"stringValue": resolved["personId"]},
+                        "nameBn": {"stringValue": resolved["nameBn"]},
+                        "nameEn": {"stringValue": resolved["nameEn"]},
+                        "punchType": {"stringValue": punch_type},
+                        "punchTimeStr": {"stringValue": format_bn_time(dt)},
+                        "timestamp": {"integerValue": str(ts_ms)},
+                        "dateStr": {"stringValue": format_bn_date(dt)},
+                        "verificationMode": {"stringValue": str(r.get("verificationMode", "fingerprint"))},
+                        "status": {"stringValue": status_val},
+                        "statusLabelBn": {"stringValue": status_label_bn},
+                        "deviceId": {"stringValue": "DEV-M1-MAIN"},
+                        "deviceNameBn": {"stringValue": "মেইন গেট (ZKTeco SenseFP M1)"},
+                        "syncedAt": {"integerValue": str(now_ms)},
+                        "smsNotified": {"booleanValue": False}
+                    }
+                    if resolved.get("className"):
+                        item_fields["className"] = {"stringValue": resolved["className"]}
+                    if resolved.get("rollNo"):
+                        item_fields["rollNo"] = {"stringValue": resolved["rollNo"]}
+                    new_values.append({"mapValue": {"fields": item_fields}})
 
                 merged_values = new_values + valid_existing_values
                 merged_values.sort(
@@ -303,7 +400,8 @@ def run_scraper():
                     "fields": {
                         "items": {"arrayValue": {"values": merged_values}},
                         "count": {"integerValue": str(len(merged_values))},
-                        "updatedAt": {"stringValue": datetime.now(bdt_tz).isoformat()}
+                        "updatedAt": {"stringValue": datetime.now(bdt_tz).isoformat()},
+                        "updatedAtMs": {"integerValue": str(now_ms)}
                     }
                 }
                 req = urllib.request.Request(

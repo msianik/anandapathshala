@@ -165,6 +165,17 @@ function normalizeBiometricLogEntry(raw: any): BiometricPunchLog | null {
     if (String(raw.id).startsWith('bio-log-') || String(raw.dateStr).includes('০৮ নভেম্বর ২০২৬')) {
       return null;
     }
+    if (
+      raw.personType === 'student' &&
+      raw.enrollId &&
+      (!raw.personId || raw.personId === raw.enrollId) &&
+      /^\d+$/.test(String(raw.enrollId).trim())
+    ) {
+      return {
+        ...(raw as BiometricPunchLog),
+        personId: `std-zk-${String(raw.enrollId).trim()}`,
+      };
+    }
     return raw as BiometricPunchLog;
   }
 
@@ -584,7 +595,11 @@ export function syncBiometricAttendanceData({
   const todayFormattedBn = `আজ, ${new Date().toLocaleDateString('bn-BD', { day: '2-digit', month: 'long', year: 'numeric' })}`;
 
   students.forEach((student) => {
-    const pLogs = studentLogsMap.get(student.id) || [];
+    const enrollKey = student.id.startsWith('std-zk-') ? student.id.replace('std-zk-', '') : '';
+    const pLogs =
+      studentLogsMap.get(student.id) ||
+      (enrollKey ? studentLogsMap.get(enrollKey) : undefined) ||
+      [];
     const todayPLogs = pLogs.filter((p) => isTimestampOrDateToday(p.timestamp, p.dateStr));
     const index = updatedAttendance.findIndex((r) => r.studentId === student.id);
 

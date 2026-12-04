@@ -205,7 +205,8 @@ export const AttendanceModule: React.FC<AttendanceModuleProps> = ({
     });
 
     return students.map((std) => {
-      const punches = studentPunchesMap.get(std.id);
+      const enrollKey = std.id.startsWith('std-zk-') ? std.id.replace('std-zk-', '') : '';
+      const punches = studentPunchesMap.get(std.id) || (enrollKey ? studentPunchesMap.get(enrollKey) : undefined);
       if (punches && punches.length > 0) {
         punches.sort((a, b) => a.timestamp - b.timestamp);
         const entry = punches.find((p) => p.punchType === 'entry') || punches[0];
@@ -1991,8 +1992,11 @@ export const AttendanceModule: React.FC<AttendanceModuleProps> = ({
         const student = viewingDailyHistoryStudent;
         const studentSummary = allMonthlySummaries.find((s) => s.studentId === student.id);
         const allLogs = getBiometricLogs();
+        const enrollKey = student.id.startsWith('std-zk-') ? student.id.replace('std-zk-', '') : '';
         const studentLogs = allLogs.filter(
-          (l) => l.personId === student.id && l.personType === 'student'
+          (l) =>
+            l.personType === 'student' &&
+            (l.personId === student.id || (enrollKey && (l.personId === enrollKey || l.enrollId === enrollKey)))
         );
 
         // Group student's logs by ISO date
