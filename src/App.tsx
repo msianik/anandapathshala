@@ -937,26 +937,36 @@ export default function App() {
             }
           } catch {}
         }
+        const prevAttJson = JSON.stringify(baseAttendance);
         const syncResult = syncBiometricAttendanceData({
           students,
           staffList,
           existingAttendance: baseAttendance,
           existingStaffAttendance: staffList,
         });
+        const nextAttJson = JSON.stringify(syncResult.updatedAttendance || []);
+        const attendanceChanged =
+          !storedAttRaw ||
+          (Array.isArray(syncResult.updatedAttendance) &&
+            syncResult.updatedAttendance.length > 0 &&
+            nextAttJson !== prevAttJson);
+
         if (syncResult.updatedAttendance && syncResult.updatedAttendance.length > 0) {
           setAttendanceRecords(syncResult.updatedAttendance);
-          try {
-            localStorage.setItem('ananda_attendance_v1', JSON.stringify(syncResult.updatedAttendance));
-          } catch {}
+          if (attendanceChanged) {
+            try {
+              localStorage.setItem('ananda_attendance_v1', nextAttJson);
+            } catch {}
+          }
         }
 
-        // Notify all views that biometric sync and routines sync completed
+        // Notify all views that biometric sync and routines sync completed (skipCloudSave avoids redundant 1-min Firestore writes)
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('ananda_biometric_synced', { detail: { timestamp: Date.now() } }));
-          window.dispatchEvent(new CustomEvent(ROUTINE_UPDATE_EVENT, { detail: { timestamp: Date.now(), routines: getClassRoutines() } }));
+          window.dispatchEvent(new CustomEvent(ROUTINE_UPDATE_EVENT, { detail: { timestamp: Date.now(), routines: getClassRoutines(), skipCloudSave: true } }));
         }
 
-        // 2-4. Cloud Firestore persistence (Staff & Admin only)
+        // 2-4. Cloud Firestore persistence (Staff & Admin only, only when changed)
         const isStaffOrAdmin = ['super_admin', 'principal', 'teacher'].includes(currentRoleRef.current);
         if (!isStaffOrAdmin) {
           setCloudSyncInfo({
@@ -966,23 +976,13 @@ export default function App() {
           return;
         }
 
-        // 2. Ensure current student attendance is saved to Cloud Firestore
-        const rawAtt = localStorage.getItem('ananda_attendance_v1');
-        if (rawAtt) {
-          const parsed = JSON.parse(rawAtt);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            await cloudSaveAttendance(parsed);
+        // 2. Save student attendance to Cloud Firestore only if biometric sync changed it or local cache was empty
+        if (attendanceChanged) {
+          if (syncResult.updatedAttendance && syncResult.updatedAttendance.length > 0) {
+            await cloudSaveAttendance(syncResult.updatedAttendance);
           } else {
             await cloudSaveAttendance(REAL_DEVICE_STUDENT_ATTENDANCE);
           }
-        } else {
-          await cloudSaveAttendance(REAL_DEVICE_STUDENT_ATTENDANCE);
-        }
-
-        // 3. Ensure staff attendance is saved to Cloud Firestore
-        if (rawStaffAtt) {
-          const parsedStaff = JSON.parse(rawStaffAtt);
-          await cloudSaveStaffAttendance(parsedStaff);
         }
 
         // 4. Only push biometric logs to Cloud Firestore if local cache contains punches newer than cloud

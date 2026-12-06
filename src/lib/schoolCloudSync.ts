@@ -2470,7 +2470,8 @@ export function subscribeToSchoolCloud(
 
   const handleRoutinesUpdated = (e: Event) => {
     if (isReceivingCloudUpdate) return;
-    const cust = e as CustomEvent<{ routines?: ClassRoutinePeriod[] }>;
+    const cust = e as CustomEvent<{ routines?: ClassRoutinePeriod[]; skipCloudSave?: boolean }>;
+    if (cust.detail?.skipCloudSave) return;
     const list = cust.detail?.routines || safeLocalGet<ClassRoutinePeriod[]>('ananda_school_class_routines_v2');
     if (list) cloudSaveRoutines(list);
   };
