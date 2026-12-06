@@ -1207,6 +1207,20 @@ export interface CloudSyncListeners {
   onStatusChange?: (isConnected: boolean, lastSyncTime: string) => void;
 }
 
+let isReceivingCloudUpdate = false;
+
+// Helper: sets flag to suppress echo window events across cloud pull & snapshot listeners
+const safeProcessCloudUpdate = (fn: () => void) => {
+  try {
+    isReceivingCloudUpdate = true;
+    fn();
+  } finally {
+    setTimeout(() => {
+      isReceivingCloudUpdate = false;
+    }, 100);
+  }
+};
+
 /**
  * Actively pulls the latest biometric logs, attendance records, and class routines
  * directly from Cloud Firestore so manual or 1-minute auto-sync always gets fresh data.
@@ -1232,34 +1246,40 @@ export async function cloudPullLatestAttendanceAndRoutines(): Promise<{
     if (bioSnap.exists()) {
       const bioData = bioSnap.data();
       if (Array.isArray(bioData?.items) && bioData.items.length > 0) {
-        safeLocalSet('ananda_biometric_punch_logs_v1', bioData.items);
-        safeLocalSet('ap_biometric_punch_logs_v1', bioData.items);
-        result.pulledBiometricLogs = true;
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('ananda-biometric-logs-updated', { detail: { logs: bioData.items } }));
-        }
+        safeProcessCloudUpdate(() => {
+          safeLocalSet('ananda_biometric_punch_logs_v1', bioData.items);
+          safeLocalSet('ap_biometric_punch_logs_v1', bioData.items);
+          result.pulledBiometricLogs = true;
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('ananda-biometric-logs-updated', { detail: { logs: bioData.items } }));
+          }
+        });
       }
     }
 
     if (attSnap.exists()) {
       const attData = attSnap.data();
       if (Array.isArray(attData?.items) && attData.items.length > 0) {
-        safeLocalSet('ananda_attendance_v1', attData.items);
-        result.pulledAttendance = true;
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('ananda-attendance-updated', { detail: attData.items }));
-        }
+        safeProcessCloudUpdate(() => {
+          safeLocalSet('ananda_attendance_v1', attData.items);
+          result.pulledAttendance = true;
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('ananda-attendance-updated', { detail: attData.items }));
+          }
+        });
       }
     }
 
     if (routineSnap.exists()) {
       const routineData = routineSnap.data();
       if (Array.isArray(routineData?.items) && routineData.items.length > 0) {
-        safeLocalSet('ananda_school_class_routines_v2', routineData.items);
-        result.pulledRoutines = true;
-        if (typeof window !== 'undefined') {
-          window.dispatchEvent(new CustomEvent('ananda-routines-updated', { detail: { routines: routineData.items } }));
-        }
+        safeProcessCloudUpdate(() => {
+          safeLocalSet('ananda_school_class_routines_v2', routineData.items);
+          result.pulledRoutines = true;
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('ananda-routines-updated', { detail: { routines: routineData.items } }));
+          }
+        });
       }
     }
   } catch (err) {
@@ -1286,23 +1306,10 @@ export function subscribeToSchoolCloud(
   }
 ): () => void {
   const unsubscribers: Unsubscribe[] = [];
-  let isReceivingCloudUpdate = false;
 
   const updateStatus = (connected: boolean) => {
     if (listeners.onStatusChange) {
       listeners.onStatusChange(connected, new Date().toLocaleTimeString('bn-BD'));
-    }
-  };
-
-  // Helper: sets flag to suppress echo window events
-  const safeProcessCloudUpdate = (fn: () => void) => {
-    try {
-      isReceivingCloudUpdate = true;
-      fn();
-    } finally {
-      setTimeout(() => {
-        isReceivingCloudUpdate = false;
-      }, 100);
     }
   };
 

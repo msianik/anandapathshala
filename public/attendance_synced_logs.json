@@ -1,10 +1,49 @@
 {
-  "last_synced_at": "2026-12-04T16:50:23.915156",
+  "last_synced_at": "2026-12-06T08:01:40.007829",
   "device_sn": "JUS3251800031",
   "device_model": "ZKTeco SenseFP M1",
   "status": "success",
-  "total_records": 97,
+  "total_records": 100,
   "records": [
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-05 16:40:49",
+      "time": "2026-12-05 16:40:49",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-06T08:01:26.089125"
+    },
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-05 15:35:00",
+      "time": "2026-12-05 15:35:00",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-06T08:01:26.112998"
+    },
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-04 17:03:26",
+      "time": "2026-12-04 17:03:26",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-06T08:01:26.146122"
+    },
     {
       "userId": "26025",
       "enrollId": "26025",
@@ -16,7 +55,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.452895"
+      "fetchedAt": "2026-12-06T08:01:26.177529"
     },
     {
       "userId": "26025",
@@ -29,7 +68,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.461725"
+      "fetchedAt": "2026-12-06T08:01:26.229939"
     },
     {
       "userId": "T006",
@@ -42,7 +81,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.479462"
+      "fetchedAt": "2026-12-06T08:01:26.288244"
     },
     {
       "userId": "T008",
@@ -55,7 +94,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.508318"
+      "fetchedAt": "2026-12-06T08:01:26.346841"
     },
     {
       "userId": "260023",
@@ -68,7 +107,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.529821"
+      "fetchedAt": "2026-12-06T08:01:26.358111"
     },
     {
       "userId": "T2601",
@@ -81,7 +120,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.557399"
+      "fetchedAt": "2026-12-06T08:01:26.370180"
     },
     {
       "userId": "26024",
@@ -94,7 +133,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.592911"
+      "fetchedAt": "2026-12-06T08:01:26.388576"
     },
     {
       "userId": "26021",
@@ -107,7 +146,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.620017"
+      "fetchedAt": "2026-12-06T08:01:26.401015"
     },
     {
       "userId": "227",
@@ -120,7 +159,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.646730"
+      "fetchedAt": "2026-12-06T08:01:26.414252"
     },
     {
       "userId": "223",
@@ -133,7 +172,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.679828"
+      "fetchedAt": "2026-12-06T08:01:26.426052"
     },
     {
       "userId": "226",
@@ -146,7 +185,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.724612"
+      "fetchedAt": "2026-12-06T08:01:26.438433"
     },
     {
       "userId": "275",
@@ -159,7 +198,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.774107"
+      "fetchedAt": "2026-12-06T08:01:26.451287"
     },
     {
       "userId": "270",
@@ -172,7 +211,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.831452"
+      "fetchedAt": "2026-12-06T08:01:26.462620"
     },
     {
       "userId": "206",
@@ -185,7 +224,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.854370"
+      "fetchedAt": "2026-12-06T08:01:26.473090"
     },
     {
       "userId": "201",
@@ -198,7 +237,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.914728"
+      "fetchedAt": "2026-12-06T08:01:26.483210"
     },
     {
       "userId": "223",
@@ -211,7 +250,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.025134"
+      "fetchedAt": "2026-12-06T08:01:26.493129"
     },
     {
       "userId": "270",
@@ -224,7 +263,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.170322"
+      "fetchedAt": "2026-12-06T08:01:26.502592"
     },
     {
       "userId": "214",
@@ -237,7 +276,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.187291"
+      "fetchedAt": "2026-12-06T08:01:29.736267"
     },
     {
       "userId": "249",
@@ -250,7 +289,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.243158"
+      "fetchedAt": "2026-12-06T08:01:29.750703"
     },
     {
       "userId": "218",
@@ -263,7 +302,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.273916"
+      "fetchedAt": "2026-12-06T08:01:29.766147"
     },
     {
       "userId": "237",
@@ -276,7 +315,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.367740"
+      "fetchedAt": "2026-12-06T08:01:29.780962"
     },
     {
       "userId": "219",
@@ -289,7 +328,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.380548"
+      "fetchedAt": "2026-12-06T08:01:29.796031"
     },
     {
       "userId": "246",
@@ -302,7 +341,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.390307"
+      "fetchedAt": "2026-12-06T08:01:29.808322"
     },
     {
       "userId": "257",
@@ -315,7 +354,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.403510"
+      "fetchedAt": "2026-12-06T08:01:29.817659"
     },
     {
       "userId": "207",
@@ -328,7 +367,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.414682"
+      "fetchedAt": "2026-12-06T08:01:29.827668"
     },
     {
       "userId": "227",
@@ -341,7 +380,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.425730"
+      "fetchedAt": "2026-12-06T08:01:29.836235"
     },
     {
       "userId": "275",
@@ -354,7 +393,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.442601"
+      "fetchedAt": "2026-12-06T08:01:29.844474"
     },
     {
       "userId": "285",
@@ -367,7 +406,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.457267"
+      "fetchedAt": "2026-12-06T08:01:29.852254"
     },
     {
       "userId": "280",
@@ -380,7 +419,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.469264"
+      "fetchedAt": "2026-12-06T08:01:29.861149"
     },
     {
       "userId": "208",
@@ -393,7 +432,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.478597"
+      "fetchedAt": "2026-12-06T08:01:29.869202"
     },
     {
       "userId": "262",
@@ -406,7 +445,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.488657"
+      "fetchedAt": "2026-12-06T08:01:29.876443"
     },
     {
       "userId": "260",
@@ -419,7 +458,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.496057"
+      "fetchedAt": "2026-12-06T08:01:29.883445"
     },
     {
       "userId": "26021",
@@ -432,7 +471,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.504530"
+      "fetchedAt": "2026-12-06T08:01:29.891050"
     },
     {
       "userId": "213",
@@ -445,7 +484,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.511607"
+      "fetchedAt": "2026-12-06T08:01:29.899724"
     },
     {
       "userId": "262",
@@ -458,7 +497,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.521306"
+      "fetchedAt": "2026-12-06T08:01:29.909065"
     },
     {
       "userId": "264",
@@ -471,7 +510,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.527905"
+      "fetchedAt": "2026-12-06T08:01:29.916032"
     },
     {
       "userId": "242",
@@ -484,7 +523,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.534193"
+      "fetchedAt": "2026-12-06T08:01:29.923176"
     },
     {
       "userId": "208",
@@ -497,7 +536,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.540839"
+      "fetchedAt": "2026-12-06T08:01:33.028708"
     },
     {
       "userId": "T2601",
@@ -510,7 +549,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.546685"
+      "fetchedAt": "2026-12-06T08:01:33.050949"
     },
     {
       "userId": "26025",
@@ -523,7 +562,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.554202"
+      "fetchedAt": "2026-12-06T08:01:33.067640"
     },
     {
       "userId": "26026",
@@ -536,7 +575,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.559330"
+      "fetchedAt": "2026-12-06T08:01:33.087551"
     },
     {
       "userId": "T008",
@@ -549,7 +588,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.564666"
+      "fetchedAt": "2026-12-06T08:01:33.106073"
     },
     {
       "userId": "T006",
@@ -562,7 +601,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.571222"
+      "fetchedAt": "2026-12-06T08:01:33.122283"
     },
     {
       "userId": "260023",
@@ -575,7 +614,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.577388"
+      "fetchedAt": "2026-12-06T08:01:33.139918"
     },
     {
       "userId": "26024",
@@ -588,7 +627,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.583091"
+      "fetchedAt": "2026-12-06T08:01:33.156601"
     },
     {
       "userId": "26022",
@@ -601,7 +640,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.589968"
+      "fetchedAt": "2026-12-06T08:01:33.172605"
     },
     {
       "userId": "26025",
@@ -614,7 +653,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.595322"
+      "fetchedAt": "2026-12-06T08:01:33.189448"
     },
     {
       "userId": "26025",
@@ -627,7 +666,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.602469"
+      "fetchedAt": "2026-12-06T08:01:33.205812"
     },
     {
       "userId": "26025",
@@ -640,7 +679,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.608156"
+      "fetchedAt": "2026-12-06T08:01:33.218412"
     },
     {
       "userId": "26026",
@@ -653,7 +692,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.613488"
+      "fetchedAt": "2026-12-06T08:01:33.225578"
     },
     {
       "userId": "T006",
@@ -666,7 +705,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.620164"
+      "fetchedAt": "2026-12-06T08:01:33.233670"
     },
     {
       "userId": "T008",
@@ -679,7 +718,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.626261"
+      "fetchedAt": "2026-12-06T08:01:33.241344"
     },
     {
       "userId": "26022",
@@ -692,7 +731,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.631789"
+      "fetchedAt": "2026-12-06T08:01:33.250353"
     },
     {
       "userId": "260023",
@@ -705,7 +744,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.638703"
+      "fetchedAt": "2026-12-06T08:01:33.257344"
     },
     {
       "userId": "26021",
@@ -718,7 +757,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.645064"
+      "fetchedAt": "2026-12-06T08:01:33.265030"
     },
     {
       "userId": "26024",
@@ -731,7 +770,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.651552"
+      "fetchedAt": "2026-12-06T08:01:33.273324"
     },
     {
       "userId": "223",
@@ -744,7 +783,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.657655"
+      "fetchedAt": "2026-12-06T08:01:33.281173"
     },
     {
       "userId": "219",
@@ -757,7 +796,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.663673"
+      "fetchedAt": "2026-12-06T08:01:36.430986"
     },
     {
       "userId": "227",
@@ -770,7 +809,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.670780"
+      "fetchedAt": "2026-12-06T08:01:36.452128"
     },
     {
       "userId": "275",
@@ -783,7 +822,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.675943"
+      "fetchedAt": "2026-12-06T08:01:36.465498"
     },
     {
       "userId": "220",
@@ -796,7 +835,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.681189"
+      "fetchedAt": "2026-12-06T08:01:36.479411"
     },
     {
       "userId": "214",
@@ -809,7 +848,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.687775"
+      "fetchedAt": "2026-12-06T08:01:36.492685"
     },
     {
       "userId": "283",
@@ -822,7 +861,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.692762"
+      "fetchedAt": "2026-12-06T08:01:36.505748"
     },
     {
       "userId": "226",
@@ -835,7 +874,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.698697"
+      "fetchedAt": "2026-12-06T08:01:36.518648"
     },
     {
       "userId": "218",
@@ -848,7 +887,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.711072"
+      "fetchedAt": "2026-12-06T08:01:36.530912"
     },
     {
       "userId": "277",
@@ -861,7 +900,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.716103"
+      "fetchedAt": "2026-12-06T08:01:36.546428"
     },
     {
       "userId": "224",
@@ -874,7 +913,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.723346"
+      "fetchedAt": "2026-12-06T08:01:36.560575"
     },
     {
       "userId": "206",
@@ -887,7 +926,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.728636"
+      "fetchedAt": "2026-12-06T08:01:36.572622"
     },
     {
       "userId": "280",
@@ -900,7 +939,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.734384"
+      "fetchedAt": "2026-12-06T08:01:36.582317"
     },
     {
       "userId": "218",
@@ -913,7 +952,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.740811"
+      "fetchedAt": "2026-12-06T08:01:36.591810"
     },
     {
       "userId": "226",
@@ -926,7 +965,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.746807"
+      "fetchedAt": "2026-12-06T08:01:36.599524"
     },
     {
       "userId": "246",
@@ -939,7 +978,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.753600"
+      "fetchedAt": "2026-12-06T08:01:36.607577"
     },
     {
       "userId": "249",
@@ -952,7 +991,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.758696"
+      "fetchedAt": "2026-12-06T08:01:36.614488"
     },
     {
       "userId": "223",
@@ -965,7 +1004,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.765066"
+      "fetchedAt": "2026-12-06T08:01:36.623474"
     },
     {
       "userId": "277",
@@ -978,7 +1017,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.772198"
+      "fetchedAt": "2026-12-06T08:01:36.630775"
     },
     {
       "userId": "257",
@@ -991,7 +1030,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.777314"
+      "fetchedAt": "2026-12-06T08:01:36.641918"
     },
     {
       "userId": "237",
@@ -1004,7 +1043,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.782470"
+      "fetchedAt": "2026-12-06T08:01:36.650526"
     },
     {
       "userId": "273",
@@ -1017,7 +1056,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.788916"
+      "fetchedAt": "2026-12-06T08:01:39.766824"
     },
     {
       "userId": "208",
@@ -1030,7 +1069,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.794166"
+      "fetchedAt": "2026-12-06T08:01:39.778474"
     },
     {
       "userId": "262",
@@ -1043,7 +1082,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.804916"
+      "fetchedAt": "2026-12-06T08:01:39.785967"
     },
     {
       "userId": "26021",
@@ -1056,7 +1095,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.810066"
+      "fetchedAt": "2026-12-06T08:01:39.796668"
     },
     {
       "userId": "230",
@@ -1069,7 +1108,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.815903"
+      "fetchedAt": "2026-12-06T08:01:39.805033"
     },
     {
       "userId": "260",
@@ -1082,7 +1121,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.822002"
+      "fetchedAt": "2026-12-06T08:01:39.813658"
     },
     {
       "userId": "215",
@@ -1095,7 +1134,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.828342"
+      "fetchedAt": "2026-12-06T08:01:39.821516"
     },
     {
       "userId": "287",
@@ -1108,7 +1147,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.834093"
+      "fetchedAt": "2026-12-06T08:01:39.830288"
     },
     {
       "userId": "242",
@@ -1121,7 +1160,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.841715"
+      "fetchedAt": "2026-12-06T08:01:39.839121"
     },
     {
       "userId": "26024",
@@ -1134,7 +1173,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.847683"
+      "fetchedAt": "2026-12-06T08:01:39.848842"
     },
     {
       "userId": "208",
@@ -1147,7 +1186,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.854156"
+      "fetchedAt": "2026-12-06T08:01:39.857715"
     },
     {
       "userId": "T2601",
@@ -1160,7 +1199,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.859686"
+      "fetchedAt": "2026-12-06T08:01:39.865327"
     },
     {
       "userId": "T007",
@@ -1173,7 +1212,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.864473"
+      "fetchedAt": "2026-12-06T08:01:39.874427"
     },
     {
       "userId": "260023",
@@ -1186,7 +1225,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.870958"
+      "fetchedAt": "2026-12-06T08:01:39.881984"
     },
     {
       "userId": "26026",
@@ -1199,7 +1238,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.875829"
+      "fetchedAt": "2026-12-06T08:01:39.892170"
     },
     {
       "userId": "T016",
@@ -1212,7 +1251,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.882743"
+      "fetchedAt": "2026-12-06T08:01:39.899698"
     },
     {
       "userId": "T008",
@@ -1225,7 +1264,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.890756"
+      "fetchedAt": "2026-12-06T08:01:39.909604"
     },
     {
       "userId": "26022",
@@ -1238,7 +1277,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.897634"
+      "fetchedAt": "2026-12-06T08:01:39.916590"
     },
     {
       "userId": "T006",
@@ -1251,7 +1290,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.904662"
+      "fetchedAt": "2026-12-06T08:01:39.990218"
     },
     {
       "userId": "26025",
@@ -1264,7 +1303,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.909860"
+      "fetchedAt": "2026-12-06T08:01:39.999746"
     }
   ],
   "data": [
@@ -1274,12 +1313,51 @@
       "name": "Sabbir Hossain",
       "department": "Teacher",
       "personType": "teacher",
+      "punchTime": "2026-12-05 16:40:49",
+      "time": "2026-12-05 16:40:49",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-06T08:01:26.089125"
+    },
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-05 15:35:00",
+      "time": "2026-12-05 15:35:00",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-06T08:01:26.112998"
+    },
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-04 17:03:26",
+      "time": "2026-12-04 17:03:26",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-06T08:01:26.146122"
+    },
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
       "punchTime": "2026-12-04 13:15:02",
       "time": "2026-12-04 13:15:02",
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.452895"
+      "fetchedAt": "2026-12-06T08:01:26.177529"
     },
     {
       "userId": "26025",
@@ -1292,7 +1370,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.461725"
+      "fetchedAt": "2026-12-06T08:01:26.229939"
     },
     {
       "userId": "T006",
@@ -1305,7 +1383,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.479462"
+      "fetchedAt": "2026-12-06T08:01:26.288244"
     },
     {
       "userId": "T008",
@@ -1318,7 +1396,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.508318"
+      "fetchedAt": "2026-12-06T08:01:26.346841"
     },
     {
       "userId": "260023",
@@ -1331,7 +1409,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.529821"
+      "fetchedAt": "2026-12-06T08:01:26.358111"
     },
     {
       "userId": "T2601",
@@ -1344,7 +1422,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.557399"
+      "fetchedAt": "2026-12-06T08:01:26.370180"
     },
     {
       "userId": "26024",
@@ -1357,7 +1435,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.592911"
+      "fetchedAt": "2026-12-06T08:01:26.388576"
     },
     {
       "userId": "26021",
@@ -1370,7 +1448,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.620017"
+      "fetchedAt": "2026-12-06T08:01:26.401015"
     },
     {
       "userId": "227",
@@ -1383,7 +1461,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.646730"
+      "fetchedAt": "2026-12-06T08:01:26.414252"
     },
     {
       "userId": "223",
@@ -1396,7 +1474,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.679828"
+      "fetchedAt": "2026-12-06T08:01:26.426052"
     },
     {
       "userId": "226",
@@ -1409,7 +1487,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.724612"
+      "fetchedAt": "2026-12-06T08:01:26.438433"
     },
     {
       "userId": "275",
@@ -1422,7 +1500,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.774107"
+      "fetchedAt": "2026-12-06T08:01:26.451287"
     },
     {
       "userId": "270",
@@ -1435,7 +1513,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.831452"
+      "fetchedAt": "2026-12-06T08:01:26.462620"
     },
     {
       "userId": "206",
@@ -1448,7 +1526,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.854370"
+      "fetchedAt": "2026-12-06T08:01:26.473090"
     },
     {
       "userId": "201",
@@ -1461,7 +1539,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:22.914728"
+      "fetchedAt": "2026-12-06T08:01:26.483210"
     },
     {
       "userId": "223",
@@ -1474,7 +1552,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.025134"
+      "fetchedAt": "2026-12-06T08:01:26.493129"
     },
     {
       "userId": "270",
@@ -1487,7 +1565,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.170322"
+      "fetchedAt": "2026-12-06T08:01:26.502592"
     },
     {
       "userId": "214",
@@ -1500,7 +1578,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.187291"
+      "fetchedAt": "2026-12-06T08:01:29.736267"
     },
     {
       "userId": "249",
@@ -1513,7 +1591,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.243158"
+      "fetchedAt": "2026-12-06T08:01:29.750703"
     },
     {
       "userId": "218",
@@ -1526,7 +1604,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.273916"
+      "fetchedAt": "2026-12-06T08:01:29.766147"
     },
     {
       "userId": "237",
@@ -1539,7 +1617,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.367740"
+      "fetchedAt": "2026-12-06T08:01:29.780962"
     },
     {
       "userId": "219",
@@ -1552,7 +1630,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.380548"
+      "fetchedAt": "2026-12-06T08:01:29.796031"
     },
     {
       "userId": "246",
@@ -1565,7 +1643,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.390307"
+      "fetchedAt": "2026-12-06T08:01:29.808322"
     },
     {
       "userId": "257",
@@ -1578,7 +1656,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.403510"
+      "fetchedAt": "2026-12-06T08:01:29.817659"
     },
     {
       "userId": "207",
@@ -1591,7 +1669,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.414682"
+      "fetchedAt": "2026-12-06T08:01:29.827668"
     },
     {
       "userId": "227",
@@ -1604,7 +1682,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.425730"
+      "fetchedAt": "2026-12-06T08:01:29.836235"
     },
     {
       "userId": "275",
@@ -1617,7 +1695,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.442601"
+      "fetchedAt": "2026-12-06T08:01:29.844474"
     },
     {
       "userId": "285",
@@ -1630,7 +1708,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.457267"
+      "fetchedAt": "2026-12-06T08:01:29.852254"
     },
     {
       "userId": "280",
@@ -1643,7 +1721,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.469264"
+      "fetchedAt": "2026-12-06T08:01:29.861149"
     },
     {
       "userId": "208",
@@ -1656,7 +1734,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.478597"
+      "fetchedAt": "2026-12-06T08:01:29.869202"
     },
     {
       "userId": "262",
@@ -1669,7 +1747,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.488657"
+      "fetchedAt": "2026-12-06T08:01:29.876443"
     },
     {
       "userId": "260",
@@ -1682,7 +1760,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.496057"
+      "fetchedAt": "2026-12-06T08:01:29.883445"
     },
     {
       "userId": "26021",
@@ -1695,7 +1773,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.504530"
+      "fetchedAt": "2026-12-06T08:01:29.891050"
     },
     {
       "userId": "213",
@@ -1708,7 +1786,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.511607"
+      "fetchedAt": "2026-12-06T08:01:29.899724"
     },
     {
       "userId": "262",
@@ -1721,7 +1799,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.521306"
+      "fetchedAt": "2026-12-06T08:01:29.909065"
     },
     {
       "userId": "264",
@@ -1734,7 +1812,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.527905"
+      "fetchedAt": "2026-12-06T08:01:29.916032"
     },
     {
       "userId": "242",
@@ -1747,7 +1825,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.534193"
+      "fetchedAt": "2026-12-06T08:01:29.923176"
     },
     {
       "userId": "208",
@@ -1760,7 +1838,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.540839"
+      "fetchedAt": "2026-12-06T08:01:33.028708"
     },
     {
       "userId": "T2601",
@@ -1773,7 +1851,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.546685"
+      "fetchedAt": "2026-12-06T08:01:33.050949"
     },
     {
       "userId": "26025",
@@ -1786,7 +1864,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.554202"
+      "fetchedAt": "2026-12-06T08:01:33.067640"
     },
     {
       "userId": "26026",
@@ -1799,7 +1877,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.559330"
+      "fetchedAt": "2026-12-06T08:01:33.087551"
     },
     {
       "userId": "T008",
@@ -1812,7 +1890,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.564666"
+      "fetchedAt": "2026-12-06T08:01:33.106073"
     },
     {
       "userId": "T006",
@@ -1825,7 +1903,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.571222"
+      "fetchedAt": "2026-12-06T08:01:33.122283"
     },
     {
       "userId": "260023",
@@ -1838,7 +1916,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.577388"
+      "fetchedAt": "2026-12-06T08:01:33.139918"
     },
     {
       "userId": "26024",
@@ -1851,7 +1929,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.583091"
+      "fetchedAt": "2026-12-06T08:01:33.156601"
     },
     {
       "userId": "26022",
@@ -1864,7 +1942,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.589968"
+      "fetchedAt": "2026-12-06T08:01:33.172605"
     },
     {
       "userId": "26025",
@@ -1877,7 +1955,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.595322"
+      "fetchedAt": "2026-12-06T08:01:33.189448"
     },
     {
       "userId": "26025",
@@ -1890,7 +1968,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.602469"
+      "fetchedAt": "2026-12-06T08:01:33.205812"
     },
     {
       "userId": "26025",
@@ -1903,7 +1981,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.608156"
+      "fetchedAt": "2026-12-06T08:01:33.218412"
     },
     {
       "userId": "26026",
@@ -1916,7 +1994,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.613488"
+      "fetchedAt": "2026-12-06T08:01:33.225578"
     },
     {
       "userId": "T006",
@@ -1929,7 +2007,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.620164"
+      "fetchedAt": "2026-12-06T08:01:33.233670"
     },
     {
       "userId": "T008",
@@ -1942,7 +2020,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.626261"
+      "fetchedAt": "2026-12-06T08:01:33.241344"
     },
     {
       "userId": "26022",
@@ -1955,7 +2033,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.631789"
+      "fetchedAt": "2026-12-06T08:01:33.250353"
     },
     {
       "userId": "260023",
@@ -1968,7 +2046,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.638703"
+      "fetchedAt": "2026-12-06T08:01:33.257344"
     },
     {
       "userId": "26021",
@@ -1981,7 +2059,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.645064"
+      "fetchedAt": "2026-12-06T08:01:33.265030"
     },
     {
       "userId": "26024",
@@ -1994,7 +2072,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.651552"
+      "fetchedAt": "2026-12-06T08:01:33.273324"
     },
     {
       "userId": "223",
@@ -2007,7 +2085,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.657655"
+      "fetchedAt": "2026-12-06T08:01:33.281173"
     },
     {
       "userId": "219",
@@ -2020,7 +2098,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.663673"
+      "fetchedAt": "2026-12-06T08:01:36.430986"
     },
     {
       "userId": "227",
@@ -2033,7 +2111,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.670780"
+      "fetchedAt": "2026-12-06T08:01:36.452128"
     },
     {
       "userId": "275",
@@ -2046,7 +2124,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.675943"
+      "fetchedAt": "2026-12-06T08:01:36.465498"
     },
     {
       "userId": "220",
@@ -2059,7 +2137,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.681189"
+      "fetchedAt": "2026-12-06T08:01:36.479411"
     },
     {
       "userId": "214",
@@ -2072,7 +2150,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.687775"
+      "fetchedAt": "2026-12-06T08:01:36.492685"
     },
     {
       "userId": "283",
@@ -2085,7 +2163,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.692762"
+      "fetchedAt": "2026-12-06T08:01:36.505748"
     },
     {
       "userId": "226",
@@ -2098,7 +2176,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.698697"
+      "fetchedAt": "2026-12-06T08:01:36.518648"
     },
     {
       "userId": "218",
@@ -2111,7 +2189,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.711072"
+      "fetchedAt": "2026-12-06T08:01:36.530912"
     },
     {
       "userId": "277",
@@ -2124,7 +2202,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.716103"
+      "fetchedAt": "2026-12-06T08:01:36.546428"
     },
     {
       "userId": "224",
@@ -2137,7 +2215,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.723346"
+      "fetchedAt": "2026-12-06T08:01:36.560575"
     },
     {
       "userId": "206",
@@ -2150,7 +2228,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.728636"
+      "fetchedAt": "2026-12-06T08:01:36.572622"
     },
     {
       "userId": "280",
@@ -2163,7 +2241,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.734384"
+      "fetchedAt": "2026-12-06T08:01:36.582317"
     },
     {
       "userId": "218",
@@ -2176,7 +2254,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.740811"
+      "fetchedAt": "2026-12-06T08:01:36.591810"
     },
     {
       "userId": "226",
@@ -2189,7 +2267,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.746807"
+      "fetchedAt": "2026-12-06T08:01:36.599524"
     },
     {
       "userId": "246",
@@ -2202,7 +2280,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.753600"
+      "fetchedAt": "2026-12-06T08:01:36.607577"
     },
     {
       "userId": "249",
@@ -2215,7 +2293,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.758696"
+      "fetchedAt": "2026-12-06T08:01:36.614488"
     },
     {
       "userId": "223",
@@ -2228,7 +2306,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.765066"
+      "fetchedAt": "2026-12-06T08:01:36.623474"
     },
     {
       "userId": "277",
@@ -2241,7 +2319,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.772198"
+      "fetchedAt": "2026-12-06T08:01:36.630775"
     },
     {
       "userId": "257",
@@ -2254,7 +2332,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.777314"
+      "fetchedAt": "2026-12-06T08:01:36.641918"
     },
     {
       "userId": "237",
@@ -2267,7 +2345,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.782470"
+      "fetchedAt": "2026-12-06T08:01:36.650526"
     },
     {
       "userId": "273",
@@ -2280,7 +2358,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.788916"
+      "fetchedAt": "2026-12-06T08:01:39.766824"
     },
     {
       "userId": "208",
@@ -2293,7 +2371,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.794166"
+      "fetchedAt": "2026-12-06T08:01:39.778474"
     },
     {
       "userId": "262",
@@ -2306,7 +2384,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.804916"
+      "fetchedAt": "2026-12-06T08:01:39.785967"
     },
     {
       "userId": "26021",
@@ -2319,7 +2397,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.810066"
+      "fetchedAt": "2026-12-06T08:01:39.796668"
     },
     {
       "userId": "230",
@@ -2332,7 +2410,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.815903"
+      "fetchedAt": "2026-12-06T08:01:39.805033"
     },
     {
       "userId": "260",
@@ -2345,7 +2423,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.822002"
+      "fetchedAt": "2026-12-06T08:01:39.813658"
     },
     {
       "userId": "215",
@@ -2358,7 +2436,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.828342"
+      "fetchedAt": "2026-12-06T08:01:39.821516"
     },
     {
       "userId": "287",
@@ -2371,7 +2449,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.834093"
+      "fetchedAt": "2026-12-06T08:01:39.830288"
     },
     {
       "userId": "242",
@@ -2384,7 +2462,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.841715"
+      "fetchedAt": "2026-12-06T08:01:39.839121"
     },
     {
       "userId": "26024",
@@ -2397,7 +2475,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.847683"
+      "fetchedAt": "2026-12-06T08:01:39.848842"
     },
     {
       "userId": "208",
@@ -2410,7 +2488,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.854156"
+      "fetchedAt": "2026-12-06T08:01:39.857715"
     },
     {
       "userId": "T2601",
@@ -2423,7 +2501,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.859686"
+      "fetchedAt": "2026-12-06T08:01:39.865327"
     },
     {
       "userId": "T007",
@@ -2436,7 +2514,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.864473"
+      "fetchedAt": "2026-12-06T08:01:39.874427"
     },
     {
       "userId": "260023",
@@ -2449,7 +2527,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.870958"
+      "fetchedAt": "2026-12-06T08:01:39.881984"
     },
     {
       "userId": "26026",
@@ -2462,7 +2540,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.875829"
+      "fetchedAt": "2026-12-06T08:01:39.892170"
     },
     {
       "userId": "T016",
@@ -2475,7 +2553,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.882743"
+      "fetchedAt": "2026-12-06T08:01:39.899698"
     },
     {
       "userId": "T008",
@@ -2488,7 +2566,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.890756"
+      "fetchedAt": "2026-12-06T08:01:39.909604"
     },
     {
       "userId": "26022",
@@ -2501,7 +2579,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.897634"
+      "fetchedAt": "2026-12-06T08:01:39.916590"
     },
     {
       "userId": "T006",
@@ -2514,7 +2592,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.904662"
+      "fetchedAt": "2026-12-06T08:01:39.990218"
     },
     {
       "userId": "26025",
@@ -2527,7 +2605,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-04T16:50:23.909860"
+      "fetchedAt": "2026-12-06T08:01:39.999746"
     }
   ]
 }

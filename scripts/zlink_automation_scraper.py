@@ -191,8 +191,10 @@ def run_scraper():
             print(f"[✓] আউটপুট ফাইল: {OUTPUT_FILE}", flush=True)
 
             # ৫. সরাসরি Google Cloud Firestore ডাটাবেজে লাইভ মার্জ ও আপলোড
+            fs_ok = False
             try:
                 import urllib.request
+                import urllib.error
                 from datetime import timezone, timedelta
 
                 bdt_tz = timezone(timedelta(hours=6))
@@ -394,29 +396,45 @@ def run_scraper():
                     key=lambda v: int(v.get("mapValue", {}).get("fields", {}).get("timestamp", {}).get("integerValue", "0") or "0"),
                     reverse=True
                 )
-                merged_values = merged_values[:1200]
+                # Keep up to 500 historical logs safely below Firestore's 1 MiB document size limit
+                merged_values = merged_values[:500]
 
-                body = {
-                    "fields": {
-                        "items": {"arrayValue": {"values": merged_values}},
-                        "count": {"integerValue": str(len(merged_values))},
-                        "updatedAt": {"stringValue": datetime.now(bdt_tz).isoformat()},
-                        "updatedAtMs": {"integerValue": str(now_ms)}
+                if len(new_values) == 0 and len(valid_existing_values) > 0:
+                    target_url = f"{fs_url}?updateMask.fieldPaths=updatedAt&updateMask.fieldPaths=updatedAtMs"
+                    body = {
+                        "fields": {
+                            "updatedAt": {"stringValue": datetime.now(bdt_tz).isoformat()},
+                            "updatedAtMs": {"integerValue": str(now_ms)}
+                        }
                     }
-                }
+                else:
+                    target_url = fs_url
+                    body = {
+                        "fields": {
+                            "items": {"arrayValue": {"values": merged_values}},
+                            "count": {"integerValue": str(len(merged_values))},
+                            "updatedAt": {"stringValue": datetime.now(bdt_tz).isoformat()},
+                            "updatedAtMs": {"integerValue": str(now_ms)}
+                        }
+                    }
+
                 req = urllib.request.Request(
-                    fs_url,
+                    target_url,
                     data=json.dumps(body).encode("utf-8"),
                     headers={"Content-Type": "application/json"},
                     method="PATCH"
                 )
-                with urllib.request.urlopen(req, timeout=15) as resp:
+                with urllib.request.urlopen(req, timeout=20) as resp:
                     if resp.status in (200, 204):
+                        fs_ok = True
                         print(f"[✓] Google Cloud Firestore-এ {len(new_values)}টি নতুনসহ মোট {len(merged_values)}টি লাইভ বায়োমেট্রিক পাঞ্চ মার্জ ও সিঙ্ক সম্পন্ন হয়েছে!", flush=True)
+            except urllib.error.HTTPError as fs_http_err:
+                err_body = fs_http_err.read().decode("utf-8", errors="ignore")
+                print(f"[X] Firestore ক্লাউড সিঙ্ক ব্যর্থ (HTTP {fs_http_err.code}): {err_body}", flush=True)
             except Exception as fs_err:
-                print(f"[!] Firestore ক্লাউড সিঙ্ক সতর্কতা: {fs_err}", flush=True)
+                print(f"[X] Firestore ক্লাউড সিঙ্ক ব্যর্থ: {fs_err}", flush=True)
 
-            return True
+            return fs_ok
 
         except Exception as e:
             print(f"[X] অটোমেশনে ত্রুটি: {str(e)}", flush=True)
