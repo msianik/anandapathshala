@@ -702,7 +702,7 @@ export default function App() {
         if (rawBio) {
           try {
             const parsedBio = JSON.parse(rawBio);
-            if (!Array.isArray(parsedBio) || parsedBio.length < 500) needsUpgrade = true;
+            if (!Array.isArray(parsedBio) || parsedBio.length === 0) needsUpgrade = true;
           } catch { needsUpgrade = true; }
         }
 
@@ -889,7 +889,7 @@ export default function App() {
           if (resp.ok) {
             const fileText = await resp.text();
             if (fileText && fileText.trim().length > 0) {
-              const parsed = parseBiometricMachineFile(fileText, students);
+              const parsed = parseBiometricMachineFile(fileText, students, { skipAutoSave: true });
               if (parsed && parsed.newLogs && parsed.newLogs.length > 0) {
                 const currentLogs = getBiometricLogs();
                 const maxCurrentTs = currentLogs.reduce((max, l) => Math.max(max, l.timestamp || 0), 0);

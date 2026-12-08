@@ -1,10 +1,1700 @@
 {
-  "last_synced_at": "2026-12-06T09:01:45.704538",
+  "last_synced_at": "2026-12-08T13:49:14.312334",
   "device_sn": "JUS3251800031",
   "device_model": "ZKTeco SenseFP M1",
   "status": "success",
-  "total_records": 112,
+  "total_records": 242,
   "records": [
+    {
+      "userId": "289",
+      "enrollId": "289",
+      "name": "Ariana Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:14:13",
+      "time": "2026-12-08 12:14:13",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.568378"
+    },
+    {
+      "userId": "223",
+      "enrollId": "223",
+      "name": "Angshuman Chakrabarty",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:10:49",
+      "time": "2026-12-08 12:10:49",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.574616"
+    },
+    {
+      "userId": "226",
+      "enrollId": "226",
+      "name": "Md Sanaf Chowdhury",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:02:38",
+      "time": "2026-12-08 12:02:38",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.580672"
+    },
+    {
+      "userId": "219",
+      "enrollId": "219",
+      "name": "Md Sulaiman Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:02:02",
+      "time": "2026-12-08 12:02:02",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.586307"
+    },
+    {
+      "userId": "254",
+      "enrollId": "254",
+      "name": "Sarafat Raiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:01:23",
+      "time": "2026-12-08 12:01:23",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.593474"
+    },
+    {
+      "userId": "224",
+      "enrollId": "224",
+      "name": "Reyan Biswas",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:01:19",
+      "time": "2026-12-08 12:01:19",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.600169"
+    },
+    {
+      "userId": "227",
+      "enrollId": "227",
+      "name": "Tasfiq Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:01:16",
+      "time": "2026-12-08 12:01:16",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.605495"
+    },
+    {
+      "userId": "247",
+      "enrollId": "247",
+      "name": "Anabiya Nishat",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:54:32",
+      "time": "2026-12-08 11:54:32",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.610705"
+    },
+    {
+      "userId": "275",
+      "enrollId": "275",
+      "name": "Jannatul Azrin",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:54:30",
+      "time": "2026-12-08 11:54:30",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.617253"
+    },
+    {
+      "userId": "270",
+      "enrollId": "270",
+      "name": "Praggo Protim Sarker",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:35:17",
+      "time": "2026-12-08 11:35:17",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.623753"
+    },
+    {
+      "userId": "277",
+      "enrollId": "277",
+      "name": "Nidhi Biswas",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:35:11",
+      "time": "2026-12-08 11:35:11",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.630040"
+    },
+    {
+      "userId": "206",
+      "enrollId": "206",
+      "name": "Yamin Rahman",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:33:29",
+      "time": "2026-12-08 11:33:29",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.636510"
+    },
+    {
+      "userId": "227",
+      "enrollId": "227",
+      "name": "Tasfiq Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:31:44",
+      "time": "2026-12-08 11:31:44",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.642865"
+    },
+    {
+      "userId": "246",
+      "enrollId": "246",
+      "name": "Irtija Bushra",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:31:30",
+      "time": "2026-12-08 11:31:30",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.648173"
+    },
+    {
+      "userId": "275",
+      "enrollId": "275",
+      "name": "Jannatul Azrin",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:24:33",
+      "time": "2026-12-08 11:24:33",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.653639"
+    },
+    {
+      "userId": "254",
+      "enrollId": "254",
+      "name": "Sarafat Raiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:24:00",
+      "time": "2026-12-08 11:24:00",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.659956"
+    },
+    {
+      "userId": "218",
+      "enrollId": "218",
+      "name": "Md Hujaifa Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:23:40",
+      "time": "2026-12-08 11:23:40",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.666251"
+    },
+    {
+      "userId": "224",
+      "enrollId": "224",
+      "name": "Reyan Biswas",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:21:31",
+      "time": "2026-12-08 11:21:31",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.671487"
+    },
+    {
+      "userId": "231",
+      "enrollId": "231",
+      "name": "Faizan Yasir",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:17:50",
+      "time": "2026-12-08 11:17:50",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.676750"
+    },
+    {
+      "userId": "214",
+      "enrollId": "214",
+      "name": "Mashrif Zwaki Nahiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:16:29",
+      "time": "2026-12-08 11:16:29",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.683603"
+    },
+    {
+      "userId": "223",
+      "enrollId": "223",
+      "name": "Angshuman Chakrabarty",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:16:27",
+      "time": "2026-12-08 11:16:27",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.689684"
+    },
+    {
+      "userId": "249",
+      "enrollId": "249",
+      "name": "Halima Sunzidah Saba",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:14:31",
+      "time": "2026-12-08 11:14:31",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.695991"
+    },
+    {
+      "userId": "237",
+      "enrollId": "237",
+      "name": "Sheikh Izhaan Ibtihaaz",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:13:55",
+      "time": "2026-12-08 11:13:55",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.702786"
+    },
+    {
+      "userId": "247",
+      "enrollId": "247",
+      "name": "Anabiya Nishat",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:13:35",
+      "time": "2026-12-08 11:13:35",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.709367"
+    },
+    {
+      "userId": "262",
+      "enrollId": "262",
+      "name": "Tayuba Tasnim Elma",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 09:55:52",
+      "time": "2026-12-08 09:55:52",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.715624"
+    },
+    {
+      "userId": "230",
+      "enrollId": "230",
+      "name": "Himika Mahmud Riddha",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 09:24:51",
+      "time": "2026-12-08 09:24:51",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.723008"
+    },
+    {
+      "userId": "260",
+      "enrollId": "260",
+      "name": "Tawfiq Amin Arian",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 09:23:20",
+      "time": "2026-12-08 09:23:20",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.728323"
+    },
+    {
+      "userId": "26021",
+      "enrollId": "26021",
+      "name": "Sazia Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 09:09:45",
+      "time": "2026-12-08 09:09:45",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.734596"
+    },
+    {
+      "userId": "242",
+      "enrollId": "242",
+      "name": "Azwad Arham Hossain",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 09:06:41",
+      "time": "2026-12-08 09:06:41",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.740090"
+    },
+    {
+      "userId": "287",
+      "enrollId": "287",
+      "name": "Haseen Abrar Yafi",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 09:06:35",
+      "time": "2026-12-08 09:06:35",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.745197"
+    },
+    {
+      "userId": "215",
+      "enrollId": "215",
+      "name": "Nusaiba Afsin Aliza",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 08:58:36",
+      "time": "2026-12-08 08:58:36",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.750689"
+    },
+    {
+      "userId": "208",
+      "enrollId": "208",
+      "name": "Izhan Mustafa",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 08:52:41",
+      "time": "2026-12-08 08:52:41",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.756020"
+    },
+    {
+      "userId": "26022",
+      "enrollId": "26022",
+      "name": "Sinthia Alam Arpa",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:45:27",
+      "time": "2026-12-08 08:45:27",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.761163"
+    },
+    {
+      "userId": "T2601",
+      "enrollId": "T2601",
+      "name": "Tandra Bose",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:39:44",
+      "time": "2026-12-08 08:39:44",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.767480"
+    },
+    {
+      "userId": "T016",
+      "enrollId": "T016",
+      "name": "Farjana Biswas Shova",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:37:08",
+      "time": "2026-12-08 08:37:08",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.773598"
+    },
+    {
+      "userId": "26026",
+      "enrollId": "26026",
+      "name": "Tasmia Dipty",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:35:49",
+      "time": "2026-12-08 08:35:49",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.779562"
+    },
+    {
+      "userId": "T007",
+      "enrollId": "T007",
+      "name": "Mukta Parvin",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:35:40",
+      "time": "2026-12-08 08:35:40",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.791419"
+    },
+    {
+      "userId": "26024",
+      "enrollId": "26024",
+      "name": "Akhi Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:35:32",
+      "time": "2026-12-08 08:35:32",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.797063"
+    },
+    {
+      "userId": "T008",
+      "enrollId": "T008",
+      "name": "Sharmin Tasnim Sinthia",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:34:55",
+      "time": "2026-12-08 08:34:55",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.803626"
+    },
+    {
+      "userId": "260023",
+      "enrollId": "260023",
+      "name": "Zinat Ara Zaman",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:31:12",
+      "time": "2026-12-08 08:31:12",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.809840"
+    },
+    {
+      "userId": "T006",
+      "enrollId": "T006",
+      "name": "Fatema Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:27:20",
+      "time": "2026-12-08 08:27:20",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.815956"
+    },
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:01:29",
+      "time": "2026-12-08 08:01:29",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.822290"
+    },
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 15:44:33",
+      "time": "2026-12-07 15:44:33",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.828544"
+    },
+    {
+      "userId": "26021",
+      "enrollId": "26021",
+      "name": "Sazia Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 14:32:15",
+      "time": "2026-12-07 14:32:15",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.834038"
+    },
+    {
+      "userId": "T2601",
+      "enrollId": "T2601",
+      "name": "Tandra Bose",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 14:24:31",
+      "time": "2026-12-07 14:24:31",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.840562"
+    },
+    {
+      "userId": "26022",
+      "enrollId": "26022",
+      "name": "Sinthia Alam Arpa",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 14:21:52",
+      "time": "2026-12-07 14:21:52",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.846871"
+    },
+    {
+      "userId": "T008",
+      "enrollId": "T008",
+      "name": "Sharmin Tasnim Sinthia",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 13:49:55",
+      "time": "2026-12-07 13:49:55",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.853224"
+    },
+    {
+      "userId": "279",
+      "enrollId": "279",
+      "name": "Manha Murtaza Barno",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 13:30:19",
+      "time": "2026-12-07 13:30:19",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.859541"
+    },
+    {
+      "userId": "289",
+      "enrollId": "289",
+      "name": "Ariana Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 12:21:58",
+      "time": "2026-12-07 12:21:58",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.865747"
+    },
+    {
+      "userId": "275",
+      "enrollId": "275",
+      "name": "Jannatul Azrin",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 12:08:15",
+      "time": "2026-12-07 12:08:15",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.872843"
+    },
+    {
+      "userId": "226",
+      "enrollId": "226",
+      "name": "Md Sanaf Chowdhury",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 12:03:06",
+      "time": "2026-12-07 12:03:06",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.879335"
+    },
+    {
+      "userId": "219",
+      "enrollId": "219",
+      "name": "Md Sulaiman Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 12:03:04",
+      "time": "2026-12-07 12:03:04",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.884556"
+    },
+    {
+      "userId": "227",
+      "enrollId": "227",
+      "name": "Tasfiq Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 12:03:01",
+      "time": "2026-12-07 12:03:01",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.890314"
+    },
+    {
+      "userId": "214",
+      "enrollId": "214",
+      "name": "Mashrif Zwaki Nahiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 12:02:58",
+      "time": "2026-12-07 12:02:58",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.896272"
+    },
+    {
+      "userId": "206",
+      "enrollId": "206",
+      "name": "Yamin Rahman",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:46:41",
+      "time": "2026-12-07 11:46:41",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.901509"
+    },
+    {
+      "userId": "246",
+      "enrollId": "246",
+      "name": "Irtija Bushra",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:28:01",
+      "time": "2026-12-07 11:28:01",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.908268"
+    },
+    {
+      "userId": "255",
+      "enrollId": "255",
+      "name": "Siratul Mostakim Raiaan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:26:36",
+      "time": "2026-12-07 11:26:36",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.913545"
+    },
+    {
+      "userId": "275",
+      "enrollId": "275",
+      "name": "Jannatul Azrin",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:26:31",
+      "time": "2026-12-07 11:26:31",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.921046"
+    },
+    {
+      "userId": "227",
+      "enrollId": "227",
+      "name": "Tasfiq Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:25:46",
+      "time": "2026-12-07 11:25:46",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.926370"
+    },
+    {
+      "userId": "231",
+      "enrollId": "231",
+      "name": "Faizan Yasir",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:23:10",
+      "time": "2026-12-07 11:23:10",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.931720"
+    },
+    {
+      "userId": "201",
+      "enrollId": "201",
+      "name": "Mehelina Afrin Malak",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:22:40",
+      "time": "2026-12-07 11:22:40",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.938939"
+    },
+    {
+      "userId": "289",
+      "enrollId": "289",
+      "name": "Ariana Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:21:04",
+      "time": "2026-12-07 11:21:04",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.944352"
+    },
+    {
+      "userId": "207",
+      "enrollId": "207",
+      "name": "Iftia Afrin Sarah",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:20:15",
+      "time": "2026-12-07 11:20:15",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.951010"
+    },
+    {
+      "userId": "224",
+      "enrollId": "224",
+      "name": "Reyan Biswas",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:20:00",
+      "time": "2026-12-07 11:20:00",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.957467"
+    },
+    {
+      "userId": "214",
+      "enrollId": "214",
+      "name": "Mashrif Zwaki Nahiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:19:06",
+      "time": "2026-12-07 11:19:06",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.969427"
+    },
+    {
+      "userId": "234",
+      "enrollId": "234",
+      "name": "Aqsa Binte Asad Inaaya",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:18:24",
+      "time": "2026-12-07 11:18:24",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.975449"
+    },
+    {
+      "userId": "223",
+      "enrollId": "223",
+      "name": "Angshuman Chakrabarty",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:16:12",
+      "time": "2026-12-07 11:16:12",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.980646"
+    },
+    {
+      "userId": "237",
+      "enrollId": "237",
+      "name": "Sheikh Izhaan Ibtihaaz",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:14:40",
+      "time": "2026-12-07 11:14:40",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.986288"
+    },
+    {
+      "userId": "247",
+      "enrollId": "247",
+      "name": "Anabiya Nishat",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:05:48",
+      "time": "2026-12-07 11:05:48",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.992374"
+    },
+    {
+      "userId": "26026",
+      "enrollId": "26026",
+      "name": "Tasmia Dipty",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 11:04:07",
+      "time": "2026-12-07 11:04:07",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.998002"
+    },
+    {
+      "userId": "262",
+      "enrollId": "262",
+      "name": "Tayuba Tasnim Elma",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 10:09:28",
+      "time": "2026-12-07 10:09:28",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.003175"
+    },
+    {
+      "userId": "260",
+      "enrollId": "260",
+      "name": "Tawfiq Amin Arian",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 09:19:14",
+      "time": "2026-12-07 09:19:14",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.018340"
+    },
+    {
+      "userId": "26021",
+      "enrollId": "26021",
+      "name": "Sazia Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 09:03:26",
+      "time": "2026-12-07 09:03:26",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.025793"
+    },
+    {
+      "userId": "287",
+      "enrollId": "287",
+      "name": "Haseen Abrar Yafi",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 09:01:28",
+      "time": "2026-12-07 09:01:28",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.033679"
+    },
+    {
+      "userId": "242",
+      "enrollId": "242",
+      "name": "Azwad Arham Hossain",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 08:58:55",
+      "time": "2026-12-07 08:58:55",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.040440"
+    },
+    {
+      "userId": "215",
+      "enrollId": "215",
+      "name": "Nusaiba Afsin Aliza",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 08:56:41",
+      "time": "2026-12-07 08:56:41",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.047669"
+    },
+    {
+      "userId": "208",
+      "enrollId": "208",
+      "name": "Izhan Mustafa",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 08:53:46",
+      "time": "2026-12-07 08:53:46",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.053691"
+    },
+    {
+      "userId": "288",
+      "enrollId": "288",
+      "name": "Rushaifa Radiya",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 08:50:06",
+      "time": "2026-12-07 08:50:06",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.058656"
+    },
+    {
+      "userId": "26024",
+      "enrollId": "26024",
+      "name": "Akhi Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:42:12",
+      "time": "2026-12-07 08:42:12",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.063889"
+    },
+    {
+      "userId": "T016",
+      "enrollId": "T016",
+      "name": "Farjana Biswas Shova",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:36:03",
+      "time": "2026-12-07 08:36:03",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.069616"
+    },
+    {
+      "userId": "T007",
+      "enrollId": "T007",
+      "name": "Mukta Parvin",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:34:18",
+      "time": "2026-12-07 08:34:18",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.074527"
+    },
+    {
+      "userId": "260023",
+      "enrollId": "260023",
+      "name": "Zinat Ara Zaman",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:31:45",
+      "time": "2026-12-07 08:31:45",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.080741"
+    },
+    {
+      "userId": "26022",
+      "enrollId": "26022",
+      "name": "Sinthia Alam Arpa",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:30:58",
+      "time": "2026-12-07 08:30:58",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.087358"
+    },
+    {
+      "userId": "T2601",
+      "enrollId": "T2601",
+      "name": "Tandra Bose",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:30:51",
+      "time": "2026-12-07 08:30:51",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.092995"
+    },
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:29:46",
+      "time": "2026-12-07 08:29:46",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.098483"
+    },
+    {
+      "userId": "T008",
+      "enrollId": "T008",
+      "name": "Sharmin Tasnim Sinthia",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:25:39",
+      "time": "2026-12-07 08:25:39",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.103434"
+    },
+    {
+      "userId": "T006",
+      "enrollId": "T006",
+      "name": "Fatema Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:25:29",
+      "time": "2026-12-07 08:25:29",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.108436"
+    },
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 16:23:40",
+      "time": "2026-12-06 16:23:40",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.113253"
+    },
+    {
+      "userId": "T006",
+      "enrollId": "T006",
+      "name": "Fatema Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 14:38:35",
+      "time": "2026-12-06 14:38:35",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.118255"
+    },
+    {
+      "userId": "260023",
+      "enrollId": "260023",
+      "name": "Zinat Ara Zaman",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 14:38:23",
+      "time": "2026-12-06 14:38:23",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.123332"
+    },
+    {
+      "userId": "T008",
+      "enrollId": "T008",
+      "name": "Sharmin Tasnim Sinthia",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 14:38:18",
+      "time": "2026-12-06 14:38:18",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.128248"
+    },
+    {
+      "userId": "T007",
+      "enrollId": "T007",
+      "name": "Mukta Parvin",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 14:09:15",
+      "time": "2026-12-06 14:09:15",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.134112"
+    },
+    {
+      "userId": "26024",
+      "enrollId": "26024",
+      "name": "Akhi Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 14:06:37",
+      "time": "2026-12-06 14:06:37",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.140306"
+    },
+    {
+      "userId": "26021",
+      "enrollId": "26021",
+      "name": "Sazia Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 14:06:30",
+      "time": "2026-12-06 14:06:30",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.145132"
+    },
+    {
+      "userId": "26022",
+      "enrollId": "26022",
+      "name": "Sinthia Alam Arpa",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 13:54:00",
+      "time": "2026-12-06 13:54:00",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.150549"
+    },
+    {
+      "userId": "223",
+      "enrollId": "223",
+      "name": "Angshuman Chakrabarty",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 13:04:47",
+      "time": "2026-12-06 13:04:47",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.156509"
+    },
+    {
+      "userId": "219",
+      "enrollId": "219",
+      "name": "Md Sulaiman Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 12:57:01",
+      "time": "2026-12-06 12:57:01",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.161308"
+    },
+    {
+      "userId": "275",
+      "enrollId": "275",
+      "name": "Jannatul Azrin",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 12:33:37",
+      "time": "2026-12-06 12:33:37",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.166718"
+    },
+    {
+      "userId": "227",
+      "enrollId": "227",
+      "name": "Tasfiq Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 12:26:54",
+      "time": "2026-12-06 12:26:54",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.173129"
+    },
+    {
+      "userId": "289",
+      "enrollId": "289",
+      "name": "Ariana Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 12:25:04",
+      "time": "2026-12-06 12:25:04",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.180468"
+    },
+    {
+      "userId": "243",
+      "enrollId": "243",
+      "name": "Md Sharid Bin Nakib",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 12:03:22",
+      "time": "2026-12-06 12:03:22",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.354653"
+    },
+    {
+      "userId": "270",
+      "enrollId": "270",
+      "name": "Praggo Protim Sarker",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:39:58",
+      "time": "2026-12-06 11:39:58",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.359955"
+    },
+    {
+      "userId": "220",
+      "enrollId": "220",
+      "name": "Muhammad Muin Al Din",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:32:15",
+      "time": "2026-12-06 11:32:15",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.366382"
+    },
+    {
+      "userId": "206",
+      "enrollId": "206",
+      "name": "Yamin Rahman",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:32:11",
+      "time": "2026-12-06 11:32:11",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.373916"
+    },
+    {
+      "userId": "228",
+      "enrollId": "228",
+      "name": "Mohammad Muntasir Ferdous",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:28:26",
+      "time": "2026-12-06 11:28:26",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.380547"
+    },
+    {
+      "userId": "283",
+      "enrollId": "283",
+      "name": "Sajid As Sami",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:28:02",
+      "time": "2026-12-06 11:28:02",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.386658"
+    },
+    {
+      "userId": "254",
+      "enrollId": "254",
+      "name": "Sarafat Raiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:27:16",
+      "time": "2026-12-06 11:27:16",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.392929"
+    },
+    {
+      "userId": "224",
+      "enrollId": "224",
+      "name": "Reyan Biswas",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:26:23",
+      "time": "2026-12-06 11:26:23",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.399538"
+    },
+    {
+      "userId": "704",
+      "enrollId": "704",
+      "name": "Farisha Shamim",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:23:59",
+      "time": "2026-12-06 11:23:59",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.405727"
+    },
+    {
+      "userId": "227",
+      "enrollId": "227",
+      "name": "Tasfiq Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:23:14",
+      "time": "2026-12-06 11:23:14",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.412007"
+    },
+    {
+      "userId": "219",
+      "enrollId": "219",
+      "name": "Md Sulaiman Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:22:20",
+      "time": "2026-12-06 11:22:20",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.417162"
+    },
+    {
+      "userId": "218",
+      "enrollId": "218",
+      "name": "Md Hujaifa Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:22:08",
+      "time": "2026-12-06 11:22:08",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.422050"
+    },
+    {
+      "userId": "275",
+      "enrollId": "275",
+      "name": "Jannatul Azrin",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:22:03",
+      "time": "2026-12-06 11:22:03",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.427956"
+    },
+    {
+      "userId": "201",
+      "enrollId": "201",
+      "name": "Mehelina Afrin Malak",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:21:14",
+      "time": "2026-12-06 11:21:14",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.432990"
+    },
+    {
+      "userId": "223",
+      "enrollId": "223",
+      "name": "Angshuman Chakrabarty",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:21:05",
+      "time": "2026-12-06 11:21:05",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.438580"
+    },
+    {
+      "userId": "246",
+      "enrollId": "246",
+      "name": "Irtija Bushra",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:20:03",
+      "time": "2026-12-06 11:20:03",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.444592"
+    },
+    {
+      "userId": "289",
+      "enrollId": "289",
+      "name": "Ariana Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:18:35",
+      "time": "2026-12-06 11:18:35",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.449649"
+    },
+    {
+      "userId": "247",
+      "enrollId": "247",
+      "name": "Anabiya Nishat",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:18:11",
+      "time": "2026-12-06 11:18:11",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.454846"
+    },
+    {
+      "userId": "231",
+      "enrollId": "231",
+      "name": "Faizan Yasir",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:17:44",
+      "time": "2026-12-06 11:17:44",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.461157"
+    },
+    {
+      "userId": "249",
+      "enrollId": "249",
+      "name": "Halima Sunzidah Saba",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:14:58",
+      "time": "2026-12-06 11:14:58",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.466607"
+    },
+    {
+      "userId": "237",
+      "enrollId": "237",
+      "name": "Sheikh Izhaan Ibtihaaz",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:13:11",
+      "time": "2026-12-06 11:13:11",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.471497"
+    },
+    {
+      "userId": "214",
+      "enrollId": "214",
+      "name": "Mashrif Zwaki Nahiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:09:42",
+      "time": "2026-12-06 11:09:42",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.477044"
+    },
+    {
+      "userId": "208",
+      "enrollId": "208",
+      "name": "Izhan Mustafa",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:54:56",
+      "time": "2026-12-06 09:54:56",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.483181"
+    },
+    {
+      "userId": "260",
+      "enrollId": "260",
+      "name": "Tawfiq Amin Arian",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:20:01",
+      "time": "2026-12-06 09:20:01",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.489230"
+    },
+    {
+      "userId": "26021",
+      "enrollId": "26021",
+      "name": "Sazia Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 09:19:07",
+      "time": "2026-12-06 09:19:07",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.494239"
+    },
+    {
+      "userId": "213",
+      "enrollId": "213",
+      "name": "Sayan Sen Gupta",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:07:22",
+      "time": "2026-12-06 09:07:22",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.500637"
+    },
+    {
+      "userId": "232",
+      "enrollId": "232",
+      "name": "Kazi Izhaan Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:03:51",
+      "time": "2026-12-06 09:03:51",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.509709"
+    },
+    {
+      "userId": "287",
+      "enrollId": "287",
+      "name": "Haseen Abrar Yafi",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:03:05",
+      "time": "2026-12-06 09:03:05",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.516459"
+    },
+    {
+      "userId": "262",
+      "enrollId": "262",
+      "name": "Tayuba Tasnim Elma",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:02:59",
+      "time": "2026-12-06 09:02:59",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.522029"
+    },
+    {
+      "userId": "217",
+      "enrollId": "217",
+      "name": "Nishat Nawsin Ruhi",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:02:07",
+      "time": "2026-12-06 09:02:07",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.534997"
+    },
     {
       "userId": "264",
       "enrollId": "264",
@@ -16,7 +1706,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.121704"
+      "fetchedAt": "2026-12-08T13:49:10.539960"
     },
     {
       "userId": "242",
@@ -29,7 +1719,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.138432"
+      "fetchedAt": "2026-12-08T13:49:10.545570"
     },
     {
       "userId": "208",
@@ -42,7 +1732,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.150666"
+      "fetchedAt": "2026-12-08T13:49:10.552152"
     },
     {
       "userId": "26024",
@@ -55,7 +1745,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.162562"
+      "fetchedAt": "2026-12-08T13:49:10.557477"
     },
     {
       "userId": "26025",
@@ -68,7 +1758,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.170647"
+      "fetchedAt": "2026-12-08T13:49:10.563695"
     },
     {
       "userId": "T016",
@@ -81,7 +1771,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.181409"
+      "fetchedAt": "2026-12-08T13:49:10.569770"
     },
     {
       "userId": "260023",
@@ -94,7 +1784,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.190120"
+      "fetchedAt": "2026-12-08T13:49:10.575962"
     },
     {
       "userId": "T007",
@@ -107,7 +1797,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.199967"
+      "fetchedAt": "2026-12-08T13:49:10.582335"
     },
     {
       "userId": "T008",
@@ -120,7 +1810,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.210477"
+      "fetchedAt": "2026-12-08T13:49:10.589113"
     },
     {
       "userId": "26022",
@@ -133,7 +1823,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.219868"
+      "fetchedAt": "2026-12-08T13:49:10.595288"
     },
     {
       "userId": "T2601",
@@ -146,7 +1836,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.230737"
+      "fetchedAt": "2026-12-08T13:49:10.600536"
     },
     {
       "userId": "T006",
@@ -159,7 +1849,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.239256"
+      "fetchedAt": "2026-12-08T13:49:10.606014"
     },
     {
       "userId": "26025",
@@ -172,7 +1862,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.249450"
+      "fetchedAt": "2026-12-08T13:49:10.612085"
     },
     {
       "userId": "26025",
@@ -185,7 +1875,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.258559"
+      "fetchedAt": "2026-12-08T13:49:10.617573"
     },
     {
       "userId": "26025",
@@ -198,7 +1888,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.267625"
+      "fetchedAt": "2026-12-08T13:49:10.623996"
     },
     {
       "userId": "26025",
@@ -211,7 +1901,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.278688"
+      "fetchedAt": "2026-12-08T13:49:10.630408"
     },
     {
       "userId": "26025",
@@ -224,7 +1914,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.286901"
+      "fetchedAt": "2026-12-08T13:49:10.635652"
     },
     {
       "userId": "T006",
@@ -237,7 +1927,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.298624"
+      "fetchedAt": "2026-12-08T13:49:10.642283"
     },
     {
       "userId": "T008",
@@ -250,7 +1940,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.308060"
+      "fetchedAt": "2026-12-08T13:49:10.648514"
     },
     {
       "userId": "260023",
@@ -263,7 +1953,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.316960"
+      "fetchedAt": "2026-12-08T13:49:10.654784"
     },
     {
       "userId": "T2601",
@@ -276,7 +1966,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.463386"
+      "fetchedAt": "2026-12-08T13:49:10.660500"
     },
     {
       "userId": "26024",
@@ -289,7 +1979,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.473479"
+      "fetchedAt": "2026-12-08T13:49:10.665915"
     },
     {
       "userId": "26021",
@@ -302,7 +1992,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.483406"
+      "fetchedAt": "2026-12-08T13:49:10.672178"
     },
     {
       "userId": "227",
@@ -315,7 +2005,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.491950"
+      "fetchedAt": "2026-12-08T13:49:10.677671"
     },
     {
       "userId": "223",
@@ -328,7 +2018,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.501392"
+      "fetchedAt": "2026-12-08T13:49:10.683261"
     },
     {
       "userId": "226",
@@ -341,7 +2031,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.509443"
+      "fetchedAt": "2026-12-08T13:49:10.689447"
     },
     {
       "userId": "275",
@@ -354,7 +2044,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.519088"
+      "fetchedAt": "2026-12-08T13:49:10.695940"
     },
     {
       "userId": "270",
@@ -367,7 +2057,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.527167"
+      "fetchedAt": "2026-12-08T13:49:10.701454"
     },
     {
       "userId": "206",
@@ -380,7 +2070,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.535657"
+      "fetchedAt": "2026-12-08T13:49:10.707836"
     },
     {
       "userId": "201",
@@ -393,7 +2083,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.544194"
+      "fetchedAt": "2026-12-08T13:49:10.713183"
     },
     {
       "userId": "223",
@@ -406,7 +2096,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.552915"
+      "fetchedAt": "2026-12-08T13:49:10.719998"
     },
     {
       "userId": "270",
@@ -419,7 +2109,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.561500"
+      "fetchedAt": "2026-12-08T13:49:10.726404"
     },
     {
       "userId": "214",
@@ -432,7 +2122,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.570172"
+      "fetchedAt": "2026-12-08T13:49:10.732584"
     },
     {
       "userId": "249",
@@ -445,7 +2135,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.578240"
+      "fetchedAt": "2026-12-08T13:49:10.738756"
     },
     {
       "userId": "218",
@@ -458,7 +2148,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.586666"
+      "fetchedAt": "2026-12-08T13:49:10.745033"
     },
     {
       "userId": "237",
@@ -471,7 +2161,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.594768"
+      "fetchedAt": "2026-12-08T13:49:10.751824"
     },
     {
       "userId": "219",
@@ -484,7 +2174,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.602975"
+      "fetchedAt": "2026-12-08T13:49:10.757298"
     },
     {
       "userId": "246",
@@ -497,7 +2187,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.610891"
+      "fetchedAt": "2026-12-08T13:49:10.762753"
     },
     {
       "userId": "257",
@@ -510,7 +2200,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.620070"
+      "fetchedAt": "2026-12-08T13:49:10.769316"
     },
     {
       "userId": "207",
@@ -523,7 +2213,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.627767"
+      "fetchedAt": "2026-12-08T13:49:10.775232"
     },
     {
       "userId": "227",
@@ -536,7 +2226,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.742037"
+      "fetchedAt": "2026-12-08T13:49:10.781378"
     },
     {
       "userId": "275",
@@ -549,7 +2239,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.752561"
+      "fetchedAt": "2026-12-08T13:49:10.786714"
     },
     {
       "userId": "285",
@@ -562,7 +2252,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.760438"
+      "fetchedAt": "2026-12-08T13:49:10.793262"
     },
     {
       "userId": "280",
@@ -575,7 +2265,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.771110"
+      "fetchedAt": "2026-12-08T13:49:10.800069"
     },
     {
       "userId": "208",
@@ -588,7 +2278,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.780333"
+      "fetchedAt": "2026-12-08T13:49:10.805844"
     },
     {
       "userId": "262",
@@ -601,7 +2291,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.789820"
+      "fetchedAt": "2026-12-08T13:49:10.811086"
     },
     {
       "userId": "260",
@@ -614,7 +2304,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.798760"
+      "fetchedAt": "2026-12-08T13:49:10.816212"
     },
     {
       "userId": "26021",
@@ -627,7 +2317,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.807758"
+      "fetchedAt": "2026-12-08T13:49:10.822553"
     },
     {
       "userId": "213",
@@ -640,7 +2330,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.817201"
+      "fetchedAt": "2026-12-08T13:49:10.828571"
     },
     {
       "userId": "262",
@@ -653,7 +2343,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.824986"
+      "fetchedAt": "2026-12-08T13:49:10.833707"
     },
     {
       "userId": "264",
@@ -666,7 +2356,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.835234"
+      "fetchedAt": "2026-12-08T13:49:10.839735"
     },
     {
       "userId": "242",
@@ -679,7 +2369,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.843919"
+      "fetchedAt": "2026-12-08T13:49:10.845976"
     },
     {
       "userId": "208",
@@ -692,7 +2382,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.855598"
+      "fetchedAt": "2026-12-08T13:49:10.851610"
     },
     {
       "userId": "T2601",
@@ -705,7 +2395,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.864310"
+      "fetchedAt": "2026-12-08T13:49:10.857431"
     },
     {
       "userId": "26025",
@@ -718,7 +2408,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.873108"
+      "fetchedAt": "2026-12-08T13:49:10.862469"
     },
     {
       "userId": "26026",
@@ -731,7 +2421,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.882569"
+      "fetchedAt": "2026-12-08T13:49:10.867724"
     },
     {
       "userId": "T008",
@@ -744,7 +2434,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.890548"
+      "fetchedAt": "2026-12-08T13:49:10.873274"
     },
     {
       "userId": "T006",
@@ -757,7 +2447,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.900914"
+      "fetchedAt": "2026-12-08T13:49:10.878504"
     },
     {
       "userId": "260023",
@@ -770,7 +2460,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.910042"
+      "fetchedAt": "2026-12-08T13:49:10.884827"
     },
     {
       "userId": "26024",
@@ -783,7 +2473,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.920821"
+      "fetchedAt": "2026-12-08T13:49:10.890247"
     },
     {
       "userId": "26022",
@@ -796,7 +2486,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.076140"
+      "fetchedAt": "2026-12-08T13:49:10.895272"
     },
     {
       "userId": "26025",
@@ -809,7 +2499,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.092226"
+      "fetchedAt": "2026-12-08T13:49:10.901123"
     },
     {
       "userId": "26025",
@@ -822,7 +2512,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.104074"
+      "fetchedAt": "2026-12-08T13:49:10.906522"
     },
     {
       "userId": "26025",
@@ -835,7 +2525,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.111232"
+      "fetchedAt": "2026-12-08T13:49:10.912885"
     },
     {
       "userId": "26026",
@@ -848,7 +2538,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.120452"
+      "fetchedAt": "2026-12-08T13:49:10.919562"
     },
     {
       "userId": "T006",
@@ -861,7 +2551,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.127434"
+      "fetchedAt": "2026-12-08T13:49:10.924882"
     },
     {
       "userId": "T008",
@@ -874,7 +2564,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.135912"
+      "fetchedAt": "2026-12-08T13:49:10.930100"
     },
     {
       "userId": "26022",
@@ -887,7 +2577,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.142958"
+      "fetchedAt": "2026-12-08T13:49:10.935100"
     },
     {
       "userId": "260023",
@@ -900,7 +2590,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.151175"
+      "fetchedAt": "2026-12-08T13:49:10.940394"
     },
     {
       "userId": "26021",
@@ -913,7 +2603,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.159056"
+      "fetchedAt": "2026-12-08T13:49:10.945576"
     },
     {
       "userId": "26024",
@@ -926,7 +2616,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.167485"
+      "fetchedAt": "2026-12-08T13:49:14.090347"
     },
     {
       "userId": "223",
@@ -939,7 +2629,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.174768"
+      "fetchedAt": "2026-12-08T13:49:14.096769"
     },
     {
       "userId": "219",
@@ -952,7 +2642,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.182269"
+      "fetchedAt": "2026-12-08T13:49:14.103182"
     },
     {
       "userId": "227",
@@ -965,7 +2655,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.190082"
+      "fetchedAt": "2026-12-08T13:49:14.109882"
     },
     {
       "userId": "275",
@@ -978,7 +2668,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.198182"
+      "fetchedAt": "2026-12-08T13:49:14.116576"
     },
     {
       "userId": "220",
@@ -991,7 +2681,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.205154"
+      "fetchedAt": "2026-12-08T13:49:14.123687"
     },
     {
       "userId": "214",
@@ -1004,7 +2694,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.210483"
+      "fetchedAt": "2026-12-08T13:49:14.132170"
     },
     {
       "userId": "283",
@@ -1017,7 +2707,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.218008"
+      "fetchedAt": "2026-12-08T13:49:14.138776"
     },
     {
       "userId": "226",
@@ -1030,7 +2720,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.223325"
+      "fetchedAt": "2026-12-08T13:49:14.144021"
     },
     {
       "userId": "218",
@@ -1043,7 +2733,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.229846"
+      "fetchedAt": "2026-12-08T13:49:14.149380"
     },
     {
       "userId": "277",
@@ -1056,7 +2746,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.347003"
+      "fetchedAt": "2026-12-08T13:49:14.154478"
     },
     {
       "userId": "224",
@@ -1069,7 +2759,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.356031"
+      "fetchedAt": "2026-12-08T13:49:14.160126"
     },
     {
       "userId": "206",
@@ -1082,7 +2772,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.363237"
+      "fetchedAt": "2026-12-08T13:49:14.165319"
     },
     {
       "userId": "280",
@@ -1095,7 +2785,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.370829"
+      "fetchedAt": "2026-12-08T13:49:14.169755"
     },
     {
       "userId": "218",
@@ -1108,7 +2798,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.378248"
+      "fetchedAt": "2026-12-08T13:49:14.174102"
     },
     {
       "userId": "226",
@@ -1121,7 +2811,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.385368"
+      "fetchedAt": "2026-12-08T13:49:14.178467"
     },
     {
       "userId": "246",
@@ -1134,7 +2824,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.394287"
+      "fetchedAt": "2026-12-08T13:49:14.183175"
     },
     {
       "userId": "249",
@@ -1147,7 +2837,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.401434"
+      "fetchedAt": "2026-12-08T13:49:14.188013"
     },
     {
       "userId": "223",
@@ -1160,7 +2850,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.409992"
+      "fetchedAt": "2026-12-08T13:49:14.192112"
     },
     {
       "userId": "277",
@@ -1173,7 +2863,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.417939"
+      "fetchedAt": "2026-12-08T13:49:14.197448"
     },
     {
       "userId": "257",
@@ -1186,7 +2876,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.426201"
+      "fetchedAt": "2026-12-08T13:49:14.202142"
     },
     {
       "userId": "237",
@@ -1199,7 +2889,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.434503"
+      "fetchedAt": "2026-12-08T13:49:14.206708"
     },
     {
       "userId": "273",
@@ -1212,7 +2902,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.442340"
+      "fetchedAt": "2026-12-08T13:49:14.218055"
     },
     {
       "userId": "208",
@@ -1225,7 +2915,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.448877"
+      "fetchedAt": "2026-12-08T13:49:14.222058"
     },
     {
       "userId": "262",
@@ -1238,7 +2928,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.456766"
+      "fetchedAt": "2026-12-08T13:49:14.226620"
     },
     {
       "userId": "26021",
@@ -1251,7 +2941,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.463530"
+      "fetchedAt": "2026-12-08T13:49:14.231118"
     },
     {
       "userId": "230",
@@ -1264,7 +2954,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.471694"
+      "fetchedAt": "2026-12-08T13:49:14.235127"
     },
     {
       "userId": "260",
@@ -1277,7 +2967,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.478311"
+      "fetchedAt": "2026-12-08T13:49:14.239423"
     },
     {
       "userId": "215",
@@ -1290,7 +2980,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.487063"
+      "fetchedAt": "2026-12-08T13:49:14.243626"
     },
     {
       "userId": "287",
@@ -1303,7 +2993,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.494500"
+      "fetchedAt": "2026-12-08T13:49:14.247731"
     },
     {
       "userId": "242",
@@ -1316,7 +3006,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.597558"
+      "fetchedAt": "2026-12-08T13:49:14.251823"
     },
     {
       "userId": "26024",
@@ -1329,7 +3019,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.610177"
+      "fetchedAt": "2026-12-08T13:49:14.255866"
     },
     {
       "userId": "208",
@@ -1342,7 +3032,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.623647"
+      "fetchedAt": "2026-12-08T13:49:14.260234"
     },
     {
       "userId": "T2601",
@@ -1355,7 +3045,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.639337"
+      "fetchedAt": "2026-12-08T13:49:14.265917"
     },
     {
       "userId": "T007",
@@ -1368,7 +3058,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.650114"
+      "fetchedAt": "2026-12-08T13:49:14.270451"
     },
     {
       "userId": "260023",
@@ -1381,7 +3071,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.657674"
+      "fetchedAt": "2026-12-08T13:49:14.274724"
     },
     {
       "userId": "26026",
@@ -1394,7 +3084,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.664632"
+      "fetchedAt": "2026-12-08T13:49:14.281439"
     },
     {
       "userId": "T016",
@@ -1407,7 +3097,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.671613"
+      "fetchedAt": "2026-12-08T13:49:14.286828"
     },
     {
       "userId": "T008",
@@ -1420,7 +3110,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.678634"
+      "fetchedAt": "2026-12-08T13:49:14.293629"
     },
     {
       "userId": "26022",
@@ -1433,7 +3123,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.685979"
+      "fetchedAt": "2026-12-08T13:49:14.299565"
     },
     {
       "userId": "T006",
@@ -1446,7 +3136,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.692919"
+      "fetchedAt": "2026-12-08T13:49:14.304394"
     },
     {
       "userId": "26025",
@@ -1459,11 +3149,1701 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.699637"
+      "fetchedAt": "2026-12-08T13:49:14.308721"
     }
   ],
   "data": [
     {
+      "userId": "289",
+      "enrollId": "289",
+      "name": "Ariana Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:14:13",
+      "time": "2026-12-08 12:14:13",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.568378"
+    },
+    {
+      "userId": "223",
+      "enrollId": "223",
+      "name": "Angshuman Chakrabarty",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:10:49",
+      "time": "2026-12-08 12:10:49",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.574616"
+    },
+    {
+      "userId": "226",
+      "enrollId": "226",
+      "name": "Md Sanaf Chowdhury",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:02:38",
+      "time": "2026-12-08 12:02:38",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.580672"
+    },
+    {
+      "userId": "219",
+      "enrollId": "219",
+      "name": "Md Sulaiman Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:02:02",
+      "time": "2026-12-08 12:02:02",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.586307"
+    },
+    {
+      "userId": "254",
+      "enrollId": "254",
+      "name": "Sarafat Raiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:01:23",
+      "time": "2026-12-08 12:01:23",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.593474"
+    },
+    {
+      "userId": "224",
+      "enrollId": "224",
+      "name": "Reyan Biswas",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:01:19",
+      "time": "2026-12-08 12:01:19",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.600169"
+    },
+    {
+      "userId": "227",
+      "enrollId": "227",
+      "name": "Tasfiq Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 12:01:16",
+      "time": "2026-12-08 12:01:16",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.605495"
+    },
+    {
+      "userId": "247",
+      "enrollId": "247",
+      "name": "Anabiya Nishat",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:54:32",
+      "time": "2026-12-08 11:54:32",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.610705"
+    },
+    {
+      "userId": "275",
+      "enrollId": "275",
+      "name": "Jannatul Azrin",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:54:30",
+      "time": "2026-12-08 11:54:30",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.617253"
+    },
+    {
+      "userId": "270",
+      "enrollId": "270",
+      "name": "Praggo Protim Sarker",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:35:17",
+      "time": "2026-12-08 11:35:17",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.623753"
+    },
+    {
+      "userId": "277",
+      "enrollId": "277",
+      "name": "Nidhi Biswas",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:35:11",
+      "time": "2026-12-08 11:35:11",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.630040"
+    },
+    {
+      "userId": "206",
+      "enrollId": "206",
+      "name": "Yamin Rahman",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:33:29",
+      "time": "2026-12-08 11:33:29",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.636510"
+    },
+    {
+      "userId": "227",
+      "enrollId": "227",
+      "name": "Tasfiq Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:31:44",
+      "time": "2026-12-08 11:31:44",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.642865"
+    },
+    {
+      "userId": "246",
+      "enrollId": "246",
+      "name": "Irtija Bushra",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:31:30",
+      "time": "2026-12-08 11:31:30",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.648173"
+    },
+    {
+      "userId": "275",
+      "enrollId": "275",
+      "name": "Jannatul Azrin",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:24:33",
+      "time": "2026-12-08 11:24:33",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.653639"
+    },
+    {
+      "userId": "254",
+      "enrollId": "254",
+      "name": "Sarafat Raiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:24:00",
+      "time": "2026-12-08 11:24:00",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.659956"
+    },
+    {
+      "userId": "218",
+      "enrollId": "218",
+      "name": "Md Hujaifa Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:23:40",
+      "time": "2026-12-08 11:23:40",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.666251"
+    },
+    {
+      "userId": "224",
+      "enrollId": "224",
+      "name": "Reyan Biswas",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:21:31",
+      "time": "2026-12-08 11:21:31",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.671487"
+    },
+    {
+      "userId": "231",
+      "enrollId": "231",
+      "name": "Faizan Yasir",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:17:50",
+      "time": "2026-12-08 11:17:50",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.676750"
+    },
+    {
+      "userId": "214",
+      "enrollId": "214",
+      "name": "Mashrif Zwaki Nahiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:16:29",
+      "time": "2026-12-08 11:16:29",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.683603"
+    },
+    {
+      "userId": "223",
+      "enrollId": "223",
+      "name": "Angshuman Chakrabarty",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:16:27",
+      "time": "2026-12-08 11:16:27",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.689684"
+    },
+    {
+      "userId": "249",
+      "enrollId": "249",
+      "name": "Halima Sunzidah Saba",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:14:31",
+      "time": "2026-12-08 11:14:31",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.695991"
+    },
+    {
+      "userId": "237",
+      "enrollId": "237",
+      "name": "Sheikh Izhaan Ibtihaaz",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:13:55",
+      "time": "2026-12-08 11:13:55",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.702786"
+    },
+    {
+      "userId": "247",
+      "enrollId": "247",
+      "name": "Anabiya Nishat",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 11:13:35",
+      "time": "2026-12-08 11:13:35",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.709367"
+    },
+    {
+      "userId": "262",
+      "enrollId": "262",
+      "name": "Tayuba Tasnim Elma",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 09:55:52",
+      "time": "2026-12-08 09:55:52",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.715624"
+    },
+    {
+      "userId": "230",
+      "enrollId": "230",
+      "name": "Himika Mahmud Riddha",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 09:24:51",
+      "time": "2026-12-08 09:24:51",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.723008"
+    },
+    {
+      "userId": "260",
+      "enrollId": "260",
+      "name": "Tawfiq Amin Arian",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 09:23:20",
+      "time": "2026-12-08 09:23:20",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.728323"
+    },
+    {
+      "userId": "26021",
+      "enrollId": "26021",
+      "name": "Sazia Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 09:09:45",
+      "time": "2026-12-08 09:09:45",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.734596"
+    },
+    {
+      "userId": "242",
+      "enrollId": "242",
+      "name": "Azwad Arham Hossain",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 09:06:41",
+      "time": "2026-12-08 09:06:41",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.740090"
+    },
+    {
+      "userId": "287",
+      "enrollId": "287",
+      "name": "Haseen Abrar Yafi",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 09:06:35",
+      "time": "2026-12-08 09:06:35",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.745197"
+    },
+    {
+      "userId": "215",
+      "enrollId": "215",
+      "name": "Nusaiba Afsin Aliza",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 08:58:36",
+      "time": "2026-12-08 08:58:36",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.750689"
+    },
+    {
+      "userId": "208",
+      "enrollId": "208",
+      "name": "Izhan Mustafa",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-08 08:52:41",
+      "time": "2026-12-08 08:52:41",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.756020"
+    },
+    {
+      "userId": "26022",
+      "enrollId": "26022",
+      "name": "Sinthia Alam Arpa",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:45:27",
+      "time": "2026-12-08 08:45:27",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.761163"
+    },
+    {
+      "userId": "T2601",
+      "enrollId": "T2601",
+      "name": "Tandra Bose",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:39:44",
+      "time": "2026-12-08 08:39:44",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.767480"
+    },
+    {
+      "userId": "T016",
+      "enrollId": "T016",
+      "name": "Farjana Biswas Shova",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:37:08",
+      "time": "2026-12-08 08:37:08",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.773598"
+    },
+    {
+      "userId": "26026",
+      "enrollId": "26026",
+      "name": "Tasmia Dipty",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:35:49",
+      "time": "2026-12-08 08:35:49",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.779562"
+    },
+    {
+      "userId": "T007",
+      "enrollId": "T007",
+      "name": "Mukta Parvin",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:35:40",
+      "time": "2026-12-08 08:35:40",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.791419"
+    },
+    {
+      "userId": "26024",
+      "enrollId": "26024",
+      "name": "Akhi Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:35:32",
+      "time": "2026-12-08 08:35:32",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.797063"
+    },
+    {
+      "userId": "T008",
+      "enrollId": "T008",
+      "name": "Sharmin Tasnim Sinthia",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:34:55",
+      "time": "2026-12-08 08:34:55",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.803626"
+    },
+    {
+      "userId": "260023",
+      "enrollId": "260023",
+      "name": "Zinat Ara Zaman",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:31:12",
+      "time": "2026-12-08 08:31:12",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.809840"
+    },
+    {
+      "userId": "T006",
+      "enrollId": "T006",
+      "name": "Fatema Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:27:20",
+      "time": "2026-12-08 08:27:20",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.815956"
+    },
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-08 08:01:29",
+      "time": "2026-12-08 08:01:29",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.822290"
+    },
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 15:44:33",
+      "time": "2026-12-07 15:44:33",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.828544"
+    },
+    {
+      "userId": "26021",
+      "enrollId": "26021",
+      "name": "Sazia Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 14:32:15",
+      "time": "2026-12-07 14:32:15",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.834038"
+    },
+    {
+      "userId": "T2601",
+      "enrollId": "T2601",
+      "name": "Tandra Bose",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 14:24:31",
+      "time": "2026-12-07 14:24:31",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.840562"
+    },
+    {
+      "userId": "26022",
+      "enrollId": "26022",
+      "name": "Sinthia Alam Arpa",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 14:21:52",
+      "time": "2026-12-07 14:21:52",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.846871"
+    },
+    {
+      "userId": "T008",
+      "enrollId": "T008",
+      "name": "Sharmin Tasnim Sinthia",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 13:49:55",
+      "time": "2026-12-07 13:49:55",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.853224"
+    },
+    {
+      "userId": "279",
+      "enrollId": "279",
+      "name": "Manha Murtaza Barno",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 13:30:19",
+      "time": "2026-12-07 13:30:19",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.859541"
+    },
+    {
+      "userId": "289",
+      "enrollId": "289",
+      "name": "Ariana Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 12:21:58",
+      "time": "2026-12-07 12:21:58",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.865747"
+    },
+    {
+      "userId": "275",
+      "enrollId": "275",
+      "name": "Jannatul Azrin",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 12:08:15",
+      "time": "2026-12-07 12:08:15",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.872843"
+    },
+    {
+      "userId": "226",
+      "enrollId": "226",
+      "name": "Md Sanaf Chowdhury",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 12:03:06",
+      "time": "2026-12-07 12:03:06",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.879335"
+    },
+    {
+      "userId": "219",
+      "enrollId": "219",
+      "name": "Md Sulaiman Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 12:03:04",
+      "time": "2026-12-07 12:03:04",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.884556"
+    },
+    {
+      "userId": "227",
+      "enrollId": "227",
+      "name": "Tasfiq Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 12:03:01",
+      "time": "2026-12-07 12:03:01",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.890314"
+    },
+    {
+      "userId": "214",
+      "enrollId": "214",
+      "name": "Mashrif Zwaki Nahiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 12:02:58",
+      "time": "2026-12-07 12:02:58",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.896272"
+    },
+    {
+      "userId": "206",
+      "enrollId": "206",
+      "name": "Yamin Rahman",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:46:41",
+      "time": "2026-12-07 11:46:41",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.901509"
+    },
+    {
+      "userId": "246",
+      "enrollId": "246",
+      "name": "Irtija Bushra",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:28:01",
+      "time": "2026-12-07 11:28:01",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.908268"
+    },
+    {
+      "userId": "255",
+      "enrollId": "255",
+      "name": "Siratul Mostakim Raiaan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:26:36",
+      "time": "2026-12-07 11:26:36",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.913545"
+    },
+    {
+      "userId": "275",
+      "enrollId": "275",
+      "name": "Jannatul Azrin",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:26:31",
+      "time": "2026-12-07 11:26:31",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.921046"
+    },
+    {
+      "userId": "227",
+      "enrollId": "227",
+      "name": "Tasfiq Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:25:46",
+      "time": "2026-12-07 11:25:46",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.926370"
+    },
+    {
+      "userId": "231",
+      "enrollId": "231",
+      "name": "Faizan Yasir",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:23:10",
+      "time": "2026-12-07 11:23:10",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.931720"
+    },
+    {
+      "userId": "201",
+      "enrollId": "201",
+      "name": "Mehelina Afrin Malak",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:22:40",
+      "time": "2026-12-07 11:22:40",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.938939"
+    },
+    {
+      "userId": "289",
+      "enrollId": "289",
+      "name": "Ariana Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:21:04",
+      "time": "2026-12-07 11:21:04",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.944352"
+    },
+    {
+      "userId": "207",
+      "enrollId": "207",
+      "name": "Iftia Afrin Sarah",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:20:15",
+      "time": "2026-12-07 11:20:15",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.951010"
+    },
+    {
+      "userId": "224",
+      "enrollId": "224",
+      "name": "Reyan Biswas",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:20:00",
+      "time": "2026-12-07 11:20:00",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.957467"
+    },
+    {
+      "userId": "214",
+      "enrollId": "214",
+      "name": "Mashrif Zwaki Nahiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:19:06",
+      "time": "2026-12-07 11:19:06",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.969427"
+    },
+    {
+      "userId": "234",
+      "enrollId": "234",
+      "name": "Aqsa Binte Asad Inaaya",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:18:24",
+      "time": "2026-12-07 11:18:24",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.975449"
+    },
+    {
+      "userId": "223",
+      "enrollId": "223",
+      "name": "Angshuman Chakrabarty",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:16:12",
+      "time": "2026-12-07 11:16:12",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.980646"
+    },
+    {
+      "userId": "237",
+      "enrollId": "237",
+      "name": "Sheikh Izhaan Ibtihaaz",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:14:40",
+      "time": "2026-12-07 11:14:40",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.986288"
+    },
+    {
+      "userId": "247",
+      "enrollId": "247",
+      "name": "Anabiya Nishat",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 11:05:48",
+      "time": "2026-12-07 11:05:48",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.992374"
+    },
+    {
+      "userId": "26026",
+      "enrollId": "26026",
+      "name": "Tasmia Dipty",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 11:04:07",
+      "time": "2026-12-07 11:04:07",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:06.998002"
+    },
+    {
+      "userId": "262",
+      "enrollId": "262",
+      "name": "Tayuba Tasnim Elma",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 10:09:28",
+      "time": "2026-12-07 10:09:28",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.003175"
+    },
+    {
+      "userId": "260",
+      "enrollId": "260",
+      "name": "Tawfiq Amin Arian",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 09:19:14",
+      "time": "2026-12-07 09:19:14",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.018340"
+    },
+    {
+      "userId": "26021",
+      "enrollId": "26021",
+      "name": "Sazia Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 09:03:26",
+      "time": "2026-12-07 09:03:26",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.025793"
+    },
+    {
+      "userId": "287",
+      "enrollId": "287",
+      "name": "Haseen Abrar Yafi",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 09:01:28",
+      "time": "2026-12-07 09:01:28",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.033679"
+    },
+    {
+      "userId": "242",
+      "enrollId": "242",
+      "name": "Azwad Arham Hossain",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 08:58:55",
+      "time": "2026-12-07 08:58:55",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.040440"
+    },
+    {
+      "userId": "215",
+      "enrollId": "215",
+      "name": "Nusaiba Afsin Aliza",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 08:56:41",
+      "time": "2026-12-07 08:56:41",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.047669"
+    },
+    {
+      "userId": "208",
+      "enrollId": "208",
+      "name": "Izhan Mustafa",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 08:53:46",
+      "time": "2026-12-07 08:53:46",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.053691"
+    },
+    {
+      "userId": "288",
+      "enrollId": "288",
+      "name": "Rushaifa Radiya",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-07 08:50:06",
+      "time": "2026-12-07 08:50:06",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.058656"
+    },
+    {
+      "userId": "26024",
+      "enrollId": "26024",
+      "name": "Akhi Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:42:12",
+      "time": "2026-12-07 08:42:12",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.063889"
+    },
+    {
+      "userId": "T016",
+      "enrollId": "T016",
+      "name": "Farjana Biswas Shova",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:36:03",
+      "time": "2026-12-07 08:36:03",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.069616"
+    },
+    {
+      "userId": "T007",
+      "enrollId": "T007",
+      "name": "Mukta Parvin",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:34:18",
+      "time": "2026-12-07 08:34:18",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.074527"
+    },
+    {
+      "userId": "260023",
+      "enrollId": "260023",
+      "name": "Zinat Ara Zaman",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:31:45",
+      "time": "2026-12-07 08:31:45",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.080741"
+    },
+    {
+      "userId": "26022",
+      "enrollId": "26022",
+      "name": "Sinthia Alam Arpa",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:30:58",
+      "time": "2026-12-07 08:30:58",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.087358"
+    },
+    {
+      "userId": "T2601",
+      "enrollId": "T2601",
+      "name": "Tandra Bose",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:30:51",
+      "time": "2026-12-07 08:30:51",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.092995"
+    },
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:29:46",
+      "time": "2026-12-07 08:29:46",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.098483"
+    },
+    {
+      "userId": "T008",
+      "enrollId": "T008",
+      "name": "Sharmin Tasnim Sinthia",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:25:39",
+      "time": "2026-12-07 08:25:39",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.103434"
+    },
+    {
+      "userId": "T006",
+      "enrollId": "T006",
+      "name": "Fatema Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-07 08:25:29",
+      "time": "2026-12-07 08:25:29",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.108436"
+    },
+    {
+      "userId": "26025",
+      "enrollId": "26025",
+      "name": "Sabbir Hossain",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 16:23:40",
+      "time": "2026-12-06 16:23:40",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.113253"
+    },
+    {
+      "userId": "T006",
+      "enrollId": "T006",
+      "name": "Fatema Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 14:38:35",
+      "time": "2026-12-06 14:38:35",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.118255"
+    },
+    {
+      "userId": "260023",
+      "enrollId": "260023",
+      "name": "Zinat Ara Zaman",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 14:38:23",
+      "time": "2026-12-06 14:38:23",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.123332"
+    },
+    {
+      "userId": "T008",
+      "enrollId": "T008",
+      "name": "Sharmin Tasnim Sinthia",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 14:38:18",
+      "time": "2026-12-06 14:38:18",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.128248"
+    },
+    {
+      "userId": "T007",
+      "enrollId": "T007",
+      "name": "Mukta Parvin",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 14:09:15",
+      "time": "2026-12-06 14:09:15",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.134112"
+    },
+    {
+      "userId": "26024",
+      "enrollId": "26024",
+      "name": "Akhi Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 14:06:37",
+      "time": "2026-12-06 14:06:37",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.140306"
+    },
+    {
+      "userId": "26021",
+      "enrollId": "26021",
+      "name": "Sazia Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 14:06:30",
+      "time": "2026-12-06 14:06:30",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.145132"
+    },
+    {
+      "userId": "26022",
+      "enrollId": "26022",
+      "name": "Sinthia Alam Arpa",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 13:54:00",
+      "time": "2026-12-06 13:54:00",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.150549"
+    },
+    {
+      "userId": "223",
+      "enrollId": "223",
+      "name": "Angshuman Chakrabarty",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 13:04:47",
+      "time": "2026-12-06 13:04:47",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.156509"
+    },
+    {
+      "userId": "219",
+      "enrollId": "219",
+      "name": "Md Sulaiman Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 12:57:01",
+      "time": "2026-12-06 12:57:01",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.161308"
+    },
+    {
+      "userId": "275",
+      "enrollId": "275",
+      "name": "Jannatul Azrin",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 12:33:37",
+      "time": "2026-12-06 12:33:37",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.166718"
+    },
+    {
+      "userId": "227",
+      "enrollId": "227",
+      "name": "Tasfiq Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 12:26:54",
+      "time": "2026-12-06 12:26:54",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.173129"
+    },
+    {
+      "userId": "289",
+      "enrollId": "289",
+      "name": "Ariana Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 12:25:04",
+      "time": "2026-12-06 12:25:04",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:07.180468"
+    },
+    {
+      "userId": "243",
+      "enrollId": "243",
+      "name": "Md Sharid Bin Nakib",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 12:03:22",
+      "time": "2026-12-06 12:03:22",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.354653"
+    },
+    {
+      "userId": "270",
+      "enrollId": "270",
+      "name": "Praggo Protim Sarker",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:39:58",
+      "time": "2026-12-06 11:39:58",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.359955"
+    },
+    {
+      "userId": "220",
+      "enrollId": "220",
+      "name": "Muhammad Muin Al Din",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:32:15",
+      "time": "2026-12-06 11:32:15",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.366382"
+    },
+    {
+      "userId": "206",
+      "enrollId": "206",
+      "name": "Yamin Rahman",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:32:11",
+      "time": "2026-12-06 11:32:11",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.373916"
+    },
+    {
+      "userId": "228",
+      "enrollId": "228",
+      "name": "Mohammad Muntasir Ferdous",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:28:26",
+      "time": "2026-12-06 11:28:26",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.380547"
+    },
+    {
+      "userId": "283",
+      "enrollId": "283",
+      "name": "Sajid As Sami",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:28:02",
+      "time": "2026-12-06 11:28:02",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.386658"
+    },
+    {
+      "userId": "254",
+      "enrollId": "254",
+      "name": "Sarafat Raiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:27:16",
+      "time": "2026-12-06 11:27:16",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.392929"
+    },
+    {
+      "userId": "224",
+      "enrollId": "224",
+      "name": "Reyan Biswas",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:26:23",
+      "time": "2026-12-06 11:26:23",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.399538"
+    },
+    {
+      "userId": "704",
+      "enrollId": "704",
+      "name": "Farisha Shamim",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:23:59",
+      "time": "2026-12-06 11:23:59",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.405727"
+    },
+    {
+      "userId": "227",
+      "enrollId": "227",
+      "name": "Tasfiq Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:23:14",
+      "time": "2026-12-06 11:23:14",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.412007"
+    },
+    {
+      "userId": "219",
+      "enrollId": "219",
+      "name": "Md Sulaiman Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:22:20",
+      "time": "2026-12-06 11:22:20",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.417162"
+    },
+    {
+      "userId": "218",
+      "enrollId": "218",
+      "name": "Md Hujaifa Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:22:08",
+      "time": "2026-12-06 11:22:08",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.422050"
+    },
+    {
+      "userId": "275",
+      "enrollId": "275",
+      "name": "Jannatul Azrin",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:22:03",
+      "time": "2026-12-06 11:22:03",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.427956"
+    },
+    {
+      "userId": "201",
+      "enrollId": "201",
+      "name": "Mehelina Afrin Malak",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:21:14",
+      "time": "2026-12-06 11:21:14",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.432990"
+    },
+    {
+      "userId": "223",
+      "enrollId": "223",
+      "name": "Angshuman Chakrabarty",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:21:05",
+      "time": "2026-12-06 11:21:05",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.438580"
+    },
+    {
+      "userId": "246",
+      "enrollId": "246",
+      "name": "Irtija Bushra",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:20:03",
+      "time": "2026-12-06 11:20:03",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.444592"
+    },
+    {
+      "userId": "289",
+      "enrollId": "289",
+      "name": "Ariana Islam",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:18:35",
+      "time": "2026-12-06 11:18:35",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.449649"
+    },
+    {
+      "userId": "247",
+      "enrollId": "247",
+      "name": "Anabiya Nishat",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:18:11",
+      "time": "2026-12-06 11:18:11",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.454846"
+    },
+    {
+      "userId": "231",
+      "enrollId": "231",
+      "name": "Faizan Yasir",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:17:44",
+      "time": "2026-12-06 11:17:44",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.461157"
+    },
+    {
+      "userId": "249",
+      "enrollId": "249",
+      "name": "Halima Sunzidah Saba",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:14:58",
+      "time": "2026-12-06 11:14:58",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.466607"
+    },
+    {
+      "userId": "237",
+      "enrollId": "237",
+      "name": "Sheikh Izhaan Ibtihaaz",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:13:11",
+      "time": "2026-12-06 11:13:11",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.471497"
+    },
+    {
+      "userId": "214",
+      "enrollId": "214",
+      "name": "Mashrif Zwaki Nahiyan",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 11:09:42",
+      "time": "2026-12-06 11:09:42",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.477044"
+    },
+    {
+      "userId": "208",
+      "enrollId": "208",
+      "name": "Izhan Mustafa",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:54:56",
+      "time": "2026-12-06 09:54:56",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.483181"
+    },
+    {
+      "userId": "260",
+      "enrollId": "260",
+      "name": "Tawfiq Amin Arian",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:20:01",
+      "time": "2026-12-06 09:20:01",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.489230"
+    },
+    {
+      "userId": "26021",
+      "enrollId": "26021",
+      "name": "Sazia Akter",
+      "department": "Teacher",
+      "personType": "teacher",
+      "punchTime": "2026-12-06 09:19:07",
+      "time": "2026-12-06 09:19:07",
+      "verificationMode": "fingerprint",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.494239"
+    },
+    {
+      "userId": "213",
+      "enrollId": "213",
+      "name": "Sayan Sen Gupta",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:07:22",
+      "time": "2026-12-06 09:07:22",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.500637"
+    },
+    {
+      "userId": "232",
+      "enrollId": "232",
+      "name": "Kazi Izhaan Ahmad",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:03:51",
+      "time": "2026-12-06 09:03:51",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.509709"
+    },
+    {
+      "userId": "287",
+      "enrollId": "287",
+      "name": "Haseen Abrar Yafi",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:03:05",
+      "time": "2026-12-06 09:03:05",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.516459"
+    },
+    {
+      "userId": "262",
+      "enrollId": "262",
+      "name": "Tayuba Tasnim Elma",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:02:59",
+      "time": "2026-12-06 09:02:59",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.522029"
+    },
+    {
+      "userId": "217",
+      "enrollId": "217",
+      "name": "Nishat Nawsin Ruhi",
+      "department": "Student",
+      "personType": "student",
+      "punchTime": "2026-12-06 09:02:07",
+      "time": "2026-12-06 09:02:07",
+      "verificationMode": "card",
+      "deviceSn": "JUS3251800031",
+      "status": "on_time",
+      "fetchedAt": "2026-12-08T13:49:10.534997"
+    },
+    {
       "userId": "264",
       "enrollId": "264",
       "name": "Muddasir Hasan Khan Toha",
@@ -1474,7 +4854,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.121704"
+      "fetchedAt": "2026-12-08T13:49:10.539960"
     },
     {
       "userId": "242",
@@ -1487,7 +4867,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.138432"
+      "fetchedAt": "2026-12-08T13:49:10.545570"
     },
     {
       "userId": "208",
@@ -1500,7 +4880,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.150666"
+      "fetchedAt": "2026-12-08T13:49:10.552152"
     },
     {
       "userId": "26024",
@@ -1513,7 +4893,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.162562"
+      "fetchedAt": "2026-12-08T13:49:10.557477"
     },
     {
       "userId": "26025",
@@ -1526,7 +4906,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.170647"
+      "fetchedAt": "2026-12-08T13:49:10.563695"
     },
     {
       "userId": "T016",
@@ -1539,7 +4919,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.181409"
+      "fetchedAt": "2026-12-08T13:49:10.569770"
     },
     {
       "userId": "260023",
@@ -1552,7 +4932,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.190120"
+      "fetchedAt": "2026-12-08T13:49:10.575962"
     },
     {
       "userId": "T007",
@@ -1565,7 +4945,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.199967"
+      "fetchedAt": "2026-12-08T13:49:10.582335"
     },
     {
       "userId": "T008",
@@ -1578,7 +4958,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.210477"
+      "fetchedAt": "2026-12-08T13:49:10.589113"
     },
     {
       "userId": "26022",
@@ -1591,7 +4971,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.219868"
+      "fetchedAt": "2026-12-08T13:49:10.595288"
     },
     {
       "userId": "T2601",
@@ -1604,7 +4984,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.230737"
+      "fetchedAt": "2026-12-08T13:49:10.600536"
     },
     {
       "userId": "T006",
@@ -1617,7 +4997,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.239256"
+      "fetchedAt": "2026-12-08T13:49:10.606014"
     },
     {
       "userId": "26025",
@@ -1630,7 +5010,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.249450"
+      "fetchedAt": "2026-12-08T13:49:10.612085"
     },
     {
       "userId": "26025",
@@ -1643,7 +5023,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.258559"
+      "fetchedAt": "2026-12-08T13:49:10.617573"
     },
     {
       "userId": "26025",
@@ -1656,7 +5036,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.267625"
+      "fetchedAt": "2026-12-08T13:49:10.623996"
     },
     {
       "userId": "26025",
@@ -1669,7 +5049,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.278688"
+      "fetchedAt": "2026-12-08T13:49:10.630408"
     },
     {
       "userId": "26025",
@@ -1682,7 +5062,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.286901"
+      "fetchedAt": "2026-12-08T13:49:10.635652"
     },
     {
       "userId": "T006",
@@ -1695,7 +5075,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.298624"
+      "fetchedAt": "2026-12-08T13:49:10.642283"
     },
     {
       "userId": "T008",
@@ -1708,7 +5088,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.308060"
+      "fetchedAt": "2026-12-08T13:49:10.648514"
     },
     {
       "userId": "260023",
@@ -1721,7 +5101,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:29.316960"
+      "fetchedAt": "2026-12-08T13:49:10.654784"
     },
     {
       "userId": "T2601",
@@ -1734,7 +5114,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.463386"
+      "fetchedAt": "2026-12-08T13:49:10.660500"
     },
     {
       "userId": "26024",
@@ -1747,7 +5127,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.473479"
+      "fetchedAt": "2026-12-08T13:49:10.665915"
     },
     {
       "userId": "26021",
@@ -1760,7 +5140,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.483406"
+      "fetchedAt": "2026-12-08T13:49:10.672178"
     },
     {
       "userId": "227",
@@ -1773,7 +5153,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.491950"
+      "fetchedAt": "2026-12-08T13:49:10.677671"
     },
     {
       "userId": "223",
@@ -1786,7 +5166,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.501392"
+      "fetchedAt": "2026-12-08T13:49:10.683261"
     },
     {
       "userId": "226",
@@ -1799,7 +5179,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.509443"
+      "fetchedAt": "2026-12-08T13:49:10.689447"
     },
     {
       "userId": "275",
@@ -1812,7 +5192,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.519088"
+      "fetchedAt": "2026-12-08T13:49:10.695940"
     },
     {
       "userId": "270",
@@ -1825,7 +5205,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.527167"
+      "fetchedAt": "2026-12-08T13:49:10.701454"
     },
     {
       "userId": "206",
@@ -1838,7 +5218,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.535657"
+      "fetchedAt": "2026-12-08T13:49:10.707836"
     },
     {
       "userId": "201",
@@ -1851,7 +5231,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.544194"
+      "fetchedAt": "2026-12-08T13:49:10.713183"
     },
     {
       "userId": "223",
@@ -1864,7 +5244,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.552915"
+      "fetchedAt": "2026-12-08T13:49:10.719998"
     },
     {
       "userId": "270",
@@ -1877,7 +5257,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.561500"
+      "fetchedAt": "2026-12-08T13:49:10.726404"
     },
     {
       "userId": "214",
@@ -1890,7 +5270,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.570172"
+      "fetchedAt": "2026-12-08T13:49:10.732584"
     },
     {
       "userId": "249",
@@ -1903,7 +5283,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.578240"
+      "fetchedAt": "2026-12-08T13:49:10.738756"
     },
     {
       "userId": "218",
@@ -1916,7 +5296,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.586666"
+      "fetchedAt": "2026-12-08T13:49:10.745033"
     },
     {
       "userId": "237",
@@ -1929,7 +5309,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.594768"
+      "fetchedAt": "2026-12-08T13:49:10.751824"
     },
     {
       "userId": "219",
@@ -1942,7 +5322,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.602975"
+      "fetchedAt": "2026-12-08T13:49:10.757298"
     },
     {
       "userId": "246",
@@ -1955,7 +5335,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.610891"
+      "fetchedAt": "2026-12-08T13:49:10.762753"
     },
     {
       "userId": "257",
@@ -1968,7 +5348,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.620070"
+      "fetchedAt": "2026-12-08T13:49:10.769316"
     },
     {
       "userId": "207",
@@ -1981,7 +5361,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:32.627767"
+      "fetchedAt": "2026-12-08T13:49:10.775232"
     },
     {
       "userId": "227",
@@ -1994,7 +5374,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.742037"
+      "fetchedAt": "2026-12-08T13:49:10.781378"
     },
     {
       "userId": "275",
@@ -2007,7 +5387,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.752561"
+      "fetchedAt": "2026-12-08T13:49:10.786714"
     },
     {
       "userId": "285",
@@ -2020,7 +5400,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.760438"
+      "fetchedAt": "2026-12-08T13:49:10.793262"
     },
     {
       "userId": "280",
@@ -2033,7 +5413,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.771110"
+      "fetchedAt": "2026-12-08T13:49:10.800069"
     },
     {
       "userId": "208",
@@ -2046,7 +5426,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.780333"
+      "fetchedAt": "2026-12-08T13:49:10.805844"
     },
     {
       "userId": "262",
@@ -2059,7 +5439,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.789820"
+      "fetchedAt": "2026-12-08T13:49:10.811086"
     },
     {
       "userId": "260",
@@ -2072,7 +5452,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.798760"
+      "fetchedAt": "2026-12-08T13:49:10.816212"
     },
     {
       "userId": "26021",
@@ -2085,7 +5465,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.807758"
+      "fetchedAt": "2026-12-08T13:49:10.822553"
     },
     {
       "userId": "213",
@@ -2098,7 +5478,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.817201"
+      "fetchedAt": "2026-12-08T13:49:10.828571"
     },
     {
       "userId": "262",
@@ -2111,7 +5491,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.824986"
+      "fetchedAt": "2026-12-08T13:49:10.833707"
     },
     {
       "userId": "264",
@@ -2124,7 +5504,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.835234"
+      "fetchedAt": "2026-12-08T13:49:10.839735"
     },
     {
       "userId": "242",
@@ -2137,7 +5517,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.843919"
+      "fetchedAt": "2026-12-08T13:49:10.845976"
     },
     {
       "userId": "208",
@@ -2150,7 +5530,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.855598"
+      "fetchedAt": "2026-12-08T13:49:10.851610"
     },
     {
       "userId": "T2601",
@@ -2163,7 +5543,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.864310"
+      "fetchedAt": "2026-12-08T13:49:10.857431"
     },
     {
       "userId": "26025",
@@ -2176,7 +5556,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.873108"
+      "fetchedAt": "2026-12-08T13:49:10.862469"
     },
     {
       "userId": "26026",
@@ -2189,7 +5569,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.882569"
+      "fetchedAt": "2026-12-08T13:49:10.867724"
     },
     {
       "userId": "T008",
@@ -2202,7 +5582,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.890548"
+      "fetchedAt": "2026-12-08T13:49:10.873274"
     },
     {
       "userId": "T006",
@@ -2215,7 +5595,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.900914"
+      "fetchedAt": "2026-12-08T13:49:10.878504"
     },
     {
       "userId": "260023",
@@ -2228,7 +5608,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.910042"
+      "fetchedAt": "2026-12-08T13:49:10.884827"
     },
     {
       "userId": "26024",
@@ -2241,7 +5621,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:35.920821"
+      "fetchedAt": "2026-12-08T13:49:10.890247"
     },
     {
       "userId": "26022",
@@ -2254,7 +5634,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.076140"
+      "fetchedAt": "2026-12-08T13:49:10.895272"
     },
     {
       "userId": "26025",
@@ -2267,7 +5647,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.092226"
+      "fetchedAt": "2026-12-08T13:49:10.901123"
     },
     {
       "userId": "26025",
@@ -2280,7 +5660,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.104074"
+      "fetchedAt": "2026-12-08T13:49:10.906522"
     },
     {
       "userId": "26025",
@@ -2293,7 +5673,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.111232"
+      "fetchedAt": "2026-12-08T13:49:10.912885"
     },
     {
       "userId": "26026",
@@ -2306,7 +5686,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.120452"
+      "fetchedAt": "2026-12-08T13:49:10.919562"
     },
     {
       "userId": "T006",
@@ -2319,7 +5699,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.127434"
+      "fetchedAt": "2026-12-08T13:49:10.924882"
     },
     {
       "userId": "T008",
@@ -2332,7 +5712,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.135912"
+      "fetchedAt": "2026-12-08T13:49:10.930100"
     },
     {
       "userId": "26022",
@@ -2345,7 +5725,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.142958"
+      "fetchedAt": "2026-12-08T13:49:10.935100"
     },
     {
       "userId": "260023",
@@ -2358,7 +5738,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.151175"
+      "fetchedAt": "2026-12-08T13:49:10.940394"
     },
     {
       "userId": "26021",
@@ -2371,7 +5751,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.159056"
+      "fetchedAt": "2026-12-08T13:49:10.945576"
     },
     {
       "userId": "26024",
@@ -2384,7 +5764,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.167485"
+      "fetchedAt": "2026-12-08T13:49:14.090347"
     },
     {
       "userId": "223",
@@ -2397,7 +5777,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.174768"
+      "fetchedAt": "2026-12-08T13:49:14.096769"
     },
     {
       "userId": "219",
@@ -2410,7 +5790,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.182269"
+      "fetchedAt": "2026-12-08T13:49:14.103182"
     },
     {
       "userId": "227",
@@ -2423,7 +5803,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.190082"
+      "fetchedAt": "2026-12-08T13:49:14.109882"
     },
     {
       "userId": "275",
@@ -2436,7 +5816,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.198182"
+      "fetchedAt": "2026-12-08T13:49:14.116576"
     },
     {
       "userId": "220",
@@ -2449,7 +5829,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.205154"
+      "fetchedAt": "2026-12-08T13:49:14.123687"
     },
     {
       "userId": "214",
@@ -2462,7 +5842,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.210483"
+      "fetchedAt": "2026-12-08T13:49:14.132170"
     },
     {
       "userId": "283",
@@ -2475,7 +5855,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.218008"
+      "fetchedAt": "2026-12-08T13:49:14.138776"
     },
     {
       "userId": "226",
@@ -2488,7 +5868,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.223325"
+      "fetchedAt": "2026-12-08T13:49:14.144021"
     },
     {
       "userId": "218",
@@ -2501,7 +5881,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:39.229846"
+      "fetchedAt": "2026-12-08T13:49:14.149380"
     },
     {
       "userId": "277",
@@ -2514,7 +5894,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.347003"
+      "fetchedAt": "2026-12-08T13:49:14.154478"
     },
     {
       "userId": "224",
@@ -2527,7 +5907,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.356031"
+      "fetchedAt": "2026-12-08T13:49:14.160126"
     },
     {
       "userId": "206",
@@ -2540,7 +5920,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.363237"
+      "fetchedAt": "2026-12-08T13:49:14.165319"
     },
     {
       "userId": "280",
@@ -2553,7 +5933,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.370829"
+      "fetchedAt": "2026-12-08T13:49:14.169755"
     },
     {
       "userId": "218",
@@ -2566,7 +5946,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.378248"
+      "fetchedAt": "2026-12-08T13:49:14.174102"
     },
     {
       "userId": "226",
@@ -2579,7 +5959,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.385368"
+      "fetchedAt": "2026-12-08T13:49:14.178467"
     },
     {
       "userId": "246",
@@ -2592,7 +5972,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.394287"
+      "fetchedAt": "2026-12-08T13:49:14.183175"
     },
     {
       "userId": "249",
@@ -2605,7 +5985,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.401434"
+      "fetchedAt": "2026-12-08T13:49:14.188013"
     },
     {
       "userId": "223",
@@ -2618,7 +5998,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.409992"
+      "fetchedAt": "2026-12-08T13:49:14.192112"
     },
     {
       "userId": "277",
@@ -2631,7 +6011,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.417939"
+      "fetchedAt": "2026-12-08T13:49:14.197448"
     },
     {
       "userId": "257",
@@ -2644,7 +6024,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.426201"
+      "fetchedAt": "2026-12-08T13:49:14.202142"
     },
     {
       "userId": "237",
@@ -2657,7 +6037,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.434503"
+      "fetchedAt": "2026-12-08T13:49:14.206708"
     },
     {
       "userId": "273",
@@ -2670,7 +6050,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.442340"
+      "fetchedAt": "2026-12-08T13:49:14.218055"
     },
     {
       "userId": "208",
@@ -2683,7 +6063,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.448877"
+      "fetchedAt": "2026-12-08T13:49:14.222058"
     },
     {
       "userId": "262",
@@ -2696,7 +6076,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.456766"
+      "fetchedAt": "2026-12-08T13:49:14.226620"
     },
     {
       "userId": "26021",
@@ -2709,7 +6089,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.463530"
+      "fetchedAt": "2026-12-08T13:49:14.231118"
     },
     {
       "userId": "230",
@@ -2722,7 +6102,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.471694"
+      "fetchedAt": "2026-12-08T13:49:14.235127"
     },
     {
       "userId": "260",
@@ -2735,7 +6115,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.478311"
+      "fetchedAt": "2026-12-08T13:49:14.239423"
     },
     {
       "userId": "215",
@@ -2748,7 +6128,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.487063"
+      "fetchedAt": "2026-12-08T13:49:14.243626"
     },
     {
       "userId": "287",
@@ -2761,7 +6141,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:42.494500"
+      "fetchedAt": "2026-12-08T13:49:14.247731"
     },
     {
       "userId": "242",
@@ -2774,7 +6154,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.597558"
+      "fetchedAt": "2026-12-08T13:49:14.251823"
     },
     {
       "userId": "26024",
@@ -2787,7 +6167,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.610177"
+      "fetchedAt": "2026-12-08T13:49:14.255866"
     },
     {
       "userId": "208",
@@ -2800,7 +6180,7 @@
       "verificationMode": "card",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.623647"
+      "fetchedAt": "2026-12-08T13:49:14.260234"
     },
     {
       "userId": "T2601",
@@ -2813,7 +6193,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.639337"
+      "fetchedAt": "2026-12-08T13:49:14.265917"
     },
     {
       "userId": "T007",
@@ -2826,7 +6206,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.650114"
+      "fetchedAt": "2026-12-08T13:49:14.270451"
     },
     {
       "userId": "260023",
@@ -2839,7 +6219,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.657674"
+      "fetchedAt": "2026-12-08T13:49:14.274724"
     },
     {
       "userId": "26026",
@@ -2852,7 +6232,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.664632"
+      "fetchedAt": "2026-12-08T13:49:14.281439"
     },
     {
       "userId": "T016",
@@ -2865,7 +6245,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.671613"
+      "fetchedAt": "2026-12-08T13:49:14.286828"
     },
     {
       "userId": "T008",
@@ -2878,7 +6258,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.678634"
+      "fetchedAt": "2026-12-08T13:49:14.293629"
     },
     {
       "userId": "26022",
@@ -2891,7 +6271,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.685979"
+      "fetchedAt": "2026-12-08T13:49:14.299565"
     },
     {
       "userId": "T006",
@@ -2904,7 +6284,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.692919"
+      "fetchedAt": "2026-12-08T13:49:14.304394"
     },
     {
       "userId": "26025",
@@ -2917,7 +6297,7 @@
       "verificationMode": "fingerprint",
       "deviceSn": "JUS3251800031",
       "status": "on_time",
-      "fetchedAt": "2026-12-06T09:01:45.699637"
+      "fetchedAt": "2026-12-08T13:49:14.308721"
     }
   ]
 }

@@ -499,26 +499,87 @@ export async function cloudSaveDirectors(directors: CommitteeDirector[]): Promis
   }
 }
 
+const normalizeBiometricKey = (item: any): string => {
+  const bnToEn: Record<string, string> = {
+    '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4',
+    '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9',
+  };
+  const rawId = String(item?.enrollId || item?.personId || '').trim();
+  const normId = rawId.replace(/[০-৯]/g, (d) => bnToEn[d] ?? d);
+  const ts = Number(item?.timestamp || 0);
+  return `${normId}_${ts}`;
+};
+
 export async function cloudSaveBiometricLogs(logs: BiometricPunchLog[]): Promise<boolean> {
   const now = Date.now();
   const isoTime = new Date(now).toISOString();
-  const sanitized = sanitizeForFirestore(logs);
+  const sanitized = Array.isArray(logs) ? sanitizeForFirestore(logs) : [];
 
   safeLocalSet('ananda_biometric_punch_logs_v1', sanitized);
   setLocalTimestamp('biometric_logs', now);
 
-  // Keep latest 300 logs for high-speed cloud sync to stay well below Firestore 1MB document limit
-  const itemsToSave = Array.isArray(sanitized) && sanitized.length > 300
-    ? sanitized.slice(0, 300)
-    : sanitized;
-
   for (let attempt = 1; attempt <= 2; attempt++) {
     try {
-      await setDoc(doc(db, COLLECTION_NAME, 'biometric_logs'), {
+      const bioDocRef = doc(db, COLLECTION_NAME, 'biometric_logs');
+      let existingItems: any[] = [];
+      try {
+        const snap = await getDoc(bioDocRef);
+        if (snap.exists()) {
+          const data = snap.data();
+          if (Array.isArray(data?.items)) {
+            existingItems = data.items;
+          }
+        }
+      } catch {
+        // Proceed with local sanitized list if pre-read fails transiently
+      }
+
+      const mergedMap = new Map<string, any>();
+      const existingKeys = new Set<string>();
+
+      for (const item of existingItems) {
+        if (!item || typeof item !== 'object') continue;
+        const key = normalizeBiometricKey(item);
+        existingKeys.add(key);
+        if (!mergedMap.has(key)) {
+          mergedMap.set(key, item);
+        }
+      }
+
+      let addedNewCount = 0;
+      for (const item of sanitized) {
+        if (!item || typeof item !== 'object') continue;
+        const key = normalizeBiometricKey(item);
+        if (!existingKeys.has(key)) {
+          addedNewCount += 1;
+        }
+        const current = mergedMap.get(key);
+        if (!current) {
+          mergedMap.set(key, item);
+        } else if (
+          String(item?.id || '').startsWith('zlink-') &&
+          !String(current?.id || '').startsWith('zlink-')
+        ) {
+          mergedMap.set(key, item);
+        }
+      }
+
+      // Guard against stale browser clients overwriting newer cloud logs with zero new punches
+      if (existingItems.length > 0 && addedNewCount === 0) {
+        return true;
+      }
+
+      const mergedSorted = Array.from(mergedMap.values()).sort(
+        (a, b) => Number(b?.timestamp || 0) - Number(a?.timestamp || 0)
+      );
+      // Keep up to 500 historical logs safely below Firestore's 1MB document limit
+      const itemsToSave = mergedSorted.length > 500 ? mergedSorted.slice(0, 500) : mergedSorted;
+
+      await setDoc(bioDocRef, {
         items: itemsToSave,
         updatedAt: isoTime,
         updatedAtMs: now,
-        count: Array.isArray(sanitized) ? sanitized.length : 0,
+        count: itemsToSave.length,
       });
       return true;
     } catch (err) {

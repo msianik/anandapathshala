@@ -305,8 +305,7 @@ def run_scraper():
                     }
 
                 # বিদ্যমান Firestore রেকর্ড পড়া যাতে পুরোনো ডেটা হারিয়ে না যায়
-                valid_existing_values = []
-                seen_bio_keys = set()
+                existing_bio_map = {}
                 try:
                     get_req = urllib.request.Request(fs_url, method="GET")
                     with urllib.request.urlopen(get_req, timeout=15) as get_resp:
@@ -315,14 +314,13 @@ def run_scraper():
                             raw_existing = existing_doc.get("fields", {}).get("items", {}).get("arrayValue", {}).get("values", [])
                             for ev in raw_existing:
                                 ef = ev.get("mapValue", {}).get("fields", {})
-                                e_id = ef.get("enrollId", {}).get("stringValue", "").strip()
+                                e_id = ef.get("enrollId", {}).get("stringValue", "").strip().translate(en_digits)
                                 e_ts = ef.get("timestamp", {}).get("integerValue", "").strip()
                                 # কেবল পূর্ণাঙ্গ BiometricPunchLog স্কিমার রেকর্ড সংরক্ষণ করা
                                 if e_id and e_ts and "punchTimeStr" in ef:
                                     dedup_key = f"{e_id}_{e_ts}"
-                                    if dedup_key in seen_bio_keys:
+                                    if dedup_key in existing_bio_map:
                                         continue
-                                    seen_bio_keys.add(dedup_key)
                                     e_type = ef.get("personType", {}).get("stringValue", "student")
                                     e_name = ef.get("nameEn", {}).get("stringValue", "") or ef.get("nameBn", {}).get("stringValue", "")
                                     resolved = resolve_person_fields(e_id, e_type, e_name)
@@ -335,12 +333,15 @@ def run_scraper():
                                         ef["className"] = {"stringValue": resolved["className"]}
                                     if resolved.get("rollNo"):
                                         ef["rollNo"] = {"stringValue": resolved["rollNo"]}
-                                    valid_existing_values.append(ev)
+                                    existing_bio_map[dedup_key] = ev
                 except Exception as read_err:
                     print(f"[!] বিদ্যমান Firestore রেকর্ড পড়তে সতর্কতা: {read_err}", flush=True)
 
                 now_ms = int(datetime.now(bdt_tz).timestamp() * 1000)
+                seen_bio_keys = set()
                 new_values = []
+                truly_new_count = 0
+                replaced_non_zlink = 0
                 for idx, r in enumerate(records):
                     pt_str = str(r.get("punchTime", "")).strip()
                     dt = datetime.now(bdt_tz)
@@ -350,10 +351,18 @@ def run_scraper():
                         pass
                     ts_ms = int(dt.timestamp() * 1000)
                     enroll_id = str(r.get("enrollId", "")).strip()
-                    dedup_key = f"{enroll_id}_{ts_ms}"
+                    dedup_key = f"{enroll_id.translate(en_digits)}_{ts_ms}"
                     if dedup_key in seen_bio_keys:
                         continue
                     seen_bio_keys.add(dedup_key)
+
+                    existing_ev = existing_bio_map.get(dedup_key)
+                    if existing_ev is None:
+                        truly_new_count += 1
+                    else:
+                        existing_id = existing_ev.get("mapValue", {}).get("fields", {}).get("id", {}).get("stringValue", "")
+                        if not existing_id.startswith("zlink-"):
+                            replaced_non_zlink += 1
 
                     punch_type = "exit" if dt.hour >= 12 else "entry"
                     if punch_type == "entry":
@@ -391,6 +400,9 @@ def run_scraper():
                         item_fields["rollNo"] = {"stringValue": resolved["rollNo"]}
                     new_values.append({"mapValue": {"fields": item_fields}})
 
+                valid_existing_values = [
+                    ev for k, ev in existing_bio_map.items() if k not in seen_bio_keys
+                ]
                 merged_values = new_values + valid_existing_values
                 merged_values.sort(
                     key=lambda v: int(v.get("mapValue", {}).get("fields", {}).get("timestamp", {}).get("integerValue", "0") or "0"),
@@ -399,7 +411,7 @@ def run_scraper():
                 # Keep up to 500 historical logs safely below Firestore's 1 MiB document size limit
                 merged_values = merged_values[:500]
 
-                if len(new_values) == 0 and len(valid_existing_values) > 0:
+                if truly_new_count == 0 and replaced_non_zlink == 0 and len(existing_bio_map) > 0:
                     target_url = f"{fs_url}?updateMask.fieldPaths=updatedAt&updateMask.fieldPaths=updatedAtMs"
                     body = {
                         "fields": {
@@ -427,7 +439,7 @@ def run_scraper():
                 with urllib.request.urlopen(req, timeout=20) as resp:
                     if resp.status in (200, 204):
                         fs_ok = True
-                        print(f"[✓] Google Cloud Firestore-এ {len(new_values)}টি নতুনসহ মোট {len(merged_values)}টি লাইভ বায়োমেট্রিক পাঞ্চ মার্জ ও সিঙ্ক সম্পন্ন হয়েছে!", flush=True)
+                        print(f"[✓] Google Cloud Firestore-এ {truly_new_count}টি নতুনসহ মোট {len(merged_values)}টি লাইভ বায়োমেট্রিক পাঞ্চ মার্জ ও সিঙ্ক সম্পন্ন হয়েছে!", flush=True)
             except urllib.error.HTTPError as fs_http_err:
                 err_body = fs_http_err.read().decode("utf-8", errors="ignore")
                 print(f"[X] Firestore ক্লাউড সিঙ্ক ব্যর্থ (HTTP {fs_http_err.code}): {err_body}", flush=True)

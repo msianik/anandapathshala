@@ -873,7 +873,8 @@ export function recordBiometricPunch({
  */
 export function parseBiometricMachineFile(
   content: string,
-  students: Student[]
+  students: Student[],
+  options?: { skipAutoSave?: boolean }
 ): {
   parsedCount: number;
   newLogs: BiometricPunchLog[];
@@ -1004,9 +1005,16 @@ export function parseBiometricMachineFile(
         }
       });
 
-      if (newLogs.length > 0) {
+      if (!options?.skipAutoSave && newLogs.length > 0) {
         const existing = getBiometricLogs();
-        const merged = [...newLogs, ...existing];
+        const dedup = new Map<string, BiometricPunchLog>();
+        for (const item of [...existing, ...newLogs]) {
+          const key = `${item.enrollId || item.personId}_${item.timestamp}`;
+          if (!dedup.has(key)) dedup.set(key, item);
+        }
+        const merged = Array.from(dedup.values()).sort(
+          (a, b) => (b.timestamp || 0) - (a.timestamp || 0)
+        );
         saveBiometricLogs(merged);
       }
 
@@ -1127,9 +1135,16 @@ export function parseBiometricMachineFile(
     }
   });
 
-  if (newLogs.length > 0) {
+  if (!options?.skipAutoSave && newLogs.length > 0) {
     const existing = getBiometricLogs();
-    const merged = [...newLogs, ...existing];
+    const dedup = new Map<string, BiometricPunchLog>();
+    for (const item of [...existing, ...newLogs]) {
+      const key = `${item.enrollId || item.personId}_${item.timestamp}`;
+      if (!dedup.has(key)) dedup.set(key, item);
+    }
+    const merged = Array.from(dedup.values()).sort(
+      (a, b) => (b.timestamp || 0) - (a.timestamp || 0)
+    );
     saveBiometricLogs(merged);
   }
 
@@ -1301,13 +1316,18 @@ export async function syncZlinkCloudAttendanceAsync({
     const res = await fetch(`/attendance_synced_logs.json?t=${Date.now()}`);
     if (res.ok) {
       const text = await res.text();
-      const parsed = parseBiometricMachineFile(text, students);
+      const parsed = parseBiometricMachineFile(text, students, { skipAutoSave: true });
       if (parsed.newLogs && parsed.newLogs.length > 0) {
         const existingLogs = getBiometricLogs();
-        const existingKeys = new Set(existingLogs.map((l) => `${l.personId}_${l.timestamp}_${l.punchType}`));
-        const toAdd = parsed.newLogs.filter((l) => !existingKeys.has(`${l.personId}_${l.timestamp}_${l.punchType}`));
-        if (toAdd.length > 0) {
-          saveBiometricLogs([...toAdd, ...existingLogs]);
+        const maxCurrentTs = existingLogs.reduce((max, l) => Math.max(max, l.timestamp || 0), 0);
+        const existingKeys = new Set(existingLogs.map((l) => `${l.enrollId}_${l.timestamp}`));
+        const toAdd = parsed.newLogs.filter((l) => !existingKeys.has(`${l.enrollId}_${l.timestamp}`));
+        const hasNewerThanCloud = toAdd.some((l) => (l.timestamp || 0) > maxCurrentTs);
+        if (existingLogs.length === 0 || hasNewerThanCloud) {
+          const merged = [...toAdd, ...existingLogs].sort(
+            (a, b) => (b.timestamp || 0) - (a.timestamp || 0)
+          );
+          saveBiometricLogs(merged);
         }
       }
     }
