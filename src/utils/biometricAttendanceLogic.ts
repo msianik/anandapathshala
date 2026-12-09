@@ -871,6 +871,19 @@ export function recordBiometricPunch({
 /**
  * Parse USB / DAT / CSV machine export file
  */
+function parseZlinkPunchTimestamp(rawDateTimeStr?: string): Date {
+  const trimmed = String(rawDateTimeStr || '').trim();
+  if (!trimmed) return new Date();
+  if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/.test(trimmed)) {
+    const normalizedIso = trimmed.replace(' ', 'T');
+    const withSec = normalizedIso.length === 16 ? `${normalizedIso}:00` : normalizedIso;
+    const d = new Date(`${withSec}+06:00`);
+    if (!isNaN(d.getTime())) return d;
+  }
+  const fallback = new Date(trimmed);
+  return !isNaN(fallback.getTime()) ? fallback : new Date();
+}
+
 export function parseBiometricMachineFile(
   content: string,
   students: Student[],
@@ -926,8 +939,7 @@ export function parseBiometricMachineFile(
         );
 
         if (matchedStudent || matchedTeacher) {
-          const punchDate = rawDateTimeStr ? new Date(rawDateTimeStr) : new Date();
-          const validDate = !isNaN(punchDate.getTime()) ? punchDate : new Date();
+          const validDate = parseZlinkPunchTimestamp(rawDateTimeStr);
           const hour = validDate.getHours();
           const punchType: BiometricPunchType = item.type === 'exit' || item.punchType === 'exit' || hour >= 12 ? 'exit' : 'entry';
           const timeFormatted = formatBanglaTime(validDate);
@@ -1080,8 +1092,7 @@ export function parseBiometricMachineFile(
       );
 
       if (matchedStudent || matchedTeacher) {
-        const punchDate = new Date(rawDateTimeStr);
-        const validDate = !isNaN(punchDate.getTime()) ? punchDate : new Date();
+        const validDate = parseZlinkPunchTimestamp(rawDateTimeStr);
         const hour = validDate.getHours();
         const punchType: BiometricPunchType = hour >= 12 ? 'exit' : 'entry';
         const timeFormatted = formatBanglaTime(validDate);

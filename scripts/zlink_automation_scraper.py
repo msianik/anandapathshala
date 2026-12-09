@@ -330,7 +330,10 @@ def run_scraper():
                     }
 
                 # বিদ্যমান Firestore রেকর্ড পড়া যাতে পুরোনো ডেটা হারিয়ে না যায়
+                now_ms = int(datetime.now(bdt_tz).timestamp() * 1000)
+                max_allowed_ts_ms = now_ms + 5 * 60 * 1000
                 existing_bio_map = {}
+                dropped_invalid_count = 0
                 try:
                     get_req = urllib.request.Request(fs_url, method="GET")
                     with urllib.request.urlopen(get_req, timeout=15) as get_resp:
@@ -341,6 +344,9 @@ def run_scraper():
                                 ef = ev.get("mapValue", {}).get("fields", {})
                                 e_id = ef.get("enrollId", {}).get("stringValue", "").strip().translate(en_digits)
                                 e_ts = ef.get("timestamp", {}).get("integerValue", "").strip()
+                                if e_ts and int(e_ts) > max_allowed_ts_ms:
+                                    dropped_invalid_count += 1
+                                    continue
                                 # কেবল পূর্ণাঙ্গ BiometricPunchLog স্কিমার রেকর্ড সংরক্ষণ করা
                                 if e_id and e_ts and "punchTimeStr" in ef:
                                     dedup_key = f"{e_id}_{e_ts}"
@@ -362,7 +368,6 @@ def run_scraper():
                 except Exception as read_err:
                     print(f"[!] বিদ্যমান Firestore রেকর্ড পড়তে সতর্কতা: {read_err}", flush=True)
 
-                now_ms = int(datetime.now(bdt_tz).timestamp() * 1000)
                 seen_bio_keys = set()
                 new_values = []
                 truly_new_count = 0
@@ -425,9 +430,20 @@ def run_scraper():
                         item_fields["rollNo"] = {"stringValue": resolved["rollNo"]}
                     new_values.append({"mapValue": {"fields": item_fields}})
 
-                valid_existing_values = [
-                    ev for k, ev in existing_bio_map.items() if k not in seen_bio_keys
-                ]
+                valid_existing_values = []
+                for k, ev in existing_bio_map.items():
+                    if k in seen_bio_keys:
+                        continue
+                    ef = ev.get("mapValue", {}).get("fields", {})
+                    e_id_str = ef.get("id", {}).get("stringValue", "")
+                    e_enroll = ef.get("enrollId", {}).get("stringValue", "").strip().translate(en_digits)
+                    e_ts_str = ef.get("timestamp", {}).get("integerValue", "").strip()
+                    if e_id_str.startswith("import-json-") and e_enroll and e_ts_str.isdigit():
+                        shifted_key = f"{e_enroll}_{int(e_ts_str) - 21600000}"
+                        if shifted_key in seen_bio_keys:
+                            dropped_invalid_count += 1
+                            continue
+                    valid_existing_values.append(ev)
                 merged_values = new_values + valid_existing_values
                 merged_values.sort(
                     key=lambda v: int(v.get("mapValue", {}).get("fields", {}).get("timestamp", {}).get("integerValue", "0") or "0"),
@@ -436,7 +452,7 @@ def run_scraper():
                 # Keep up to 500 historical logs safely below Firestore's 1 MiB document size limit
                 merged_values = merged_values[:500]
 
-                if truly_new_count == 0 and replaced_non_zlink == 0 and len(existing_bio_map) > 0:
+                if truly_new_count == 0 and replaced_non_zlink == 0 and dropped_invalid_count == 0 and len(existing_bio_map) > 0:
                     target_url = f"{fs_url}?updateMask.fieldPaths=updatedAt&updateMask.fieldPaths=updatedAtMs"
                     body = {
                         "fields": {

@@ -534,11 +534,13 @@ export async function cloudSaveBiometricLogs(logs: BiometricPunchLog[]): Promise
         // Proceed with local sanitized list if pre-read fails transiently
       }
 
+      const maxAllowedTs = now + 5 * 60 * 1000;
       const mergedMap = new Map<string, any>();
       const existingKeys = new Set<string>();
 
       for (const item of existingItems) {
         if (!item || typeof item !== 'object') continue;
+        if (Number(item?.timestamp || 0) > maxAllowedTs) continue;
         const key = normalizeBiometricKey(item);
         existingKeys.add(key);
         if (!mergedMap.has(key)) {
@@ -549,6 +551,7 @@ export async function cloudSaveBiometricLogs(logs: BiometricPunchLog[]): Promise
       let addedNewCount = 0;
       for (const item of sanitized) {
         if (!item || typeof item !== 'object') continue;
+        if (Number(item?.timestamp || 0) > maxAllowedTs) continue;
         const key = normalizeBiometricKey(item);
         if (!existingKeys.has(key)) {
           addedNewCount += 1;
