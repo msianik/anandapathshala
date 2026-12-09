@@ -98,8 +98,21 @@ def run_scraper():
             # ২. উপস্থিতি ট্রানজেকশন পেজে নেভিগেট
             transaction_url = "https://zlink.minervaiot.com/zkbio_att/attendance/report/transaction"
             print(f"[*] ট্রানজেকশন রিপোর্ট পেজে যাওয়া হচ্ছে: {transaction_url}", flush=True)
-            page.goto(transaction_url, wait_until="domcontentloaded")
-            time.sleep(5)
+            page.goto(transaction_url, wait_until="domcontentloaded", timeout=45000)
+
+            # মাইক্রো-ফ্রন্টএন্ড (cloudtime.minervaiot.com) ও টেবিল লোড হওয়া পর্যন্ত অপেক্ষা (সর্বোচ্চ ৪০ সেকেন্ড)
+            for _ in range(20):
+                time.sleep(2)
+                rows_ready = len(page.locator('.ant-table-tbody tr:not(.ant-table-measure-row)').all())
+                if rows_ready > 0:
+                    break
+                spinning = len(page.locator('.ant-spin-spinning').all())
+                body_txt = page.locator('body').inner_text()
+                if "Loading..." not in body_txt and spinning == 0 and page.locator('.ant-empty-description').count() > 0:
+                    # টেবিল শেল লোড হয়ে থাকলে আরও ২ সেকেন্ড অপেক্ষা করে নিশ্চিত হওয়া
+                    time.sleep(2)
+                    if len(page.locator('.ant-table-tbody tr:not(.ant-table-measure-row)').all()) == 0:
+                        break
 
             # ৩. পেজ সাইজ ১০০ এ পরিবর্তন করে সকল পৃষ্ঠা থেকে পূর্ণাঙ্গ ডেটা সংগ্রহ
             try:
@@ -110,7 +123,11 @@ def run_scraper():
                     opt_100 = page.locator('.ant-select-item-option:has-text("100")').first
                     if opt_100.is_visible():
                         opt_100.click()
-                        time.sleep(4)
+                        for _ in range(8):
+                            time.sleep(1)
+                            if len(page.locator('.ant-spin-spinning').all()) == 0 and len(page.locator('.ant-table-tbody tr:not(.ant-table-measure-row)').all()) > 20:
+                                break
+                        time.sleep(1)
             except Exception as e:
                 print(f"[!] পেজ সাইজ ১০০ পরিবর্তনে ব্যতিক্রম: {e}", flush=True)
 
@@ -119,7 +136,10 @@ def run_scraper():
             page_num = 1
 
             while True:
-                time.sleep(3)
+                for _ in range(6):
+                    time.sleep(1)
+                    if len(page.locator('.ant-spin-spinning').all()) == 0:
+                        break
                 rows = page.locator('.ant-table-tbody tr:not(.ant-table-measure-row)').all()
                 print(f"[*] পৃষ্ঠা {page_num} থেকে {len(rows)} টি ডাটা রো পর্যবেক্ষণ করা হচ্ছে...", flush=True)
 
@@ -168,8 +188,13 @@ def run_scraper():
                 if next_btn.is_visible() and next_btn.is_enabled():
                     next_btn.click(force=True)
                     page_num += 1
+                    time.sleep(2)
                 else:
                     break
+
+            if len(records) == 0:
+                print("[X] Zlink ট্রানজেকশন পেজ থেকে কোনো রেকর্ড পাওয়া যায়নি (সম্ভাব্য ধীর লোড বা নেটওয়ার্ক সমস্যা); পূর্বের JSON সংরক্ষণ করা হয়েছে।", flush=True)
+                return False
 
             # ৪. সর্বশেষ পাঞ্চ সবার উপরে সাজানো এবং JSON ফাইলে আউটপুট সেভ
             records.sort(key=lambda x: str(x.get("punchTime", "")), reverse=True)
