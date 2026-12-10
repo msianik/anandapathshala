@@ -129,7 +129,6 @@ export function getTeacherQrPayload(teacher: TeacherMember): string {
     nameBn: teacher.nameBn,
     designation: teacher.designationEn || teacher.designationBn,
     phone: formatTeacherPhone(teacher.phone),
-    validity: '31/12/2027',
   });
 }
 
@@ -335,8 +334,8 @@ export const OfficialTeacherIdCardFront: React.FC<OfficialTeacherIdCardFrontProp
 
       {/* Lower Metadata & Teacher QR Section */}
       <div className="flex items-end justify-between px-4 mt-auto pb-2.5 gap-2">
-        {/* Left: 4 Bulleted Info Rows */}
-        <div className="space-y-1 text-[10.5px] text-slate-900 font-semibold leading-tight min-w-0 flex-1">
+        {/* Left: 3 Bulleted Info Rows */}
+        <div className="space-y-1.5 text-[10.5px] text-slate-900 font-semibold leading-tight min-w-0 flex-1 pb-1">
           <div className="flex items-center">
             <span className="w-1.5 h-1.5 rounded-full bg-[#15653B] mr-1.5 shrink-0" />
             <span className="w-[70px] shrink-0 text-slate-800">ID No</span>
@@ -349,13 +348,6 @@ export const OfficialTeacherIdCardFront: React.FC<OfficialTeacherIdCardFrontProp
             <span className="w-[70px] shrink-0 text-slate-800">Blood Group</span>
             <span className="mr-1.5 text-slate-700">:</span>
             <span className="font-bold text-slate-950 truncate">{formattedBloodGroup}</span>
-          </div>
-
-          <div className="flex items-center">
-            <span className="w-1.5 h-1.5 rounded-full bg-[#15653B] mr-1.5 shrink-0" />
-            <span className="w-[70px] shrink-0 text-slate-800">Validity</span>
-            <span className="mr-1.5 text-slate-700">:</span>
-            <span className="font-bold text-slate-950 truncate">31/12/2027</span>
           </div>
 
           <div className="flex items-center">
