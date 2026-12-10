@@ -1,8 +1,9 @@
 import React, { useState, useEffect } from 'react';
 import { useOnlineStatus } from '../hooks/usePWAInstall';
-import { Download, WifiOff, Sparkles, X, RefreshCw } from 'lucide-react';
+import { WifiOff, Sparkles, X, RefreshCw } from 'lucide-react';
+import { forceCleanReload } from '../utils/selfHealingAgent';
 
-export const CURRENT_APP_VERSION = '1.0.1';
+export const CURRENT_APP_VERSION = '1.0.2';
 
 export const AppUpdateChecker: React.FC = () => {
   const isOnline = useOnlineStatus();
@@ -35,14 +36,7 @@ export const AppUpdateChecker: React.FC = () => {
   }, [isOnline]);
 
   const handleUpdateApp = () => {
-    if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.getRegistrations().then((registrations) => {
-        for (const registration of registrations) {
-          registration.update();
-        }
-      });
-    }
-    window.location.reload();
+    void forceCleanReload();
   };
 
   return (
