@@ -187,92 +187,80 @@ export const OfficialTeacherIdCardFront: React.FC<OfficialTeacherIdCardFrontProp
     >
       {/* Top Sweeping Forest Green, Leaf Green & Metallic Gold Diagonal Wave Background */}
       <svg
-        viewBox="0 0 325 256"
+        viewBox="0 0 325 350"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="absolute top-0 left-0 w-full h-[256px] pointer-events-none"
+        className="absolute top-0 left-0 w-full h-[350px] pointer-events-none"
         preserveAspectRatio="none"
       >
         <defs>
           <linearGradient id={`frontGreen-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#0D4A2B" />
-            <stop offset="60%" stopColor="#135D34" />
-            <stop offset="100%" stopColor="#0E4D2E" />
+            <stop offset="0%" stopColor="#0E4E2E" />
+            <stop offset="65%" stopColor="#135D34" />
+            <stop offset="100%" stopColor="#0F5230" />
           </linearGradient>
           <linearGradient id={`frontGoldTop-${uid}`} x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#C69535" />
-            <stop offset="45%" stopColor="#F4D67B" />
-            <stop offset="100%" stopColor="#B9892C" />
+            <stop offset="0%" stopColor="#C99A3B" />
+            <stop offset="50%" stopColor="#F6DF87" />
+            <stop offset="100%" stopColor="#BE8F2D" />
           </linearGradient>
           <linearGradient id={`frontGoldBottom-${uid}`} x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stopColor="#B9892C" />
-            <stop offset="45%" stopColor="#F2D272" />
-            <stop offset="75%" stopColor="#E5C158" />
-            <stop offset="100%" stopColor="#C89838" />
+            <stop offset="0%" stopColor="#BE8F2D" />
+            <stop offset="48%" stopColor="#F6DF87" />
+            <stop offset="80%" stopColor="#E6C25A" />
+            <stop offset="100%" stopColor="#C99A3B" />
           </linearGradient>
         </defs>
 
         {/* Main Deep Forest Green Diagonal Body */}
         <path
-          d="M0 0 H325 V158 C235 162 110 202 0 244 Z"
+          d="M0 0 H325 V178 C242 204 128 242 0 318 Z"
           fill={`url(#frontGreen-${uid})`}
         />
 
-        {/* Upper Sweeping Leaf-Green Wave */}
+        {/* Upper-Left to Top-Right Sweeping Leaf-Green Wave Behind Logo */}
         <path
-          d="M0 44 C78 16 172 34 268 0 H325 V38 C232 76 112 44 0 94 Z"
-          fill="#449448"
-          opacity="0.78"
+          d="M0 72 C76 34 176 58 294 0 H325 V52 C226 98 112 64 0 112 Z"
+          fill="#4B9A4A"
+          opacity="0.82"
         />
         <path
-          d="M0 78 C95 36 218 54 325 4 V22 C222 68 98 48 0 100 Z"
-          fill="#55A649"
-          opacity="0.52"
+          d="M225 0 H298 C312 18 320 34 325 56 V0 H225 Z"
+          fill="#115030"
+          opacity="0.85"
         />
 
-        {/* Upper Right Vertical/Curved Gold Ribbon */}
+        {/* Upper Sweeping Metallic Gold Ribbon */}
         <path
-          d="M276 0 H325 V132 C308 82 292 42 276 0 Z"
-          fill="#449448"
-          opacity="0.65"
-        />
-        <path
-          d="M312 0 H325 V148 C318 100 315 50 312 0 Z"
+          d="M0 98 C94 46 218 72 325 18 V36 C214 84 96 60 0 112 Z"
           fill={`url(#frontGoldTop-${uid})`}
+        />
+
+        {/* Lower Diagonal Leaf-Green Wave Above Split */}
+        <path
+          d="M0 268 C88 228 198 206 325 144 V172 C202 222 92 252 0 306 Z"
+          fill="#4B9A4A"
           opacity="0.92"
         />
 
-        {/* Top Sweeping Metallic Gold Ribbon */}
+        {/* Primary Bold Metallic Gold Ribbon Along Diagonal Split */}
         <path
-          d="M0 64 C96 22 212 52 325 0 V13 C218 64 102 36 0 80 Z"
-          fill={`url(#frontGoldTop-${uid})`}
-        />
-
-        {/* Lower-Left Vibrant Leaf-Green Wave Above Diagonal Split */}
-        <path
-          d="M0 198 C82 178 162 176 325 130 V156 C192 184 96 208 0 242 Z"
-          fill="#469447"
-          opacity="0.88"
-        />
-
-        {/* Primary Sweeping Gold Ribbon Along Diagonal Split */}
-        <path
-          d="M0 236 C98 192 210 170 325 148 V158 C212 180 102 204 0 250 Z"
+          d="M0 316 C98 258 214 224 325 170 V184 C216 238 102 272 0 326 Z"
           fill={`url(#frontGoldBottom-${uid})`}
         />
 
-        {/* Thin Secondary Gold Accent Line Sweeping Into White Body */}
+        {/* Delicate Thin Gold Hairline Accent Sweeping Onto White Body */}
         <path
-          d="M16 254 C112 206 218 182 325 162"
+          d="M0 338 C108 278 218 240 325 194"
           stroke={`url(#frontGoldBottom-${uid})`}
-          strokeWidth="1.5"
+          strokeWidth="1.6"
           fill="none"
-          opacity="0.75"
+          opacity="0.82"
         />
       </svg>
 
       {/* Main Vertical Content */}
-      <div className="relative z-10 flex-1 flex flex-col items-center px-4 pt-2.5 pb-2">
+      <div className="relative z-10 flex-1 flex flex-col items-center px-4 pt-2.5 pb-1.5">
         {/* Centered Circular Logo Emblem */}
         <div className="w-[66px] h-[66px] rounded-full bg-white border-[2px] border-[#D4AF37] shadow-sm overflow-hidden flex items-center justify-center shrink-0">
           <img
@@ -304,12 +292,12 @@ export const OfficialTeacherIdCardFront: React.FC<OfficialTeacherIdCardFrontProp
 
         {/* Portrait Photo Frame Overlapping Diagonal Wave Boundary */}
         <div
-          className="mt-2.5 w-[100px] h-[108px] rounded-lg p-[2.5px] shadow-md shrink-0"
+          className="mt-2.5 w-[112px] h-[112px] rounded-xl p-[2.5px] shadow-md shrink-0"
           style={{
-            background: 'linear-gradient(135deg, #B9892C 0%, #F2D272 50%, #C89838 100%)',
+            background: 'linear-gradient(135deg, #BE8F2D 0%, #F6DF87 50%, #C99A3B 100%)',
           }}
         >
-          <div className="w-full h-full rounded-[6px] overflow-hidden bg-white flex items-center justify-center">
+          <div className="w-full h-full rounded-[9.5px] overflow-hidden bg-white flex items-center justify-center">
             {resolvedPhotoUrl && !imgError ? (
               <img
                 src={resolvedPhotoUrl}
@@ -318,7 +306,7 @@ export const OfficialTeacherIdCardFront: React.FC<OfficialTeacherIdCardFrontProp
                 onError={() => setImgError(true)}
               />
             ) : (
-              <div className="w-full h-full bg-[#0E4D2E] text-[#F2D272] flex items-center justify-center">
+              <div className="w-full h-full bg-[#0E512F] text-[#F6DF87] flex items-center justify-center">
                 <span className="text-2xl font-black tracking-wide">
                   {getInitials(teacher.nameEn, teacher.nameBn)}
                 </span>
@@ -327,20 +315,19 @@ export const OfficialTeacherIdCardFront: React.FC<OfficialTeacherIdCardFrontProp
           </div>
         </div>
 
-        {/* Teacher Name */}
+        {/* Teacher Name (Clean Bold Sans-Serif) */}
         <h3
-          className={`mt-2 font-bold text-[#0E4D2E] text-center leading-tight max-w-full truncate ${nameFontSizeClass}`}
-          style={{ fontFamily: 'Georgia, "Times New Roman", "Hind Siliguri", serif' }}
+          className={`mt-2 font-sans font-bold text-[#0E512F] text-center leading-tight max-w-full truncate ${nameFontSizeClass}`}
           title={displayName}
         >
           {displayName}
         </h3>
 
-        {/* Rounded Warm Golden-Yellow Pill Designation Badge */}
+        {/* Compact Rounded-Rectangle Warm Golden-Yellow Designation Badge */}
         <div
-          className="mt-1 px-5 py-0.5 rounded-full shadow-2xs max-w-[235px]"
+          className="mt-1 px-5 py-0.5 rounded-md shadow-2xs max-w-[235px]"
           style={{
-            background: 'linear-gradient(90deg, #DFB642 0%, #F2D36B 50%, #D9AE3A 100%)',
+            background: 'linear-gradient(90deg, #DFB543 0%, #F2D269 50%, #D8AA3A 100%)',
           }}
         >
           <p className="text-[#103A22] font-bold text-[11px] text-center leading-snug truncate">
@@ -381,7 +368,7 @@ export const OfficialTeacherIdCardFront: React.FC<OfficialTeacherIdCardFrontProp
 
         {/* Centered Compact QR Code (No Caption Underneath) */}
         <div className="mt-auto pt-1.5 pb-1 flex items-center justify-center">
-          <div className="w-[54px] h-[54px] bg-white flex items-center justify-center">
+          <div className="w-[56px] h-[56px] bg-white flex items-center justify-center">
             {qrUrl ? (
               <img src={qrUrl} alt="Teacher Info QR" className="w-full h-full object-contain" />
             ) : (
@@ -396,10 +383,10 @@ export const OfficialTeacherIdCardFront: React.FC<OfficialTeacherIdCardFrontProp
         <div
           className="h-[3px] w-full"
           style={{
-            background: 'linear-gradient(90deg, #B9892C 0%, #F2D272 50%, #C89838 100%)',
+            background: 'linear-gradient(90deg, #BE8F2D 0%, #F6DF87 50%, #C99A3B 100%)',
           }}
         />
-        <div className="h-[12px] w-full bg-[#0E4D2E]" />
+        <div className="h-[12px] w-full bg-[#0E4E2E]" />
       </div>
     </div>
   );
@@ -423,78 +410,79 @@ export const OfficialTeacherIdCardBack: React.FC<OfficialTeacherIdCardBackProps>
     >
       {/* Top-Right Sweeping Green & Gold Corner Ribbon */}
       <svg
-        viewBox="0 0 185 165"
+        viewBox="0 0 215 170"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="absolute top-0 right-0 w-[185px] h-[165px] pointer-events-none"
+        className="absolute top-0 right-0 w-[215px] h-[170px] pointer-events-none"
       >
         <defs>
           <linearGradient id={`backCornerGold-${uid}`} x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stopColor="#C89B3C" />
-            <stop offset="50%" stopColor="#F4D67B" />
-            <stop offset="100%" stopColor="#B9892C" />
+            <stop offset="0%" stopColor="#C99A3B" />
+            <stop offset="50%" stopColor="#F6DF87" />
+            <stop offset="100%" stopColor="#BE8F2D" />
           </linearGradient>
         </defs>
         <path
-          d="M55 0 H185 V155 C168 88 126 32 55 0 Z"
-          fill="#0E4D2E"
+          d="M78 0 H215 V132 C194 74 148 28 78 0 Z"
+          fill="#0E4E2E"
         />
         <path
-          d="M36 0 H98 C134 34 166 84 185 138 V158 C154 94 106 38 36 0 Z"
-          fill="#469447"
-          opacity="0.88"
+          d="M42 0 H112 C158 34 192 78 215 128 V146 C182 88 122 36 42 0 Z"
+          fill="#4B9A4A"
+          opacity="0.9"
         />
         <path
-          d="M22 0 H42 C108 38 156 96 185 162 V165 C150 100 98 44 22 0 Z"
+          d="M14 0 H44 C118 38 176 86 215 144 V156 C172 98 106 44 14 0 Z"
           fill={`url(#backCornerGold-${uid})`}
         />
         <path
-          d="M8 0 C88 42 146 98 185 165"
+          d="M116 42 C158 76 192 114 215 162"
           stroke={`url(#backCornerGold-${uid})`}
           strokeWidth="1.5"
           fill="none"
-          opacity="0.8"
+          opacity="0.82"
         />
       </svg>
 
       {/* Main Content */}
       <div className="relative z-10 flex-1 flex flex-col items-center pt-5">
-        {/* Top Centered Open-Book Emblem */}
+        {/* Top Centered Open-Book Emblem (Open-Top Dark Green Cradle + Double Gold Inner Pages) */}
         <svg
-          viewBox="0 0 120 78"
+          viewBox="0 0 124 76"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="w-[92px] h-[60px] shrink-0"
+          className="w-[92px] h-[58px] shrink-0"
         >
-          {/* Outer Dark Forest Green Cover */}
+          {/* Open-Top Dark Forest Green Outer Cover Cradle */}
           <path
-            d="M12 20 C30 20 48 22 60 30 C72 22 90 20 108 20 V64 C90 64 72 66 60 74 C48 66 30 64 12 64 Z"
+            d="M18 18 H12 V60 C34 60 50 63 62 70 C74 63 90 60 112 60 V18 H106"
             stroke="#114B2D"
-            strokeWidth="3.8"
+            strokeWidth="4.2"
+            strokeLinecap="round"
             strokeLinejoin="round"
-            fill="#FFFFFF"
+            fill="none"
           />
           {/* Outer Warm Gold Page Layer */}
           <path
-            d="M19 14 C35 14 50 17 60 25 C70 17 85 14 101 14 V57 C85 57 70 60 60 68 C50 60 35 57 19 57 Z"
+            d="M19 13 C36 13 51 16 62 24 C73 16 88 13 105 13 V55 C88 55 73 58 62 66 C51 58 36 55 19 55 Z"
             stroke="#CFA344"
-            strokeWidth="2.4"
+            strokeWidth="2.3"
             strokeLinejoin="round"
             fill="#FFFFFF"
           />
           {/* Inner Warm Gold Page Layer */}
           <path
-            d="M26 9 C40 9 52 12 60 20 C68 12 80 9 94 9 V51 C80 51 68 54 60 62 C52 54 40 51 26 51 Z"
+            d="M27 8 C41 8 53 11 62 19 C71 11 83 8 97 8 V49 C83 49 71 52 62 60 C53 52 41 49 27 49 Z"
             stroke="#CFA344"
-            strokeWidth="2.2"
+            strokeWidth="2.1"
             strokeLinejoin="round"
             fill="#FFFFFF"
           />
-          {/* Center Spine */}
+          {/* Center Gold Spine */}
           <path
-            d="M60 20 V72"
+            d="M62 19 V66"
             stroke="#CFA344"
-            strokeWidth="2.2"
+            strokeWidth="2.1"
             strokeLinecap="round"
           />
         </svg>
@@ -502,7 +490,7 @@ export const OfficialTeacherIdCardBack: React.FC<OfficialTeacherIdCardBackProps>
         {/* Centered School Branding & Address */}
         <div className="px-5 text-center mt-2">
           <h2
-            className="text-[#0E4D2E] font-bold text-[24px] leading-tight tracking-tight"
+            className="text-[#0E4E2E] font-bold text-[24px] leading-tight tracking-tight"
             style={{ fontFamily: '"Hind Siliguri", "Nirmala UI", sans-serif' }}
           >
             আনন্দ পাঠশালা
@@ -523,9 +511,9 @@ export const OfficialTeacherIdCardBack: React.FC<OfficialTeacherIdCardBackProps>
         </div>
 
         {/* Mid-Card Sweeping Wave Band + Centered QR Code */}
-        <div className="relative w-full mt-3 py-2.5 flex items-center justify-center">
+        <div className="relative w-full mt-3 py-2 flex items-center justify-center">
           <svg
-            viewBox="0 0 325 112"
+            viewBox="0 0 325 118"
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             className="absolute inset-0 w-full h-full pointer-events-none"
@@ -533,42 +521,42 @@ export const OfficialTeacherIdCardBack: React.FC<OfficialTeacherIdCardBackProps>
           >
             <defs>
               <linearGradient id={`backMidGold-${uid}`} x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#B9892C" />
-                <stop offset="50%" stopColor="#F2D272" />
-                <stop offset="100%" stopColor="#C89838" />
+                <stop offset="0%" stopColor="#BE8F2D" />
+                <stop offset="50%" stopColor="#F6DF87" />
+                <stop offset="100%" stopColor="#C99A3B" />
               </linearGradient>
             </defs>
 
             {/* Leaf Green Upper Wave */}
             <path
-              d="M0 16 C92 52 225 46 325 2 V44 C225 84 95 92 0 58 Z"
-              fill="#469447"
+              d="M0 14 C94 56 226 52 325 4 V48 C226 92 94 98 0 58 Z"
+              fill="#4B9A4A"
             />
 
             {/* Deep Forest Green Main Wave */}
             <path
-              d="M0 36 C96 74 228 66 325 22 V68 C225 106 96 112 0 82 Z"
-              fill="#0E4D2E"
+              d="M0 36 C96 78 228 72 325 26 V74 C226 112 96 118 0 84 Z"
+              fill="#0E4E2E"
             />
 
             {/* Top Metallic Gold Wave Edge */}
             <path
-              d="M0 34 C96 72 228 64 325 20 V26 C228 70 96 78 0 40 Z"
+              d="M0 10 C94 52 226 48 325 0 V8 C226 56 94 60 0 18 Z"
               fill={`url(#backMidGold-${uid})`}
             />
 
             {/* Subtle Lower Gold Accent */}
             <path
-              d="M0 84 C96 112 225 106 325 68"
+              d="M0 86 C96 118 226 112 325 74"
               stroke={`url(#backMidGold-${uid})`}
               strokeWidth="1.5"
               fill="none"
-              opacity="0.7"
+              opacity="0.72"
             />
           </svg>
 
           {/* Centered Large QR Code in White Rounded Square with Green & Gold Border */}
-          <div className="relative z-10 w-[100px] h-[100px] rounded-xl border-[2.5px] border-[#C89B3C] ring-1 ring-[#114B2D]/40 p-1.5 bg-white flex items-center justify-center shadow-sm">
+          <div className="relative z-10 w-[104px] h-[104px] rounded-xl border-[2.5px] border-[#C89B3C] ring-1 ring-[#114B2D]/40 p-1.5 bg-white flex items-center justify-center shadow-sm">
             {fbQrUrl ? (
               <img
                 src={fbQrUrl}
@@ -613,7 +601,7 @@ export const OfficialTeacherIdCardBack: React.FC<OfficialTeacherIdCardBackProps>
               className="w-[82px] h-[14px] mb-0.5"
             >
               <path
-                d="M8 14 C28 11 54 11 100 8"
+                d="M12 14 C32 11 58 11 100 8"
                 stroke="#0F172A"
                 strokeWidth="1.5"
                 strokeLinecap="round"
@@ -638,10 +626,10 @@ export const OfficialTeacherIdCardBack: React.FC<OfficialTeacherIdCardBackProps>
         <div
           className="h-[3px] w-full"
           style={{
-            background: 'linear-gradient(90deg, #B9892C 0%, #F2D272 50%, #C89838 100%)',
+            background: 'linear-gradient(90deg, #BE8F2D 0%, #F6DF87 50%, #C99A3B 100%)',
           }}
         />
-        <div className="h-[12px] w-full bg-[#0E4D2E]" />
+        <div className="h-[12px] w-full bg-[#0E4E2E]" />
       </div>
     </div>
   );
