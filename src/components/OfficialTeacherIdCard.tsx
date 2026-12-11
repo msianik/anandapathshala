@@ -145,6 +145,67 @@ function getInitials(nameEn?: string, nameBn?: string): string {
   return (nameBn || 'আ').slice(0, 1);
 }
 
+/**
+ * Maps each active staff member to their official pre-designed Front ID Card image
+ * stored in `/assets/staff_id_cards/<PersonID>.jpg`.
+ */
+const OFFICIAL_STAFF_ID_CARD_CODES = new Set([
+  'A001',
+  'D001',
+  'OSS01',
+  'P001',
+  'T005',
+  'T006',
+  'T007',
+  'T008',
+  'T0010',
+  'T0011',
+  'T0013',
+  'T0016',
+  'T0021',
+  'T0022',
+  'T0023',
+  'T0024',
+  'T0025',
+]);
+
+export const OFFICIAL_STAFF_ID_CARD_BACK_URL = '/assets/staff_id_cards/Back.jpg';
+
+export function resolveOfficialStaffIdCardFrontUrl(teacher: TeacherMember): string | null {
+  const bio = (teacher.biometricEnrollId || '').trim().toUpperCase();
+  if (OFFICIAL_STAFF_ID_CARD_CODES.has(bio)) {
+    return `/assets/staff_id_cards/${bio}.jpg`;
+  }
+
+  const idCode = (teacher.id || '').replace(/^staff-/i, '').trim().toUpperCase();
+  if (OFFICIAL_STAFF_ID_CARD_CODES.has(idCode)) {
+    return `/assets/staff_id_cards/${idCode}.jpg`;
+  }
+
+  const nameEn = (teacher.nameEn || '').toLowerCase();
+  const nameBn = teacher.nameBn || '';
+
+  if (nameEn.includes('shafee') || nameBn.includes('শাফী')) return '/assets/staff_id_cards/P001.jpg';
+  if (nameEn.includes('mostofa al mamun') || nameBn.includes('মোস্তফা আল মামুন')) return '/assets/staff_id_cards/D001.jpg';
+  if (nameEn.includes('oaisy') || nameBn.includes('ওয়াইসি') || nameBn.includes('ঐশী')) return '/assets/staff_id_cards/A001.jpg';
+  if (nameEn.includes('farjana') || nameBn.includes('ফারজানা')) return '/assets/staff_id_cards/T0016.jpg';
+  if (nameEn.includes('fatema') || nameBn.includes('ফাতেমা')) return '/assets/staff_id_cards/T006.jpg';
+  if (nameEn.includes('jannatul') || nameBn.includes('জান্নাতুল')) return '/assets/staff_id_cards/T005.jpg';
+  if (nameEn.includes('mukta') || nameBn.includes('মুক্তা')) return '/assets/staff_id_cards/T007.jpg';
+  if (nameEn.includes('sharmin') || nameBn.includes('শারমিন')) return '/assets/staff_id_cards/T008.jpg';
+  if (nameEn.includes('rafi') || nameBn.includes('রাফি')) return '/assets/staff_id_cards/T0010.jpg';
+  if (nameEn.includes('tandra') || nameBn.includes('তন্দ্রা')) return '/assets/staff_id_cards/T0011.jpg';
+  if (nameEn.includes('tasmia') || nameBn.includes('তাসমিয়া')) return '/assets/staff_id_cards/T0013.jpg';
+  if (nameEn.includes('sazia') || nameBn.includes('সাজিয়া')) return '/assets/staff_id_cards/T0021.jpg';
+  if (nameEn.includes('sinthia alam') || nameBn.includes('সিনথিয়া আলম')) return '/assets/staff_id_cards/T0022.jpg';
+  if (nameEn.includes('zinat') || nameBn.includes('জিনাত')) return '/assets/staff_id_cards/T0023.jpg';
+  if (nameEn.includes('akhi') || nameBn.includes('আঁখি')) return '/assets/staff_id_cards/T0024.jpg';
+  if (nameEn.includes('sabbir') || nameBn.includes('সাব্বির')) return '/assets/staff_id_cards/T0025.jpg';
+  if (nameEn.includes('lota') || nameBn.includes('লতা')) return '/assets/staff_id_cards/OSS01.jpg';
+
+  return null;
+}
+
 interface OfficialTeacherIdCardFrontProps {
   teacher: TeacherMember;
   qrUrl?: string;
@@ -158,12 +219,31 @@ export const OfficialTeacherIdCardFront: React.FC<OfficialTeacherIdCardFrontProp
   index,
   className = '',
 }) => {
+  const officialFrontUrl = resolveOfficialStaffIdCardFrontUrl(teacher);
+  const [officialFrontError, setOfficialFrontError] = useState(false);
   const resolvedPhotoUrl = resolveTeacherPhotoUrl(teacher);
   const [imgError, setImgError] = useState(false);
 
   useEffect(() => {
+    setOfficialFrontError(false);
     setImgError(false);
-  }, [resolvedPhotoUrl, teacher.id]);
+  }, [officialFrontUrl, resolvedPhotoUrl, teacher.id]);
+
+  if (officialFrontUrl && !officialFrontError) {
+    return (
+      <div
+        className={`teacher-id-card-front print-avoid-break break-inside-avoid w-[325px] h-[514px] bg-white rounded-2xl shadow-xl border border-slate-200/90 overflow-hidden relative select-none print:shadow-none print:border print:border-slate-300 ${className}`}
+        style={{ aspectRatio: '650/1028' }}
+      >
+        <img
+          src={officialFrontUrl}
+          alt={`${teacher.nameEn || teacher.nameBn} — Official ID Card Front`}
+          className="w-full h-full object-cover block"
+          onError={() => setOfficialFrontError(true)}
+        />
+      </div>
+    );
+  }
 
   const displayName = teacher.nameEn?.trim() || teacher.nameBn;
   const displayDesignation = teacher.designationEn?.trim() || teacher.designationBn;
@@ -401,7 +481,24 @@ export const OfficialTeacherIdCardBack: React.FC<OfficialTeacherIdCardBackProps>
   fbQrUrl,
   className = '',
 }) => {
+  const [backImgError, setBackImgError] = useState(false);
   const uid = React.useId().replace(/:/g, '');
+
+  if (!backImgError) {
+    return (
+      <div
+        className={`teacher-id-card-back print-avoid-break break-inside-avoid w-[325px] h-[514px] bg-white rounded-2xl shadow-xl border border-slate-200/90 overflow-hidden relative select-none print:shadow-none print:border print:border-slate-300 ${className}`}
+        style={{ aspectRatio: '650/1028' }}
+      >
+        <img
+          src={OFFICIAL_STAFF_ID_CARD_BACK_URL}
+          alt="আনন্দ পাঠশালা — Official ID Card Back"
+          className="w-full h-full object-cover block"
+          onError={() => setBackImgError(true)}
+        />
+      </div>
+    );
+  }
 
   return (
     <div
