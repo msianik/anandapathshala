@@ -58,6 +58,7 @@ import { PublicStatsBar } from './PublicStatsBar';
 import { AdmissionAgeCalculator } from './AdmissionAgeCalculator';
 import { ParentTestimonials } from './ParentTestimonials';
 import { PhotoGallery } from './PhotoGallery';
+import { resolveTeacherPhotoUrl } from './OfficialTeacherIdCard';
 const OnlineAdmissionModule = lazy(() => import('./OnlineAdmissionModule').then(m => ({ default: m.OnlineAdmissionModule })));
 import { submitNewAdmissionApplication } from '../utils/admissionLogic';
 
@@ -905,10 +906,10 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
                 className="rounded-2xl border p-4 flex items-center gap-4 transition-all hover:shadow-md bg-slate-50/60 border-slate-200 hover:border-emerald-300"
               >
                 <img
-                  src={teacher.photoUrl}
+                  src={resolveTeacherPhotoUrl(teacher)}
                   alt={teacher.nameBn}
                   referrerPolicy="no-referrer"
-                  className="w-20 h-24 rounded-2xl object-cover border-2 border-white shadow-sm shrink-0 bg-slate-200"
+                  className="w-20 h-24 rounded-2xl object-cover object-top border-2 border-white shadow-sm shrink-0 bg-slate-200"
                 />
                 <div className="min-w-0 space-y-1">
                   <span

@@ -21,6 +21,7 @@ import { sanitizeDirectorsList } from '../utils/schoolLogic';
 import { NoticeBoard } from './NoticeBoard';
 import { PhotoGallery } from './PhotoGallery';
 import { AdmissionAgeCalculator } from './AdmissionAgeCalculator';
+import { resolveTeacherPhotoUrl } from './OfficialTeacherIdCard';
 import {
   CheckCircle2,
   Phone,
@@ -1546,10 +1547,10 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
                     className="rounded-2xl border p-4 flex items-center gap-3.5 transition-all hover:shadow-md bg-slate-50/60 border-slate-200 hover:border-emerald-300"
                   >
                     <img
-                      src={teacher.photoUrl}
+                      src={resolveTeacherPhotoUrl(teacher)}
                       alt={teacher.nameBn}
                       referrerPolicy="no-referrer"
-                      className="w-16 h-20 sm:w-20 sm:h-24 rounded-2xl object-cover border-2 border-white shadow-sm shrink-0 bg-slate-200"
+                      className="w-16 h-20 sm:w-20 sm:h-24 rounded-2xl object-cover object-top border-2 border-white shadow-sm shrink-0 bg-slate-200"
                     />
                     <div className="min-w-0 space-y-1">
                       <span

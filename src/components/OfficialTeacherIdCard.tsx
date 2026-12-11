@@ -26,36 +26,46 @@ function normalizeDigits(value: string): string {
  * to real existing photos in `/assets/biddalay/`.
  */
 export function resolveTeacherPhotoUrl(teacher: TeacherMember): string {
-  const idLower = (teacher.id || '').toLowerCase();
-  const nameLower = (teacher.nameEn || '').toLowerCase();
-  const nameBn = teacher.nameBn || '';
+  const bio = (teacher.biometricEnrollId || '').trim().toUpperCase();
+  const idCode = (teacher.id || '').replace(/^staff-/i, '').trim().toUpperCase();
   const currentUrl = teacher.photoUrl || '';
 
-  const isLegacyMissingOrEmpty = !currentUrl || /\/assets\/biddalay\/teacher_\d+\.jpg$/i.test(currentUrl);
+  const isLegacyMissingOrEmpty =
+    !currentUrl || /\/assets\/biddalay\/teacher_\d+\.jpg$/i.test(currentUrl);
 
-  if (idLower === 'tch-12' || nameLower.includes('fatema') || nameBn.includes('ফাতেমা')) {
-    if (isLegacyMissingOrEmpty) return '/assets/biddalay/fatema_akter.jpg';
-  }
-  if (idLower === 'tch-7' || nameLower.includes('shafee') || nameBn.includes('শাফী')) {
-    if (isLegacyMissingOrEmpty) return '/assets/biddalay/shafee_abdullah.jpg';
-  }
-  if (idLower === 'tch-9' || nameLower.includes('arafat') || nameBn.includes('আরাফাত')) {
-    if (isLegacyMissingOrEmpty) return '/assets/biddalay/arafat_huq.jpg';
-  }
-  if (idLower === 'tch-10' || nameLower.includes('jannatul') || nameBn.includes('জান্নাতুল')) {
-    if (isLegacyMissingOrEmpty) return '/assets/biddalay/jannatul_meem.jpg';
-  }
-  if (idLower === 'tch-13' || nameLower.includes('mukta') || nameBn.includes('মুক্তা')) {
-    if (isLegacyMissingOrEmpty) return '/assets/biddalay/mukta_parvin.jpg';
-  }
-  if (idLower === 'tch-18' || nameLower.includes('oaisy') || nameBn.includes('ওয়াইসি') || nameBn.includes('ঐশী')) {
-    if (isLegacyMissingOrEmpty) return '/assets/biddalay/oaisy_mostofa.jpg';
-  }
-  if (idLower === 'tch-admin' || nameLower.includes('mamun') || nameBn.includes('মামুন')) {
-    if (isLegacyMissingOrEmpty) return '/assets/biddalay/mostofa_mamun.jpg';
+  if (!isLegacyMissingOrEmpty) {
+    return currentUrl;
   }
 
-  return currentUrl;
+  if (OFFICIAL_STAFF_ID_CARD_CODES.has(bio)) {
+    return `/assets/staff/${bio}.jpeg`;
+  }
+  if (OFFICIAL_STAFF_ID_CARD_CODES.has(idCode)) {
+    return `/assets/staff/${idCode}.jpeg`;
+  }
+
+  const nameLower = (teacher.nameEn || '').toLowerCase();
+  const nameBn = teacher.nameBn || '';
+
+  if (nameLower.includes('shafee') || nameBn.includes('শাফী')) return '/assets/staff/P001.jpeg';
+  if (nameLower.includes('mostofa al mamun') || nameBn.includes('মামুন')) return '/assets/staff/D001.jpeg';
+  if (nameLower.includes('oaisy') || nameBn.includes('ওয়াইসি') || nameBn.includes('ঐশী')) return '/assets/staff/A001.jpeg';
+  if (nameLower.includes('farjana') || nameBn.includes('ফারজানা')) return '/assets/staff/T0016.jpeg';
+  if (nameLower.includes('fatema') || nameBn.includes('ফাতেমা')) return '/assets/staff/T006.jpeg';
+  if (nameLower.includes('jannatul') || nameBn.includes('জান্নাতুল')) return '/assets/staff/T005.jpeg';
+  if (nameLower.includes('mukta') || nameBn.includes('মুক্তা')) return '/assets/staff/T007.jpeg';
+  if (nameLower.includes('sharmin') || nameBn.includes('শারমিন')) return '/assets/staff/T008.jpeg';
+  if (nameLower.includes('rafi') || nameBn.includes('রাফি')) return '/assets/staff/T0010.jpeg';
+  if (nameLower.includes('tandra') || nameBn.includes('তন্দ্রা')) return '/assets/staff/T0011.jpeg';
+  if (nameLower.includes('tasmia') || nameBn.includes('তাসমিয়া')) return '/assets/staff/T0013.jpeg';
+  if (nameLower.includes('sazia') || nameBn.includes('সাজিয়া')) return '/assets/staff/T0021.jpeg';
+  if (nameLower.includes('sinthia alam') || nameBn.includes('সিনথিয়া আলম')) return '/assets/staff/T0022.jpeg';
+  if (nameLower.includes('zinat') || nameBn.includes('জিনাত')) return '/assets/staff/T0023.jpeg';
+  if (nameLower.includes('akhi') || nameBn.includes('আঁখি')) return '/assets/staff/T0024.jpeg';
+  if (nameLower.includes('sabbir') || nameBn.includes('সাব্বির')) return '/assets/staff/T0025.jpeg';
+  if (nameLower.includes('lota') || nameBn.includes('লতা')) return '/assets/staff/OSS01.jpeg';
+
+  return currentUrl || '/assets/fb/logo.jpg';
 }
 
 /**

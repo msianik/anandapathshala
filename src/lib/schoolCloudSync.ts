@@ -238,11 +238,19 @@ export function enrichTeachersWithPortalAccounts(teachers: TeacherMember[]): Tea
                   (tch.username ? accountMap.get(tch.username.toLowerCase()) : undefined);
       if (!acc) return tch;
 
+      const hasOfficialStaffPhoto = Boolean(tch.photoUrl && tch.photoUrl.startsWith('/assets/staff/'));
+      const accAvatarIsLegacyBroken = Boolean(
+        acc.avatarUrl && /\/assets\/biddalay\/teacher_\d+\.jpg$/i.test(acc.avatarUrl)
+      );
+      const resolvedPhotoUrl = hasOfficialStaffPhoto
+        ? tch.photoUrl
+        : (!accAvatarIsLegacyBroken && acc.avatarUrl) || tch.photoUrl;
+
       return {
         ...tch,
         phone: acc.phone || tch.phone,
         email: acc.email || tch.email,
-        photoUrl: acc.avatarUrl || tch.photoUrl,
+        photoUrl: resolvedPhotoUrl,
         username: acc.username || tch.username,
         password: acc.passwordHint || tch.password,
         portalRole: acc.role || tch.portalRole,
