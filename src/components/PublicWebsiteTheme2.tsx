@@ -1210,7 +1210,7 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
                   <span>ক্যাম্পাস গুগল ম্যাপ</span>
                 </span>
                 <a
-                  href="https://maps.google.com/?q=19+Purno+Chandra+Lahiri+Lane+Kushtia"
+                  href="https://maps.app.goo.gl/8gZ961YjF2cpwd2D8"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 hover:underline flex items-center gap-1"
@@ -1221,8 +1221,8 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
               </div>
               <div className="rounded-2xl overflow-hidden border-2 border-indigo-100 h-52 sm:h-56 bg-slate-100 shadow-inner">
                 <iframe
-                  title="আনন্দ পাঠশালা ক্যাম্পাস লোকেশন"
-                  src="https://maps.google.com/maps?q=19%20Purno%20Chandra%20Lahiri%20Lane%20Kushtia%20Bangladesh&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                  title="আনন্দ পাঠশালা (Ananda Pathshala) — কুষ্টিয়া"
+                  src="https://maps.google.com/maps?q=23.9074366,89.1256005+(%E0%A6%86%E0%A6%A8%E0%A6%A8%E0%A7%8D%E0%A6%A6+%E0%A6%AA%E0%A6%BE%E0%A6%A0%E0%A6%B6%E0%A6%BE%E0%A6%B2%E0%A6%BE)&hl=bn&z=18&ie=UTF8&iwloc=B&output=embed"
                   className="w-full h-full border-0"
                   loading="lazy"
                   referrerPolicy="no-referrer-when-downgrade"
@@ -1232,7 +1232,7 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
 
             <div className="pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <a
-                href="https://maps.google.com/?q=19+Purno+Chandra+Lahiri+Lane+Kushtia"
+                href="https://www.google.com/maps/dir/?api=1&destination=23.9074366,89.1256005"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2"
