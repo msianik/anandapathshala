@@ -488,7 +488,7 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
       {/* ========================================================================= */}
       <div className="lg:hidden flex-1 overflow-y-auto px-3.5 py-4 space-y-3 bg-slate-950">
         <div className="flex items-center justify-between text-xs font-bold text-emerald-300/90 px-1">
-          <span>✨ কানন ক্যাম্পাসের যেকোনো অংশে ট্যাপ করুন:</span>
+          <span>✨ ফুল বাগান ক্যাম্পাসের যেকোনো অংশে ট্যাপ করুন।</span>
           <span className="text-[10px] text-slate-400">৮টি ইন্টারঅ্যাক্টিভ মেনু</span>
         </div>
 
