@@ -192,7 +192,7 @@ export const MANAGEMENT_COMMITTEE: CommitteeDirector[] = [
     isManagingDirector: false,
     photoUrl: '/assets/fb/msi_anik.webp',
     professionBn: 'প্রযুক্তি উদ্যোক্তা ও আইটি বিশেষজ্ঞ',
-    phone: '০১৯১৪-০৫৭৫১১',
+    phone: '০১৭৭২-৪৪২৪৭৪',
     email: 'msianik.bd@gmail.com',
     facebookUrl: 'https://www.facebook.com/AnandaPathshalaKushtia',
     addressBn: 'গোশালা রোড, কুষ্টিয়া',
