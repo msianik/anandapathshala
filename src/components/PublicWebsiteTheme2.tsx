@@ -636,15 +636,6 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
                     <span>অনলাইন ভর্তি আবেদন করুন (২০২৭)</span>
                     <ArrowRight className="w-4 h-4" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveModal('cottage');
-                    }}
-                    className="px-4 py-2.5 bg-white/15 hover:bg-white/25 text-white border border-white/25 rounded-xl text-xs sm:text-sm font-bold transition-all backdrop-blur-md cursor-pointer"
-                  >
-                    শিক্ষকমণ্ডলী দেখুন
-                  </button>
                 </div>
               </div>
 
