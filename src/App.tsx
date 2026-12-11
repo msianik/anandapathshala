@@ -76,7 +76,6 @@ import { TopNavigation } from './components/TopNavigation';
 import { PublicWebsite } from './components/PublicWebsite';
 import { PublicWebsiteTheme2 } from './components/PublicWebsiteTheme2';
 import { PublicWebsiteTheme3 } from './components/PublicWebsiteTheme3';
-import { PublicWebsiteExtraSections } from './components/PublicWebsiteExtraSections';
 import { SuperAdminThemeToolbar } from './components/SuperAdminThemeToolbar';
 import {
   PublicWebsiteThemeId,
@@ -1622,10 +1621,6 @@ export default function App() {
                 notices={notices}
               />
             )}
-            <PublicWebsiteExtraSections
-              students={students}
-              schoolProfile={schoolProfile}
-            />
           </>
         ) : (
           /* Authenticated Role-Specific Portal (Principal/Admin, Teacher, or Parent) */

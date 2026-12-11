@@ -31,6 +31,7 @@ import {
   MapPin,
   Mail,
   Smartphone,
+  Navigation,
 } from 'lucide-react';
 
 const OnlineAdmissionModule = lazy(() =>
@@ -1139,10 +1140,10 @@ export const PublicWebsiteTheme3: React.FC<PublicWebsiteTheme3Props> = ({
           </div>
         </div>
       )}
-      {/* MODAL 8: CONTACT US (যোগাযোগ করুন) */}
+      {/* MODAL 8: CONTACT US & CAMPUS MAP (যোগাযোগ ও ক্যাম্পাস লোকেশন) */}
       {activeModal === 'contact' && (
         <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
-          <div className="bg-white text-slate-900 rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border-4 border-indigo-500 space-y-5 relative animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+          <div className="bg-white text-slate-900 rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl border-4 border-indigo-500 space-y-4 relative animate-in zoom-in-95 duration-200 max-h-[92vh] overflow-y-auto">
             <button
               type="button"
               onClick={() => setActiveModal(null)}
@@ -1151,13 +1152,13 @@ export const PublicWebsiteTheme3: React.FC<PublicWebsiteTheme3Props> = ({
               <X className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center gap-3 border-b border-indigo-100 pb-4">
+            <div className="flex items-center gap-3 border-b border-indigo-100 pb-3.5">
               <div className="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center shadow-inner shrink-0">
-                <Phone className="w-6 h-6 text-indigo-600" />
+                <MapPin className="w-6 h-6 text-indigo-600" />
               </div>
               <div>
-                <h3 className="text-xl font-black text-slate-900">
-                  যোগাযোগ ও ক্যাম্পাস হেল্পলাইন
+                <h3 className="text-lg sm:text-xl font-black text-slate-900">
+                  যোগাযোগ ও ক্যাম্পাস লোকেশন
                 </h3>
                 <p className="text-xs text-slate-500 font-medium">
                   {schoolProfile.nameBn || 'আনন্দ পাঠশালা'} • কুষ্টিয়া, বাংলাদেশ
@@ -1165,39 +1166,76 @@ export const PublicWebsiteTheme3: React.FC<PublicWebsiteTheme3Props> = ({
               </div>
             </div>
 
-            <div className="space-y-3 text-xs leading-relaxed text-slate-700">
-              <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-2.5">
-                <div className="flex items-center gap-2">
-                  <MapPin className="w-4 h-4 text-indigo-600 shrink-0" />
-                  <span className="font-bold text-slate-800">ক্যাম্পাস ঠিকানা:</span>
-                  <span>{schoolProfile.addressBn || 'কুষ্টিয়া সদর, কুষ্টিয়া'}</span>
+            <div className="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-2.5 text-xs leading-relaxed text-slate-700">
+              <div className="flex items-start gap-2">
+                <MapPin className="w-4 h-4 text-indigo-600 shrink-0 mt-0.5" />
+                <div>
+                  <span className="font-bold text-slate-800">ক্যাম্পাস ঠিকানা: </span>
+                  <span>{schoolProfile.addressBn || '১৯/২২, পূর্ণ চন্দ্র লাহিড়ী লেন (গোশালা), কুষ্টিয়া'}</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <Phone className="w-4 h-4 text-indigo-600 shrink-0" />
-                  <span className="font-bold text-slate-800">মোবাইল হেল্পলাইন:</span>
-                  <a href={`tel:${schoolProfile.phoneBn || '01914-057512'}`} className="text-indigo-600 font-black hover:underline">
-                    {schoolProfile.phoneBn || '০১৯১৪-০৫৭৫১২'}
-                  </a>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Mail className="w-4 h-4 text-indigo-600 shrink-0" />
-                  <span className="font-bold text-slate-800">অফিসিয়াল ইমেইল:</span>
-                  <span>{schoolProfile.email || 'info@anandapathshala.edu.bd'}</span>
-                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <Phone className="w-4 h-4 text-indigo-600 shrink-0" />
+                <span className="font-bold text-slate-800">মোবাইল হেল্পলাইন:</span>
+                <a href={`tel:${schoolProfile.phone || schoolProfile.phoneBn || '01914-057512'}`} className="text-indigo-600 font-black hover:underline">
+                  {schoolProfile.phoneBn || '০১৯১৪-০৫৭৫১২'}
+                </a>
+              </div>
+              <div className="flex items-center gap-2">
+                <Mail className="w-4 h-4 text-indigo-600 shrink-0" />
+                <span className="font-bold text-slate-800">অফিসিয়াল ইমেইল:</span>
+                <span>{schoolProfile.email || 'info@anandapathshala.edu.bd'}</span>
               </div>
             </div>
 
-            <div className="pt-2 flex justify-end gap-2">
+            {/* Harmonized Campus Google Map */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between px-0.5">
+                <span className="text-xs font-black text-slate-700 flex items-center gap-1.5">
+                  <Navigation className="w-3.5 h-3.5 text-emerald-600" />
+                  <span>ক্যাম্পাস গুগল ম্যাপ</span>
+                </span>
+                <a
+                  href="https://maps.google.com/?q=19+Purno+Chandra+Lahiri+Lane+Kushtia"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[11px] font-bold text-indigo-600 hover:text-indigo-800 hover:underline flex items-center gap-1"
+                >
+                  <span>গুগল ম্যাপে বড় করে দেখুন</span>
+                  <ArrowRight className="w-3 h-3" />
+                </a>
+              </div>
+              <div className="rounded-2xl overflow-hidden border-2 border-indigo-100 h-52 sm:h-56 bg-slate-100 shadow-inner">
+                <iframe
+                  title="আনন্দ পাঠশালা ক্যাম্পাস লোকেশন"
+                  src="https://maps.google.com/maps?q=19%20Purno%20Chandra%20Lahiri%20Lane%20Kushtia%20Bangladesh&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                  className="w-full h-full border-0"
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
+              </div>
+            </div>
+
+            <div className="pt-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <a
+                href="https://maps.google.com/?q=19+Purno+Chandra+Lahiri+Lane+Kushtia"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-black text-xs sm:text-sm shadow-md transition flex items-center justify-center gap-2"
+              >
+                <Navigation className="w-4 h-4 text-white" />
+                <span>ম্যাপে দিকনির্দেশনা</span>
+              </a>
               <button
                 type="button"
                 onClick={() => {
                   setActiveModal(null);
                   handleOpenSpot('admission');
                 }}
-                className="w-full py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-sm shadow-lg hover:from-emerald-600 hover:to-teal-700 transition cursor-pointer flex items-center justify-center gap-2"
+                className="w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-black text-xs sm:text-sm shadow-md hover:from-emerald-600 hover:to-teal-700 transition cursor-pointer flex items-center justify-center gap-2"
               >
                 <GraduationCap className="w-4 h-4 text-white" />
-                <span>অনলাইন ভর্তি আবেদন করুন</span>
+                <span>অনলাইন ভর্তি আবেদন</span>
               </button>
             </div>
           </div>
