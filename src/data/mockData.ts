@@ -38,7 +38,7 @@ export const SCHOOL_PROFILE = {
   logoUrl: '/assets/fb/logo.jpg',
   coverUrl: '/assets/fb/cover.jpg',
   totalStudentsCount: 90,
-  totalTeachersCount: 18,
+  totalTeachersCount: 17,
   totalClassroomsCount: 6,
   themeColor: '#065f46',
   classWiseBreakdown: [
@@ -56,7 +56,7 @@ export const PRINCIPAL_AND_DIRECTOR_PROFILES = {
     nameBn: 'শাফী আব্দুল্লাহ',
     nameEn: 'Shafee Abdullah',
     roleBn: 'প্রিন্সিপাল (Principal)',
-    photoUrl: '/assets/biddalay/shafee_abdullah.jpg',
+    photoUrl: '/assets/staff/P001.jpeg',
     quoteBn:
       'নতুন শিক্ষাবর্ষে পদার্পণের এই লগ্নে আমাদের ক্ষুদে শিক্ষার্থীদের উজ্জ্বল ভবিষ্যৎ নিয়ে আমি অত্যন্ত আনন্দিত ও আশাবাদী। কঠোর পরিশ্রম, নিষ্ঠা ও উৎকর্ষের প্রতি অঙ্গীকারের মাধ্যমে আমরা আনন্দ পাঠশালাকে এমন একটি সহায়ক ও আনন্দময় প্রাঙ্গণ হিসেবে গড়ে তুলেছি যেখানে প্রতিটি শিশু আনন্দের সাথে শেখে ও বিকশিত হয়।',
     quoteEn:
@@ -66,7 +66,7 @@ export const PRINCIPAL_AND_DIRECTOR_PROFILES = {
     nameBn: 'ফাতেমা আক্তার',
     nameEn: 'Fatema Akter',
     roleBn: 'প্রধান শিক্ষক (Head Teacher)',
-    photoUrl: '/assets/biddalay/fatema_akter.jpg',
+    photoUrl: '/assets/staff/T006.jpeg',
     quoteBn:
       'মানসম্মত শিক্ষা হলো শিশুর সম্ভাবনার দুয়ার খুলে দেওয়া। আনন্দ পাঠশালায় আমরা প্রতিটি শিশুর সুপ্ত প্রতিভা বিকাশ, নতুন কিছু শেখার আনন্দ এবং নৈতিক মানবিক গুণাবলীসম্পন্ন সুনাগরিক হিসেবে গড়ে তোলার লক্ষ্যে মমতা ও যত্নের সাথে কাজ করছি।',
     quoteEn:
@@ -166,9 +166,9 @@ export const MANAGEMENT_COMMITTEE: CommitteeDirector[] = [
     roleEn: 'Director & Secretary',
     designationBn: 'পরিচালক ও সদস্য সচিব (Director & Secretary)',
     designationEn: 'Director & Secretary',
-    photoUrl: '/assets/biddalay/mostofa_mamun.jpg',
+    photoUrl: '/assets/staff/D001.jpeg',
     professionBn: 'প্রশাসনিক বিশেষজ্ঞ ও ব্যবস্থাপনা সমন্বয়কারী',
-    phone: '০১৭৮৮-৯৯০০১১',
+    phone: '০১৭২৫-১৭৯২৯১',
     email: 'mostofa.mamun@anandapathshala.edu.bd',
     facebookUrl: 'https://www.facebook.com/AnandaPathshalaKushtia',
     addressBn: 'মজমপুর গেট, কুষ্টিয়া',
