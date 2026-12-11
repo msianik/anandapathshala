@@ -6,13 +6,16 @@ import {
   SchoolProfile,
   LeadershipProfiles,
   SchoolNotice,
+  CommitteeDirector,
 } from '../types/school';
 import {
   SCHOOL_PROFILE,
   PRINCIPAL_AND_DIRECTOR_PROFILES,
   SCHOOL_TEACHERS,
   INITIAL_SCHOOL_NOTICES,
+  MANAGEMENT_COMMITTEE,
 } from '../data/mockData';
+import { sanitizeDirectorsList } from '../utils/schoolLogic';
 import {
   CheckCircle2,
   Phone,
@@ -33,6 +36,10 @@ import {
   Mail,
   Smartphone,
   Navigation,
+  Building2,
+  Briefcase,
+  MessageSquareQuote,
+  Quote,
 } from 'lucide-react';
 
 const OnlineAdmissionModule = lazy(() =>
@@ -142,6 +149,42 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
   const [selectedClass] = useState<SchoolClass>('Playgroup');
   const [activeShift, setActiveShift] = useState<'morning' | 'day'>('morning');
   const [hoveredHotspot, setHoveredHotspot] = useState<string | null>(null);
+
+  // Management Committee & Board of Directors (synced with Theme 1 / Admin updates)
+  const [directorsList, setDirectorsList] = useState<CommitteeDirector[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem('ananda_management_directors_v10');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) return sanitizeDirectorsList(parsed);
+        }
+      } catch {}
+    }
+    return sanitizeDirectorsList(MANAGEMENT_COMMITTEE);
+  });
+
+  const [viewingDirector, setViewingDirector] = useState<CommitteeDirector | null>(null);
+
+  useEffect(() => {
+    const handleSyncDirectors = (e: Event) => {
+      const customEv = e as CustomEvent<{ directors?: CommitteeDirector[] }>;
+      let nextList: CommitteeDirector[] | null = null;
+      if (customEv.detail?.directors) {
+        nextList = customEv.detail.directors;
+      } else {
+        try {
+          const stored = localStorage.getItem('ananda_management_directors_v10');
+          if (stored) nextList = JSON.parse(stored);
+        } catch {}
+      }
+      if (nextList && Array.isArray(nextList) && nextList.length > 0) {
+        setDirectorsList(sanitizeDirectorsList(nextList));
+      }
+    };
+    window.addEventListener('ananda-directors-updated', handleSyncDirectors);
+    return () => window.removeEventListener('ananda-directors-updated', handleSyncDirectors);
+  }, []);
 
   const stageContainerRef = useRef<HTMLDivElement>(null);
   const [stageSize, setStageSize] = useState<{ width: number; height: number } | null>(null);
@@ -808,70 +851,333 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
         </div>
       )}
 
-      {/* MODAL 3: MASTER MASHAI (মাস্টার মশাই ও পরিচালনা পর্ষদ) */}
+      {/* MODAL 3: GOVERNING BODY (থিম ১-এর পূর্ণাঙ্গ পরিচালনা পর্ষদ ও সভাপতির বাণী) */}
       {activeModal === 'mastermashai' && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
-          <div className="bg-gradient-to-br from-emerald-50 via-white to-teal-100 text-slate-900 rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border-4 border-emerald-600 space-y-5 relative animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+        <div
+          onClick={() => setActiveModal(null)}
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white text-slate-900 rounded-3xl max-w-5xl w-full p-5 sm:p-8 shadow-2xl border-2 border-amber-300/90 space-y-6 relative animate-in zoom-in-95 duration-200 max-h-[92dvh] overflow-y-auto"
+          >
             <button
               type="button"
               onClick={() => setActiveModal(null)}
-              className="absolute top-4 right-4 p-2 rounded-full bg-slate-900 text-white hover:bg-rose-600 transition cursor-pointer"
+              className="sticky sm:absolute top-0 sm:top-4 right-0 sm:right-4 float-right z-20 p-2 rounded-full bg-slate-900 text-white hover:bg-rose-600 transition cursor-pointer shadow-md"
+              title="বন্ধ করুন"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center gap-4 border-b border-emerald-200 pb-4">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-200 text-emerald-900 flex items-center justify-center text-4xl shadow-inner border border-emerald-300 shrink-0">
-                👨‍🏫
-              </div>
-              <div>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-black uppercase tracking-wider">
-                  শ্রদ্ধেয় মাস্টার মশাই
-                </span>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
-                  অধ্যক্ষ ও পরিচালনা পর্ষদ
-                </h3>
-                <p className="text-xs text-slate-600 font-medium">
-                  স্নেহ, শাসন ও মূল্যবোধে আদর্শ আগামী গড়ার প্রত্যয়
+            {/* Section Header (Exact Theme 1 Governing Body Header) */}
+            <div className="border-b border-slate-100 pb-4 pr-10">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200">
+                    <Building2 className="w-3.5 h-3.5 text-amber-700" />
+                    <span>প্রাতিষ্ঠানিক প্রশাসন ও নীতিনির্ধারণ</span>
+                  </span>
+                </div>
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2.5">
+                  <Users className="w-6 h-6 text-amber-600 shrink-0" />
+                  <span>প্রতিষ্ঠান পরিচালনা পর্ষদ ও দিকনির্দেশনা (Governing Body)</span>
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 max-w-3xl leading-relaxed">
+                  আনন্দ পাঠশালা কুষ্টিয়ার সার্বিক নীতি নির্ধারণ, প্রাতিষ্ঠানিক উৎকর্ষ, শিশু অধিকার ও আধুনিক শিশুবান্ধব মন্টেসরি শিক্ষা নিশ্চিতকরণে নিবেদিতপ্রাণ সম্মানিত পরিচালনা পর্ষদ
                 </p>
               </div>
             </div>
 
-            {/* Principal Profile Card */}
-            <div className="p-4 rounded-2xl bg-white border border-emerald-200 space-y-3 shadow-xs">
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-900 flex items-center justify-center font-bold text-lg border border-emerald-300">
-                  {leadershipProfiles?.principal?.nameBn?.charAt(0) || 'অ'}
-                </div>
-                <div>
-                  <h4 className="font-black text-slate-900 text-sm">
-                    {leadershipProfiles?.principal?.nameBn || 'মুহাম্মাদ মোস্তফা মামুন'}
-                  </h4>
-                  <p className="text-[11px] text-emerald-800 font-bold">
-                    {leadershipProfiles?.principal?.designationBn || 'অধ্যক্ষ, আনন্দ পাঠশালা'}
-                  </p>
+            {/* Board of Directors Presentation: Chairman on Top, Fellow Directors in Grid Below */}
+            <div className="space-y-6">
+              {/* Chairman / President Message */}
+              {(() => {
+                const chairman = directorsList.find((d) => d.isChairman) || directorsList[0];
+                if (!chairman) return null;
+                return (
+                  <div className="bg-gradient-to-br from-amber-500/10 via-amber-50/70 to-orange-50/40 rounded-3xl border border-amber-300/90 p-5 sm:p-6 shadow-xs">
+                    <div className="flex flex-col md:flex-row items-start gap-5">
+                      {/* Chairman Avatar & Bio */}
+                      <div className="flex sm:flex-col items-center sm:items-start gap-4 shrink-0 w-full md:w-60 border-b md:border-b-0 md:border-r border-amber-200/80 pb-4 md:pb-0 md:pr-5">
+                        <div className="relative shrink-0">
+                          <img
+                            src={chairman.photoUrl || logoUrl}
+                            alt={chairman.nameBn}
+                            referrerPolicy="no-referrer"
+                            className="w-20 h-24 sm:w-24 sm:h-28 rounded-2xl object-cover border-2 border-amber-500 shadow-md bg-white p-0.5"
+                          />
+                          <span className="absolute -top-2 -right-2 bg-amber-600 text-white text-[9.5px] font-black px-2 py-0.5 rounded-full shadow-xs">
+                            👑 সভাপতি
+                          </span>
+                        </div>
+
+                        <div className="space-y-1 min-w-0">
+                          <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-200/80 text-amber-950 border border-amber-300">
+                            {chairman.roleBn}
+                          </span>
+                          <h3 className="text-base sm:text-lg font-black text-slate-900 leading-snug">
+                            {chairman.nameBn}
+                          </h3>
+                          <p className="text-xs font-semibold text-slate-600">
+                            {chairman.nameEn}
+                          </p>
+                          {chairman.professionBn && (
+                            <p className="text-[11px] text-amber-900 font-medium flex items-center gap-1 pt-0.5">
+                              <Briefcase className="w-3 h-3 text-amber-700 shrink-0" />
+                              <span>{chairman.professionBn}</span>
+                            </p>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Chairman Message Body */}
+                      <div className="space-y-3.5 flex-1 min-w-0">
+                        <div className="flex items-center justify-between gap-3 border-b border-amber-200/70 pb-2.5">
+                          <div className="flex items-center gap-2">
+                            <MessageSquareQuote className="w-5 h-5 text-amber-600 shrink-0" />
+                            <h4 className="text-sm sm:text-base font-black text-amber-950">
+                              {chairman.roleBn} এর অফিসিয়াল বাণী ও দিকনির্দেশনা
+                            </h4>
+                          </div>
+                          <Quote className="w-5 h-5 text-amber-400 shrink-0 opacity-70" />
+                        </div>
+
+                        <p className="text-xs sm:text-sm text-slate-800 leading-relaxed font-medium bg-white/80 p-4 rounded-2xl border border-amber-200/80 shadow-2xs">
+                          “{chairman.messageBn}”
+                        </p>
+
+                        {chairman.messageEn && (
+                          <p className="text-xs text-slate-600 italic leading-relaxed px-1">
+                            &quot;{chairman.messageEn}&quot;
+                          </p>
+                        )}
+
+                        <div className="flex flex-wrap items-center justify-between gap-3 pt-1 text-xs text-slate-600">
+                          <div className="flex items-center gap-4 flex-wrap">
+                            {chairman.phone && (
+                              <div className="flex items-center gap-1.5 font-semibold text-slate-700">
+                                <Phone className="w-3.5 h-3.5 text-amber-600" />
+                                <span>{chairman.phone}</span>
+                              </div>
+                            )}
+                            {chairman.email && (
+                              <div className="flex items-center gap-1.5 font-semibold text-slate-700">
+                                <Mail className="w-3.5 h-3.5 text-amber-600" />
+                                <span>{chairman.email}</span>
+                              </div>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            onClick={() => setViewingDirector(chairman)}
+                            className="px-3.5 py-1.5 bg-amber-600 hover:bg-amber-700 active:scale-95 text-white rounded-xl text-xs font-bold transition shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <span>পূর্ণাঙ্গ বিবরণ ও বাণী দেখুন</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              {/* Board Directors & Member Secretary Grid (বাকি ৪ জন পরিচালক) */}
+              <div className="space-y-3">
+                <h3 className="text-sm sm:text-base font-black text-slate-900 flex items-center gap-2">
+                  <Users className="w-4 h-4 text-amber-600" />
+                  <span>পরিচালনা পর্ষদের সম্মানিত পরিচালক ও সদস্য সচিববৃন্দ</span>
+                </h3>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+                  {directorsList
+                    .filter((d) => !d.isChairman)
+                    .sort((a, b) => (a.order || 0) - (b.order || 0))
+                    .map((director) => (
+                      <div
+                        key={director.id}
+                        onClick={() => setViewingDirector(director)}
+                        className="rounded-2xl border border-slate-200 p-4 flex flex-col justify-between transition-all duration-200 hover:shadow-md hover:border-amber-300 cursor-pointer group bg-gradient-to-b from-slate-50/40 to-white"
+                      >
+                        <div className="space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span
+                              className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-lg border ${
+                                director.isManagingDirector
+                                  ? 'bg-emerald-100 text-emerald-900 border-emerald-300'
+                                  : director.roleBn?.includes('প্রতিষ্ঠাতা')
+                                  ? 'bg-amber-100 text-amber-900 border-amber-300'
+                                  : director.roleBn?.includes('সদস্য সচিব')
+                                  ? 'bg-blue-100 text-blue-900 border-blue-300'
+                                  : 'bg-slate-100 text-slate-800 border-slate-200'
+                              }`}
+                            >
+                              {director.roleBn}
+                            </span>
+                          </div>
+
+                          <div className="flex items-start gap-3">
+                            <img
+                              src={director.photoUrl || logoUrl}
+                              alt={director.nameBn}
+                              referrerPolicy="no-referrer"
+                              className="w-14 h-18 rounded-2xl object-cover border-2 border-white shadow-sm shrink-0 bg-slate-100"
+                            />
+                            <div className="min-w-0 space-y-0.5">
+                              <h4 className="text-sm font-black text-slate-900 group-hover:text-amber-800 transition-colors leading-snug">
+                                {director.nameBn}
+                              </h4>
+                              <p className="text-[11px] font-semibold text-slate-500 truncate">
+                                {director.nameEn}
+                              </p>
+                              {director.professionBn && (
+                                <p className="text-[10.5px] text-slate-600 font-medium truncate pt-0.5">
+                                  {director.professionBn}
+                                </p>
+                              )}
+                            </div>
+                          </div>
+
+                          {director.messageBn && (
+                            <div className="text-xs text-slate-600 bg-amber-50/40 p-2.5 rounded-xl border border-amber-100/80 leading-relaxed line-clamp-3">
+                              “{director.messageBn}”
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="mt-3 pt-2.5 border-t border-slate-100 flex items-center justify-between gap-2 text-xs">
+                          <div className="flex items-center gap-2 text-slate-500 min-w-0">
+                            {director.phone && (
+                              <span className="text-[11px] font-semibold flex items-center gap-1 truncate">
+                                <Phone className="w-3 h-3 text-amber-600 shrink-0" />
+                                <span className="truncate">{director.phone}</span>
+                              </span>
+                            )}
+                          </div>
+
+                          <span className="text-amber-700 font-bold group-hover:underline inline-flex items-center gap-0.5 shrink-0">
+                            <span>বাণী পড়ুন</span>
+                            <ArrowRight className="w-3 h-3" />
+                          </span>
+                        </div>
+                      </div>
+                    ))}
                 </div>
               </div>
-              <p className="text-xs text-slate-700 leading-relaxed italic bg-emerald-50/50 p-3 rounded-xl border border-emerald-100">
-                &quot;{leadershipProfiles?.principal?.messageBn || 'শিশুদের শুধু বইয়ের পাতা মুখস্থ করানো নয়, তাদের সুন্দর মন ও নীতিবান চরিত্র গড়ে তোলাই আনন্দ পাঠশালার মূল লক্ষ্য।'}&quot;
-              </p>
-            </div>
-
-            {/* Chairman / Director Note */}
-            <div className="p-4 rounded-2xl bg-white border border-emerald-200 space-y-2 shadow-xs">
-              <h4 className="font-black text-slate-900 text-xs">
-                পরিচালনা পর্ষদের প্রতিশ্রুতি
-              </h4>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                আনন্দ পাঠশালা পরিচালনা পর্ষদের সার্বিক তত্ত্বাবধানে শিক্ষার্থীদের নিরাপত্তা, স্বাস্থ্যকর পুষ্টিকর টিফিন পরিবেশ ও নৈতিক শৃঙ্খলা কঠোরভাবে নিশ্চিত করা হয়।
-              </p>
             </div>
 
             <div className="pt-2 flex justify-end">
               <button
                 type="button"
                 onClick={() => setActiveModal(null)}
-                className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
+              >
+                বন্ধ করুন
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* DIRECTOR DETAIL & SPEECH SUB-MODAL (পরিচালকের পূর্ণাঙ্গ বাণী ও প্রোফাইল) */}
+      {viewingDirector && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={() => setViewingDirector(null)}
+          className="fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in zoom-in-95 duration-150"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white text-slate-900 rounded-3xl max-w-xl w-full p-5 sm:p-7 space-y-5 shadow-2xl border border-amber-200 my-4 max-h-[90dvh] overflow-y-auto"
+          >
+            {/* Modal Header */}
+            <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
+              <div className="flex items-center gap-4">
+                <img
+                  src={viewingDirector.photoUrl || logoUrl}
+                  alt={viewingDirector.nameBn}
+                  referrerPolicy="no-referrer"
+                  className="w-16 h-20 rounded-2xl object-cover border-2 border-amber-500 shadow-sm shrink-0 bg-white"
+                />
+                <div className="space-y-0.5">
+                  <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 border border-amber-200">
+                    {viewingDirector.roleBn}
+                  </span>
+                  <h3 className="text-lg sm:text-xl font-black text-slate-900">
+                    {viewingDirector.nameBn}
+                  </h3>
+                  <p className="text-xs font-semibold text-slate-500">
+                    {viewingDirector.nameEn}
+                  </p>
+                  {viewingDirector.professionBn && (
+                    <p className="text-xs text-amber-900 font-medium">
+                      {viewingDirector.professionBn}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setViewingDirector(null)}
+                className="p-1.5 rounded-xl text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Meta Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+              {viewingDirector.phone && (
+                <div>
+                  <span className="text-[10px] text-slate-400 font-bold block">মোবাইল</span>
+                  <span className="font-bold text-slate-800">{viewingDirector.phone}</span>
+                </div>
+              )}
+              {viewingDirector.email && (
+                <div>
+                  <span className="text-[10px] text-slate-400 font-bold block">ইমেইল</span>
+                  <span className="font-bold text-slate-800 truncate block">{viewingDirector.email}</span>
+                </div>
+              )}
+              {viewingDirector.addressBn && (
+                <div className="sm:col-span-2">
+                  <span className="text-[10px] text-slate-400 font-bold block">ঠিকানা / এলাকা</span>
+                  <span className="font-bold text-slate-800">{viewingDirector.addressBn}</span>
+                </div>
+              )}
+            </div>
+
+            {/* Official Message */}
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <Quote className="w-5 h-5 text-amber-600" />
+                <h4 className="text-sm font-black text-slate-900">
+                  পরিচালকের দিকনির্দেশনা ও শুভবার্তা (Official Message)
+                </h4>
+              </div>
+              <div className="text-xs sm:text-sm text-slate-800 leading-relaxed bg-amber-50/60 p-4 rounded-2xl border border-amber-200/80 font-medium whitespace-pre-line">
+                “{viewingDirector.messageBn || 'আনন্দ পাঠশালার সাথে শিশুদের ভবিষ্যৎ হোক আলোকোজ্জ্বল।'}”
+              </div>
+              {viewingDirector.messageEn && (
+                <p className="text-xs text-slate-500 italic leading-relaxed pt-1">
+                  &quot;{viewingDirector.messageEn}&quot;
+                </p>
+              )}
+            </div>
+
+            {/* Modal Bottom Actions */}
+            <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+              <div className="text-[11px] text-slate-500 font-medium">
+                আনন্দ পাঠশালা পরিচালনা পর্ষদ · গোশালা, কুষ্টিয়া
+              </div>
+              <button
+                type="button"
+                onClick={() => setViewingDirector(null)}
+                className="px-5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer"
               >
                 বন্ধ করুন
               </button>
