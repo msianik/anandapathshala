@@ -322,13 +322,16 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
   return (
     <main
       aria-label="আনন্দ পাঠশালা উন্মুক্ত বাগান ডায়োরামা"
-      className="relative w-full min-h-screen bg-slate-950 text-slate-100 font-sans selection:bg-emerald-400 selection:text-slate-950 flex flex-col lg:h-screen lg:overflow-hidden"
+      className="relative w-full min-h-[100dvh] bg-slate-950 text-slate-100 font-sans selection:bg-emerald-400 selection:text-slate-950 flex flex-col lg:h-screen lg:overflow-hidden"
     >
       {/* ========================================================================= */}
       {/* 1. MOBILE TOP COMPACT BAR (Only on Mobile/Tablet screens < lg)             */}
       {/* ========================================================================= */}
-      <div className="lg:hidden z-30 px-3 py-2.5 bg-slate-950/95 border-b border-slate-800 backdrop-blur-md flex items-center justify-between gap-2 shrink-0">
-        <div className="flex items-center gap-2">
+      <header
+        className="lg:hidden sticky top-0 z-30 px-2.5 sm:px-4 py-2 bg-slate-950/95 border-b border-slate-800/90 backdrop-blur-md flex items-center justify-between gap-2 shrink-0"
+        style={{ paddingTop: 'calc(env(safe-area-inset-top, 0px) + 0.5rem)' }}
+      >
+        <div className="flex items-center gap-2 min-w-0">
           <div className="w-8 h-8 rounded-xl overflow-hidden bg-white/95 p-0.5 border border-emerald-400 shadow-xs shrink-0">
             <img
               src={logoUrl || schoolProfile.logoUrl || '/assets/fb/logo.jpg'}
@@ -336,46 +339,46 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
               className="w-full h-full object-cover rounded-lg"
             />
           </div>
-          <div>
-            <h1 className="text-sm font-black text-white leading-tight">
+          <div className="min-w-0">
+            <h1 className="text-[13px] sm:text-sm font-black text-white leading-tight truncate">
               {schoolProfile.nameBn || 'আনন্দ পাঠশালা'}
             </h1>
-            <span className="text-[10px] text-emerald-300/90 font-medium">
+            <span className="block text-[10px] text-emerald-300/90 font-medium truncate">
               কুষ্টিয়া
             </span>
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <button
             type="button"
             onClick={() => handleOpenSpot('admission')}
-            className="px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black shadow-md flex items-center gap-1 cursor-pointer"
+            className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 active:scale-95 text-slate-950 text-[10px] sm:text-[11px] font-black shadow-md flex items-center gap-1 whitespace-nowrap cursor-pointer transition"
           >
-            <GraduationCap className="w-3.5 h-3.5 text-slate-950" />
-            <span>ভর্তি আবেদন</span>
+            <GraduationCap className="w-3.5 h-3.5 text-slate-950 shrink-0" />
+            <span>ভর্তি</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenMobileModal}
-            className="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-200 text-[11px] font-bold border border-emerald-400/40 flex items-center gap-1 cursor-pointer"
+            className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 text-emerald-200 text-[10px] sm:text-[11px] font-bold border border-emerald-400/40 flex items-center gap-1 whitespace-nowrap cursor-pointer transition"
             title="মোবাইল অ্যাপ ইনস্টল করুন"
           >
-            <Smartphone className="w-3.5 h-3.5 text-emerald-300" />
+            <Smartphone className="w-3.5 h-3.5 text-emerald-300 shrink-0" />
             <span>অ্যাপ</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenLoginModal}
-            className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-[11px] font-bold border border-white/20 flex items-center gap-1 cursor-pointer"
+            className="px-2 sm:px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 active:scale-95 text-white text-[10px] sm:text-[11px] font-bold border border-white/20 flex items-center gap-1 whitespace-nowrap cursor-pointer transition"
           >
-            <LogIn className="w-3.5 h-3.5 text-emerald-400" />
+            <LogIn className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
             <span>লগইন</span>
           </button>
         </div>
-      </div>
+      </header>
 
       {/* ========================================================================= */}
       {/* 2. THE DIORAMA STAGE (Fullscreen Letterboxed/Pillarboxed 1376:768 Canvas)  */}
@@ -486,25 +489,28 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
       {/* ========================================================================= */}
       {/* 4. MOBILE INTERACTIVE EXPLORER PANEL (Only on Mobile/Tablet screens < lg)  */}
       {/* ========================================================================= */}
-      <div className="lg:hidden flex-1 overflow-y-auto px-3.5 py-4 space-y-3 bg-slate-950">
-        <div className="flex items-center justify-between text-xs font-bold text-emerald-300/90 px-1">
+      <div
+        className="lg:hidden flex-1 px-3 sm:px-5 pt-3.5 space-y-3 bg-slate-950"
+        style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1.25rem)' }}
+      >
+        <div className="flex items-center justify-between text-xs font-bold text-emerald-300/95 px-0.5">
           <span>✨ ফুল বাগান ক্যাম্পাসের যেকোনো অংশে ট্যাপ করুন।</span>
         </div>
 
-        {/* 2-Column Mobile Touch Cards Grid */}
-        <div className="grid grid-cols-2 gap-2">
+        {/* Responsive Touch Cards Grid (2 cols on phone, 4 cols on tablet) */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-2.5">
           {themeNavLinks.map((item) => (
             <button
               key={item.id}
               type="button"
               onClick={() => handleOpenSpot(item.modalId)}
-              className={`p-3 rounded-2xl border text-left transition shadow-md flex flex-col justify-between cursor-pointer ${item.colorClass}`}
+              className={`p-2.5 sm:p-3 rounded-2xl border text-left transition active:scale-[0.97] shadow-md flex flex-col justify-between min-h-[62px] cursor-pointer ${item.colorClass}`}
             >
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 min-w-0">
                 <div className="w-7 h-7 rounded-lg bg-white/90 shadow-2xs flex items-center justify-center shrink-0">
                   {item.icon}
                 </div>
-                <span className="text-xs font-bold leading-tight">{item.label}</span>
+                <span className="text-xs font-black leading-tight truncate">{item.label}</span>
               </div>
               <p className="text-[10px] opacity-80 mt-1 line-clamp-1">{item.description}</p>
             </button>
@@ -515,21 +521,28 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
         <button
           type="button"
           onClick={() => handleOpenSpot('admission')}
-          className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 text-slate-950 font-black text-xs sm:text-sm shadow-xl flex items-center justify-center gap-2 transition transform active:scale-95 cursor-pointer"
+          className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-emerald-600 text-slate-950 font-black text-xs sm:text-sm shadow-xl flex items-center justify-center gap-2 transition transform active:scale-[0.98] cursor-pointer"
         >
-          <GraduationCap className="w-4 h-4 text-slate-950" />
+          <GraduationCap className="w-4 h-4 text-slate-950 shrink-0" />
           <span>অনলাইন ভর্তি আবেদন ফর্ম (২০২৭ শিক্ষাবর্ষ)</span>
         </button>
 
-        {/* Mobile Contact Quick Strip */}
-        <div className="pt-1 pb-4 flex items-center justify-between text-[11px] text-slate-400 border-t border-slate-800/80 px-1">
-          <span>📍 আনন্দ পাঠশালা, কুষ্টিয়া</span>
+        {/* Mobile Contact & Map Quick Strip */}
+        <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300 border-t border-slate-800/80 px-0.5">
+          <button
+            type="button"
+            onClick={() => handleOpenSpot('contact')}
+            className="flex items-center gap-1.5 text-slate-300 hover:text-emerald-300 font-semibold transition cursor-pointer"
+          >
+            <MapPin className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+            <span>আনন্দ পাঠশালা, কুষ্টিয়া (ম্যাপ দেখুন)</span>
+          </button>
           <a
-            href={`tel:${schoolProfile.phone || '01712-000000'}`}
+            href={`tel:${schoolProfile.phone || schoolProfile.phoneBn || '01914-057512'}`}
             className="text-emerald-300 font-bold flex items-center gap-1 hover:underline"
           >
-            <Phone className="w-3 h-3" />
-            <span>{schoolProfile.phoneBn || '০১৭১২-০০০০০০'}</span>
+            <Phone className="w-3 h-3 shrink-0" />
+            <span>{schoolProfile.phoneBn || '০১৯১৪-০৫৭৫১২'}</span>
           </a>
         </div>
       </div>

@@ -1999,16 +1999,21 @@ export default function App() {
           </>
         )}
 
-        {/* Native Mobile App Bottom Navigation Bar */}
-        {!(isAppMode && !loggedInAccount) && !isLoginModalOpen && (
-          <MobileBottomNav
-            currentRole={currentRole}
-            currentTab={currentTab}
-            onSelectTab={setCurrentTab}
-            onOpenMobileModal={() => setIsMobileModalOpen(true)}
-            forceVisible={isMobilePreview}
-          />
-        )}
+        {/* Native Mobile App Bottom Navigation Bar (Portal & Theme 1 only; Theme 2/3 have their own built-in navigation) */}
+        {!(isAppMode && !loggedInAccount) &&
+          !isLoginModalOpen &&
+          !(
+            (currentRole === 'public' || currentTab === 'public') &&
+            (publicTheme === 'theme2' || publicTheme === 'theme3')
+          ) && (
+            <MobileBottomNav
+              currentRole={currentRole}
+              currentTab={currentTab}
+              onSelectTab={setCurrentTab}
+              onOpenMobileModal={() => setIsMobileModalOpen(true)}
+              forceVisible={isMobilePreview}
+            />
+          )}
       </div>
     </div>
   );
