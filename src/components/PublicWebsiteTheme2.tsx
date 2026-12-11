@@ -7,6 +7,7 @@ import {
   LeadershipProfiles,
   SchoolNotice,
   CommitteeDirector,
+  TeacherMember,
 } from '../types/school';
 import {
   SCHOOL_PROFILE,
@@ -14,8 +15,12 @@ import {
   SCHOOL_TEACHERS,
   INITIAL_SCHOOL_NOTICES,
   MANAGEMENT_COMMITTEE,
+  BEST_STUDENTS_BIDDALAY,
 } from '../data/mockData';
 import { sanitizeDirectorsList } from '../utils/schoolLogic';
+import { NoticeBoard } from './NoticeBoard';
+import { PhotoGallery } from './PhotoGallery';
+import { AdmissionAgeCalculator } from './AdmissionAgeCalculator';
 import {
   CheckCircle2,
   Phone,
@@ -40,6 +45,7 @@ import {
   Briefcase,
   MessageSquareQuote,
   Quote,
+  ExternalLink,
 } from 'lucide-react';
 
 const OnlineAdmissionModule = lazy(() =>
@@ -105,11 +111,15 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
   onOpenLoginModal,
   onOpenMobileModal = () => {},
   logoUrl = '/assets/fb/logo.jpg',
+  fbGallery = [],
+  isLoggedIn = false,
+  onAddMultipleGalleryPhotos,
+  onDeleteGalleryPhoto,
   schoolProfile: propSchoolProfile,
   leadershipProfiles: propLeadershipProfiles,
   notices: propNotices,
 }) => {
-  const [leadershipProfiles] = useState<LeadershipProfiles>(() => {
+  const [leadershipProfiles, setLeadershipProfiles] = useState<LeadershipProfiles>(() => {
     if (propLeadershipProfiles) return propLeadershipProfiles;
     if (typeof window !== 'undefined') {
       try {
@@ -120,7 +130,7 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
     return PRINCIPAL_AND_DIRECTOR_PROFILES;
   });
 
-  const [schoolProfile] = useState<SchoolProfile>(() => {
+  const [schoolProfile, setSchoolProfile] = useState<SchoolProfile>(() => {
     if (propSchoolProfile) return propSchoolProfile;
     if (typeof window !== 'undefined') {
       try {
@@ -131,7 +141,7 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
     return SCHOOL_PROFILE;
   });
 
-  const [notices] = useState<SchoolNotice[]>(() => {
+  const [notices, setNotices] = useState<SchoolNotice[]>(() => {
     if (propNotices && propNotices.length > 0) return propNotices;
     if (typeof window !== 'undefined') {
       try {
@@ -145,10 +155,60 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
     return INITIAL_SCHOOL_NOTICES;
   });
 
+  useEffect(() => {
+    if (propLeadershipProfiles) setLeadershipProfiles(propLeadershipProfiles);
+  }, [propLeadershipProfiles]);
+
+  useEffect(() => {
+    if (propSchoolProfile) setSchoolProfile(propSchoolProfile);
+  }, [propSchoolProfile]);
+
+  useEffect(() => {
+    if (propNotices && propNotices.length > 0) setNotices(propNotices);
+  }, [propNotices]);
+
   const [activeModal, setActiveModal] = useState<InteractiveModalType>(null);
-  const [selectedClass] = useState<SchoolClass>('Playgroup');
-  const [activeShift, setActiveShift] = useState<'morning' | 'day'>('morning');
+  const [selectedClass, setSelectedClass] = useState<SchoolClass>('HateKhori');
+  const [selectedNoticeForModal, setSelectedNoticeForModal] = useState<SchoolNotice | null>(null);
   const [hoveredHotspot, setHoveredHotspot] = useState<string | null>(null);
+
+  // Teachers Roster (synced with Theme 1 / Admin updates)
+  const [teachersList, setTeachersList] = useState<TeacherMember[]>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const stored = localStorage.getItem('ananda_teachers_list_v1');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+        }
+      } catch {}
+    }
+    return SCHOOL_TEACHERS;
+  });
+
+  useEffect(() => {
+    const handleSyncTeachers = (e: Event) => {
+      const customEv = e as CustomEvent<{ teachers?: TeacherMember[] }>;
+      if (customEv.detail?.teachers) {
+        setTeachersList(customEv.detail.teachers);
+      } else {
+        try {
+          const stored = localStorage.getItem('ananda_teachers_list_v1');
+          if (stored) setTeachersList(JSON.parse(stored));
+        } catch {}
+      }
+    };
+    window.addEventListener('ananda-teachers-updated', handleSyncTeachers);
+    return () => window.removeEventListener('ananda-teachers-updated', handleSyncTeachers);
+  }, []);
+
+  const generalFacultyList = teachersList.filter(
+    (teacher) =>
+      teacher.id !== 'tch-1' &&
+      teacher.id !== 'tch-2' &&
+      !teacher.isHeadTeacher &&
+      teacher.staffCategory !== 'principal'
+  );
 
   // Management Committee & Board of Directors (synced with Theme 1 / Admin updates)
   const [directorsList, setDirectorsList] = useState<CommitteeDirector[]>(() => {
@@ -705,72 +765,35 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
         </div>
       )}
 
-      {/* MODAL 1: HANGING ACADEMIC CALENDAR (ঝুলন্ত ক্যালেন্ডার) */}
+      {/* MODAL 1: NOTICE BOARD (থিম ১-এর পূর্ণাঙ্গ ডিজিটাল নোটিশ বোর্ড) */}
       {activeModal === 'calendar' && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
-          <div className="bg-gradient-to-br from-emerald-50 via-white to-teal-100 text-slate-900 rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border-4 border-emerald-600 space-y-5 relative animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+        <div
+          onClick={() => setActiveModal(null)}
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-slate-50 text-slate-900 rounded-3xl max-w-5xl w-full p-4 sm:p-6 shadow-2xl border-2 border-emerald-400/70 space-y-4 relative animate-in zoom-in-95 duration-200 max-h-[92dvh] overflow-y-auto"
+          >
             <button
               type="button"
               onClick={() => setActiveModal(null)}
-              className="absolute top-4 right-4 p-2 rounded-full bg-slate-900 text-white hover:bg-rose-600 transition cursor-pointer"
+              className="sticky sm:absolute top-0 sm:top-4 right-0 sm:right-4 float-right z-20 p-2 rounded-full bg-slate-900 text-white hover:bg-rose-600 transition cursor-pointer shadow-md"
+              title="বন্ধ করুন"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center gap-4 border-b border-emerald-200 pb-4">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-200 text-emerald-900 flex items-center justify-center text-4xl shadow-inner border border-emerald-300 shrink-0">
-                📅
-              </div>
-              <div>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900 text-[10px] font-black uppercase tracking-wider">
-                  একাডেমিক বর্ষ ২০২৬-২৭
-                </span>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
-                  একাডেমিক ক্যালেন্ডার ও বার্ষিক ছুটির তালিকা
-                </h3>
-                <p className="text-xs text-slate-600 font-medium">
-                  আনন্দ পাঠশালার নিয়মিত ক্লাস ও উৎসব-ছুটির দিনপঞ্জি
-                </p>
-              </div>
-            </div>
+            <NoticeBoard
+              notices={notices}
+              onOpenNoticeDetail={(notice) => setSelectedNoticeForModal(notice)}
+            />
 
-            <div className="space-y-3 text-xs leading-relaxed text-slate-700">
-              <div className="p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-xs flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-slate-900 text-sm">সাপ্তাহিক ছুটি</p>
-                  <p className="text-slate-500 text-[11px]">প্রতি শুক্রবার ও শনিবার পূর্ণ দিবস ছুটি</p>
-                </div>
-                <span className="px-3 py-1 rounded-full bg-rose-100 text-rose-700 font-bold text-xs">
-                  সাপ্তাহিক বন্ধ
-                </span>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-xs flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-slate-900 text-sm">কালচারাল ডে (সাপ্তাহিক)</p>
-                  <p className="text-slate-500 text-[11px]">প্রতি মঙ্গলবার শেষ ১ ঘণ্টা গান, আর্ট ও গল্পের আসর</p>
-                </div>
-                <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 font-bold text-xs">
-                  বিশেষ কার্যক্রম
-                </span>
-              </div>
-
-              <div className="p-3.5 rounded-2xl bg-white border border-emerald-200 shadow-xs flex items-center justify-between">
-                <div>
-                  <p className="font-bold text-slate-900 text-sm">গ্রীষ্মকালীন ও শীতকালীন ছুটি</p>
-                  <p className="text-slate-500 text-[11px]">সরকারি গেজেট ও বিদ্যালয় পর্ষদের নির্ধারিত সময়ে</p>
-                </div>
-                <span className="px-3 py-1 rounded-full bg-sky-100 text-sky-800 font-bold text-xs">
-                  মৌসুমি ছুটি
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-2 flex justify-end gap-2">
+            <div className="pt-1 flex justify-end">
               <button
                 type="button"
                 onClick={() => setActiveModal(null)}
-                className="w-full py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-slate-900 text-white font-bold text-xs hover:bg-slate-800 transition cursor-pointer"
               >
                 বন্ধ করুন
               </button>
@@ -779,72 +802,210 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
         </div>
       )}
 
-      {/* MODAL 2: CLASSROOM BLACKBOARD (চক-বোর্ড ও জরুরি নোটিশ) */}
-      {activeModal === 'blackboard' && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
-          <div className="bg-slate-900 text-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border-4 border-emerald-500 space-y-5 relative animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
-            <button
-              type="button"
-              onClick={() => setActiveModal(null)}
-              className="absolute top-4 right-4 p-2 rounded-full bg-slate-800 text-white hover:bg-rose-600 transition cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <div className="flex items-center gap-4 border-b border-slate-800 pb-4">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-950 text-emerald-300 flex items-center justify-center text-4xl shadow-inner border border-emerald-700 shrink-0">
-                📋
-              </div>
-              <div>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-black uppercase tracking-wider">
-                  দৈনিক ক্লাসরুম চক-বোর্ড
+      {/* NOTICE DETAIL SUB-MODAL (নোটিশের বিস্তারিত বিবরণ) */}
+      {selectedNoticeForModal && (
+        <div
+          onClick={() => setSelectedNoticeForModal(null)}
+          className="fixed inset-0 z-[60] bg-slate-950/85 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white text-slate-900 rounded-3xl max-w-xl w-full p-5 sm:p-7 shadow-2xl border border-slate-100 space-y-5 max-h-[90dvh] overflow-y-auto animate-in fade-in zoom-in-95 duration-200"
+          >
+            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+              <div className="space-y-1.5">
+                <span className="px-2.5 py-1 rounded-md text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase tracking-wide inline-block">
+                  {selectedNoticeForModal.badgeBn}
                 </span>
-                <h3 className="text-xl sm:text-2xl font-black text-white mt-0.5">
-                  আজকের পাঠ ও জরুরি স্কুল নোটিশ
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                  {selectedNoticeForModal.titleBn}
                 </h3>
-                <p className="text-xs text-slate-400 font-medium">
-                  চক-ডাস্টারের স্নেহশীল পাঠ ও সাম্প্রতিক ঘোষণা
-                </p>
+                {selectedNoticeForModal.titleEn && (
+                  <p className="text-xs text-slate-400 font-mono">{selectedNoticeForModal.titleEn}</p>
+                )}
               </div>
+              <button
+                type="button"
+                onClick={() => setSelectedNoticeForModal(null)}
+                className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
             </div>
 
-            <div className="space-y-3">
-              {notices && notices.length > 0 ? (
-                notices.slice(0, 4).map((notice, idx) => (
-                  <div
-                    key={notice.id || idx}
-                    className="p-4 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-1.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
-                        {notice.dateBn || 'সাম্প্রতিক'}
-                      </span>
-                      {notice.priority === 'urgent' && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/20 text-rose-300">
-                          জরুরি
-                        </span>
-                      )}
-                    </div>
-                    <h4 className="text-sm font-bold text-white">{notice.titleBn}</h4>
-                    <p className="text-xs text-slate-300 leading-relaxed line-clamp-2">
-                      {notice.bodyBn || notice.titleBn}
-                    </p>
-                  </div>
-                ))
-              ) : (
-                <div className="p-6 rounded-2xl bg-slate-800 text-center text-xs text-slate-400">
-                  বর্তমানে নতুন কোনো নোটিশ নেই।
+            <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 p-3.5 rounded-2xl border border-slate-100">
+              <div>
+                <span className="text-[10px] text-slate-400 font-semibold block">প্রকাশের তারিখ:</span>
+                <span className="font-bold text-slate-800">{selectedNoticeForModal.dateBn}</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-400 font-semibold block">প্রাপক / লক্ষ্য দল:</span>
+                <span className="font-bold text-slate-800">{selectedNoticeForModal.targetAudienceBn}</span>
+              </div>
+              {selectedNoticeForModal.validUntilBn && (
+                <div>
+                  <span className="text-[10px] text-slate-400 font-semibold block">কার্যকাল / শেষ সময়:</span>
+                  <span className="font-bold text-rose-700">{selectedNoticeForModal.validUntilBn}</span>
+                </div>
+              )}
+              {selectedNoticeForModal.attachmentName && (
+                <div>
+                  <span className="text-[10px] text-slate-400 font-semibold block">সংযুক্ত ফাইল:</span>
+                  <span className="font-bold text-emerald-700">{selectedNoticeForModal.attachmentName}</span>
                 </div>
               )}
             </div>
 
-            <div className="pt-2 flex justify-end">
+            <div className="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line">
+              {selectedNoticeForModal.descriptionBn}
+            </div>
+
+            <div className="pt-3 border-t border-slate-100 flex items-center justify-end gap-2">
+              {selectedNoticeForModal.actionLink && (
+                <a
+                  href={selectedNoticeForModal.actionLink}
+                  onClick={() => setSelectedNoticeForModal(null)}
+                  className="px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-xs font-bold transition inline-flex items-center gap-1.5 shadow-xs"
+                >
+                  <span>{selectedNoticeForModal.actionTextBn || 'বিস্তারিত দেখুন'}</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={() => setSelectedNoticeForModal(null)}
+                className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold transition cursor-pointer"
+              >
+                বন্ধ করুন
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL 2: CURRICULUM (থিম ১-এর পূর্ণাঙ্গ শ্রেণি কার্যক্রম ও বয়স ক্যালকুলেটর) */}
+      {activeModal === 'blackboard' && (
+        <div
+          onClick={() => setActiveModal(null)}
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-slate-50 text-slate-900 rounded-3xl max-w-5xl w-full p-4 sm:p-7 shadow-2xl border-2 border-teal-400/80 space-y-6 relative animate-in zoom-in-95 duration-200 max-h-[92dvh] overflow-y-auto"
+          >
+            <button
+              type="button"
+              onClick={() => setActiveModal(null)}
+              className="sticky sm:absolute top-0 sm:top-4 right-0 sm:right-4 float-right z-20 p-2 rounded-full bg-slate-900 text-white hover:bg-rose-600 transition cursor-pointer shadow-md"
+              title="বন্ধ করুন"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <section className="bg-white p-5 sm:p-7 rounded-3xl border border-slate-200 shadow-2xs space-y-6">
+              <div className="text-center max-w-3xl mx-auto space-y-2">
+                <span className="inline-block text-[11px] font-bold tracking-wider text-emerald-800 bg-emerald-100/80 px-3 py-1 rounded-full uppercase">
+                  একাডেমিক কার্যক্রম
+                </span>
+                <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                  আমাদের শ্রেণি কার্যক্রম
+                </h2>
+                <div className="flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 text-xs sm:text-sm font-bold text-emerald-800 pt-1">
+                  <span>হাতেখড়ি</span>
+                  <span className="text-slate-300 select-none">·</span>
+                  <span>প্লে (Play)</span>
+                  <span className="text-slate-300 select-none">·</span>
+                  <span>নার্সারি (Nursery)</span>
+                  <span className="text-slate-300 select-none">·</span>
+                  <span>কেজি (KG)</span>
+                  <span className="text-slate-300 select-none">·</span>
+                  <span>ওয়ান (Class 1)</span>
+                  <span className="text-slate-300 select-none">·</span>
+                  <span>টু (Class 2)</span>
+                </div>
+                <p className="text-xs sm:text-sm text-slate-500">
+                  শিশুর সঠিক বয়সের সাথে সামঞ্জস্যপূর্ণ আনন্দময় মন্টেসরি ও আধুনিক পাঠক্রম
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div className="p-5 rounded-2xl bg-pink-50/70 border border-pink-200 space-y-2">
+                  <span className="text-[10px] font-bold text-pink-800 bg-pink-200/80 px-2 py-0.5 rounded uppercase">
+                    বয়স: ২.৫+ বছর
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-900">হাতেখড়ি</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    রঙের সাথে পরিচয়, সেন্সরি অ্যাক্টিভিটি, হাততালি ছড়া ও জড়িয়ে থাকার মায়াময় পরিবেশ
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-emerald-50/70 border border-emerald-200 space-y-2">
+                  <span className="text-[10px] font-bold text-emerald-800 bg-emerald-200/80 px-2 py-0.5 rounded uppercase">
+                    বয়স: ৩+ বছর
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-900">প্লে (Play)</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    বর্ণমালা ও সুরের পরিচয়, রঙিন কাগজের ক্রাফট, ক্লে প্লে ও সামাজিক মেলামেশা
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-teal-50/70 border border-teal-200 space-y-2">
+                  <span className="text-[10px] font-bold text-teal-800 bg-teal-200/80 px-2 py-0.5 rounded uppercase">
+                    বয়স: ৪+ বছর
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-900">নার্সারি (Nursery)</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    বাংলা ও ইংরেজি বর্ণ স্পষ্ট চেনা, ড্রয়িং ও সংখ্যা মেলানো ওয়ার্কশিট
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
+                  <span className="text-[10px] font-bold text-amber-800 bg-amber-200/80 px-2 py-0.5 rounded uppercase">
+                    বয়স: ৫+ বছর
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-900">কেজি (KG)</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    ধ্বনি উচ্চারণ Phonics, গণনা, পরিবেশ ও স্বতঃস্ফূর্ত গল্প বলা
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+                  <span className="text-[10px] font-bold text-indigo-800 bg-indigo-200/80 px-2 py-0.5 rounded uppercase">
+                    বয়স: ৬+ বছর
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-900">ওয়ান (Class 1)</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    সহজ বাক্য গঠন, অনর্গল রিডিং, প্রাথমিক গণিত ও বিজ্ঞান কৌতূহল
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-2">
+                  <span className="text-[10px] font-bold text-purple-800 bg-purple-200/80 px-2 py-0.5 rounded uppercase">
+                    বয়স: ৭+ বছর
+                  </span>
+                  <h3 className="text-lg font-bold text-slate-900">টু (Class 2)</h3>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    পরিশীলিত হস্তলিপি, কৌতূহলী গণিত সমাধান, দ্বিভাষিক ভাষা চর্চা ও নেতৃত্ব বিকাশ
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            {/* Interactive Admission Age & Class Finder from Theme 1 */}
+            <AdmissionAgeCalculator
+              onSelectClassAndApply={(cls) => {
+                setSelectedClass(cls);
+                setActiveModal('admission');
+              }}
+            />
+
+            <div className="pt-1 flex justify-end">
               <button
                 type="button"
                 onClick={() => setActiveModal(null)}
-                className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs transition cursor-pointer"
+                className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
               >
-                ঠিক আছে, বুঝতে পেরেছি
+                বন্ধ করুন
               </button>
             </div>
           </div>
@@ -1186,166 +1347,80 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
         </div>
       )}
 
-      {/* MODAL 4: STUDENTS (ছোট্ট সোনামণিরা ও শিফট তথ্য) */}
+      {/* MODAL 4: STUDENTS (থিম ১-এর আমাদের কৃতি শিক্ষার্থীবৃন্দ) */}
       {activeModal === 'students' && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
-          <div className="bg-white text-slate-900 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-4 border-emerald-500 space-y-5 relative animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+        <div
+          onClick={() => setActiveModal(null)}
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white text-slate-900 rounded-3xl max-w-5xl w-full p-5 sm:p-8 shadow-2xl border-2 border-purple-300/90 space-y-6 relative animate-in zoom-in-95 duration-200 max-h-[92dvh] overflow-y-auto"
+          >
             <button
               type="button"
               onClick={() => setActiveModal(null)}
-              className="absolute top-4 right-4 p-2 rounded-full bg-slate-900 text-white hover:bg-rose-600 transition cursor-pointer"
+              className="sticky sm:absolute top-0 sm:top-4 right-0 sm:right-4 float-right z-20 p-2 rounded-full bg-slate-900 text-white hover:bg-rose-600 transition cursor-pointer shadow-md"
+              title="বন্ধ করুন"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center gap-4 border-b pb-4">
-              <div className="w-16 h-16 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center text-4xl shadow-inner border border-emerald-200 shrink-0">
-                🎒
-              </div>
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-b border-slate-100 pb-4 pr-10">
               <div>
-                <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-black uppercase tracking-wider">
-                  প্রাক-প্রাথমিক ও প্রাথমিক
+                <span className="text-xs font-bold text-amber-800 uppercase tracking-widest block">
+                  কৃতি শিক্ষার্থী · শিক্ষাবর্ষ ২০২৫-২০২৬
                 </span>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
-                  ৫টি শ্রেণী ও ৩ ঘণ্টার বৈজ্ঞানিক শিফট
-                </h3>
-                <p className="text-xs text-slate-500 font-medium">
-                  প্লে-গ্রুপ থেকে দ্বিতীয় শ্রেণী পর্যন্ত স্বল্পদৈর্ঘ্য চাপমুক্ত শিফট
-                </p>
+                <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-1 flex items-center gap-2">
+                  <Award className="w-6 h-6 text-amber-500 shrink-0" />
+                  <span>আমাদের কৃতি শিক্ষার্থীবৃন্দ (Best Students)</span>
+                </h2>
               </div>
             </div>
 
-            {/* Shift Switcher */}
-            <div className="flex items-center justify-center gap-2 p-1.5 rounded-2xl bg-slate-100 border border-slate-200">
-              <button
-                type="button"
-                onClick={() => setActiveShift('morning')}
-                className={`flex-1 py-2 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                  activeShift === 'morning'
-                    ? 'bg-amber-400 text-slate-950 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Sun className="w-4 h-4 text-amber-600" />
-                <span>মর্নিং শিফট (সকাল ৮:০০ - ১১:০০)</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveShift('day')}
-                className={`flex-1 py-2 rounded-xl text-xs font-black transition flex items-center justify-center gap-1.5 cursor-pointer ${
-                  activeShift === 'day'
-                    ? 'bg-sky-500 text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                <Sun className="w-4 h-4 text-sky-200" />
-                <span>ডে শিফট (সকাল ১১:১৫ - দুপুর ২:১৫)</span>
-              </button>
-            </div>
-
-            {/* Shift Highlights */}
-            <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
-              <div className="flex items-center gap-2 text-xs font-black text-emerald-900">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                <span>
-                  {activeShift === 'morning'
-                    ? 'মর্নিং শিফট বৈশিষ্ট্য: প্রাতঃকালীন সতেজ মন, প্লে ও নার্সারির বিশেষ যত্ন'
-                    : 'ডে শিফট বৈশিষ্ট্য: কেজি ও প্রাথমিক শ্রেণীর শিশুদের পূর্ণ একাগ্রতা ও নিয়মিত অনুশীলন'}
-                </span>
-              </div>
-              <p className="text-xs text-emerald-800 leading-relaxed">
-                প্রতিটি ক্লাস মাত্র ৩ ঘণ্টা, যাতে শিশুর মানসিক ক্লান্তি না আসে এবং বাড়ির বাইরে আনন্দময় পরিবেশ উপভোগ করতে পারে।
-              </p>
-            </div>
-
-            {/* 5 Classes Grid */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-              {['Playgroup', 'Nursery', 'KG', 'Class 1', 'Class 2'].map((cls) => (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3.5 sm:gap-4">
+              {BEST_STUDENTS_BIDDALAY.map((stu) => (
                 <div
-                  key={cls}
-                  className="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-1 hover:border-emerald-400 transition"
+                  key={stu.id}
+                  className="rounded-2xl border border-slate-200 bg-slate-50/60 overflow-hidden hover:border-emerald-400 hover:shadow-sm transition-all flex flex-col"
                 >
-                  <p className="font-black text-slate-900">{cls}</p>
-                  <p className="text-slate-500 text-[11px]">বয়স ৩-৮ বছর • আসন সীমিত</p>
+                  <div className="h-36 bg-slate-200 overflow-hidden">
+                    <img
+                      src={stu.photoUrl}
+                      alt={stu.nameBn}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                  <div className="p-3 space-y-1 flex-1 flex flex-col justify-center bg-white">
+                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded block w-fit">
+                      {stu.classBn}
+                    </span>
+                    <h4 className="text-xs font-bold text-slate-900 mt-1 line-clamp-1">
+                      {stu.nameBn}
+                    </h4>
+                    <p className="text-[10px] text-slate-500 truncate">{stu.nameEn}</p>
+                  </div>
                 </div>
               ))}
             </div>
 
-            <div className="pt-2 flex justify-end gap-2">
+            <div className="pt-2 flex flex-wrap items-center justify-end gap-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setActiveModal(null);
                   handleOpenSpot('admission');
                 }}
-                className="w-full py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition cursor-pointer flex items-center justify-center gap-1.5 shadow-md"
+                className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition cursor-pointer flex items-center gap-1.5 shadow-sm"
               >
                 <GraduationCap className="w-4 h-4 text-slate-950" />
-                <span>ভর্তি ফরম পূরণ করুন</span>
+                <span>ভর্তি আবেদন করুন</span>
               </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* MODAL 5: COTTAGE (শিক্ষক কুটির ও শিক্ষকমণ্ডলী) */}
-      {activeModal === 'cottage' && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
-          <div className="bg-white text-slate-900 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border-4 border-teal-500 space-y-5 relative animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
-            <button
-              type="button"
-              onClick={() => setActiveModal(null)}
-              className="absolute top-4 right-4 p-2 rounded-full bg-slate-900 text-white hover:bg-rose-600 transition cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <div className="flex items-center gap-4 border-b pb-4">
-              <div className="w-16 h-16 rounded-2xl bg-teal-100 text-teal-800 flex items-center justify-center text-4xl shadow-inner border border-teal-200 shrink-0">
-                🏡
-              </div>
-              <div>
-                <span className="px-2.5 py-0.5 rounded-full bg-teal-100 text-teal-800 text-[10px] font-black uppercase tracking-wider">
-                  শিক্ষক কুটির
-                </span>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
-                  স্নেহময়ী শিক্ষক ও শিক্ষিকাবৃন্দ
-                </h3>
-                <p className="text-xs text-slate-500 font-medium">
-                  আনন্দ পাঠশালার নিবেদিতপ্রাণ শিক্ষক পরিবারের সাথে পরিচিত হোন
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              {SCHOOL_TEACHERS.slice(0, 6).map((teacher) => (
-                <div
-                  key={teacher.id}
-                  className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3"
-                >
-                  <div className="w-11 h-11 rounded-xl bg-teal-100 text-teal-900 flex items-center justify-center font-bold text-base shrink-0 border border-teal-200">
-                    {teacher.nameBn?.charAt(0) || 'শ'}
-                  </div>
-                  <div className="min-w-0">
-                    <h4 className="font-bold text-xs text-slate-900 truncate">
-                      {teacher.nameBn}
-                    </h4>
-                    <p className="text-[10px] text-teal-700 font-semibold truncate">
-                      {teacher.designationBn}
-                    </p>
-                    <p className="text-[10px] text-slate-400 truncate">
-                      {teacher.subjectBn || 'প্রাক-প্রাথমিক পাঠদান'}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <div className="pt-2 flex justify-end">
               <button
                 type="button"
                 onClick={() => setActiveModal(null)}
-                className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
+                className="px-5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
               >
                 বন্ধ করুন
               </button>
@@ -1354,67 +1429,199 @@ export const PublicWebsiteTheme2: React.FC<PublicWebsiteTheme2Props> = ({
         </div>
       )}
 
-      {/* MODAL 6: CULTURAL DAY (ফুলের বাগান ও কালচারাল ডে) */}
-      {activeModal === 'cultural' && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-5">
-          <div className="bg-gradient-to-br from-rose-50 via-white to-pink-100 text-slate-900 rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border-4 border-rose-500 space-y-5 relative animate-in zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto">
+      {/* MODAL 5: TEACHERS (থিম ১-এর প্রিন্সিপাল, প্রধান শিক্ষক ও শিক্ষকবৃন্দ) */}
+      {activeModal === 'cottage' && (
+        <div
+          onClick={() => setActiveModal(null)}
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-slate-50 text-slate-900 rounded-3xl max-w-5xl w-full p-4 sm:p-7 shadow-2xl border-2 border-sky-300/90 space-y-6 relative animate-in zoom-in-95 duration-200 max-h-[92dvh] overflow-y-auto"
+          >
             <button
               type="button"
               onClick={() => setActiveModal(null)}
-              className="absolute top-4 right-4 p-2 rounded-full bg-slate-900 text-white hover:bg-rose-600 transition cursor-pointer"
+              className="sticky sm:absolute top-0 sm:top-4 right-0 sm:right-4 float-right z-20 p-2 rounded-full bg-slate-900 text-white hover:bg-rose-600 transition cursor-pointer shadow-md"
+              title="বন্ধ করুন"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center gap-4 border-b border-rose-200 pb-4">
-              <div className="w-16 h-16 rounded-2xl bg-rose-200 text-rose-900 flex items-center justify-center text-4xl shadow-inner border border-rose-300 shrink-0">
-                🌸
+            <div className="pr-10">
+              <span className="text-xs font-bold text-emerald-700 uppercase tracking-widest block">
+                একাডেমিক নেতৃত্ব ও দিকনির্দেশনা
+              </span>
+              <h2 className="text-xl sm:text-2xl font-black text-slate-900 mt-1">
+                প্রিন্সিপাল ও প্রধান শিক্ষকের অনুপ্রেরণাদায়ী বাণী
+              </h2>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              {/* Principal's Message */}
+              <div className="bg-white rounded-3xl border border-emerald-200 p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row items-start gap-4">
+                <img
+                  src={leadershipProfiles.principal.photoUrl}
+                  alt={leadershipProfiles.principal.nameBn}
+                  referrerPolicy="no-referrer"
+                  className="w-24 h-28 sm:w-28 sm:h-32 rounded-2xl object-cover border-2 border-emerald-500 shadow-sm shrink-0 bg-slate-100"
+                />
+                <div className="space-y-2 flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-emerald-800 bg-emerald-50 px-2.5 py-0.5 rounded-md">
+                      প্রিন্সিপালের বাণী (Principal&apos;s Message)
+                    </span>
+                    <Quote className="w-4 h-4 text-emerald-300 shrink-0" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black text-slate-900">
+                      {leadershipProfiles.principal.nameBn}
+                    </h3>
+                    <p className="text-xs font-semibold text-slate-500">
+                      {leadershipProfiles.principal.nameEn} · {leadershipProfiles.principal.roleBn || 'প্রিন্সিপাল, আনন্দ পাঠশালা, কুষ্টিয়া'}
+                    </p>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    “{leadershipProfiles.principal.quoteBn}”
+                  </p>
+                  {leadershipProfiles.principal.quoteEn && (
+                    <p className="text-[11px] text-slate-500 italic leading-relaxed">
+                      &quot;{leadershipProfiles.principal.quoteEn}&quot;
+                    </p>
+                  )}
+                </div>
               </div>
-              <div>
-                <span className="px-2.5 py-0.5 rounded-full bg-rose-200 text-rose-900 text-[10px] font-black uppercase tracking-wider">
-                  সাপ্তাহিক আনন্দ উৎসব
-                </span>
-                <h3 className="text-xl sm:text-2xl font-black text-slate-900 mt-0.5">
-                  প্রতি মঙ্গলবারের কালচারাল ডে
+
+              {/* Head Teacher's Message */}
+              <div className="bg-white rounded-3xl border border-amber-200 p-5 sm:p-6 shadow-2xs flex flex-col sm:flex-row items-start gap-4">
+                <img
+                  src={leadershipProfiles.headTeacher.photoUrl}
+                  alt={leadershipProfiles.headTeacher.nameBn}
+                  referrerPolicy="no-referrer"
+                  className="w-24 h-28 sm:w-28 sm:h-32 rounded-2xl object-cover border-2 border-amber-500 shadow-sm shrink-0 bg-slate-100"
+                />
+                <div className="space-y-2 flex-1 min-w-0">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-bold text-amber-900 bg-amber-50 px-2.5 py-0.5 rounded-md">
+                      প্রধান শিক্ষকের বাণী (Head Teacher&apos;s Message)
+                    </span>
+                    <Quote className="w-4 h-4 text-amber-300 shrink-0" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-black text-slate-900">
+                      {leadershipProfiles.headTeacher.nameBn}
+                    </h3>
+                    <p className="text-xs font-semibold text-slate-500">
+                      {leadershipProfiles.headTeacher.nameEn} · {leadershipProfiles.headTeacher.roleBn || 'প্রধান শিক্ষক, আনন্দ পাঠশালা, কুষ্টিয়া'}
+                    </p>
+                  </div>
+                  <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    “{leadershipProfiles.headTeacher.quoteBn}”
+                  </p>
+                  {leadershipProfiles.headTeacher.quoteEn && (
+                    <p className="text-[11px] text-slate-500 italic leading-relaxed">
+                      &quot;{leadershipProfiles.headTeacher.quoteEn}&quot;
+                    </p>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* All Teachers & Staff Members Grid */}
+            <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-5">
+              <div className="border-b border-slate-100 pb-3">
+                <h3 className="text-lg sm:text-xl font-black text-slate-900 flex items-center gap-2">
+                  <GraduationCap className="w-6 h-6 text-emerald-700 shrink-0" />
+                  <span>আমাদের সম্মানিত সহকারী শিক্ষক ও কর্মকর্তা পর্ষদ</span>
                 </h3>
-                <p className="text-xs text-slate-600 font-medium">
-                  সঙ্গীত, কবিতা আবৃত্তি, চিত্রাঙ্কন ও শিশু নাট্যাভিনয়
+                <p className="text-xs text-slate-500 mt-1">
+                  আনন্দ পাঠশালা কুষ্টিয়ার নিবেদিতপ্রাণ শিক্ষক ও প্রশাসনিক কর্মকর্তা
                 </p>
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {generalFacultyList.map((teacher) => (
+                  <div
+                    key={teacher.id}
+                    className="rounded-2xl border p-4 flex items-center gap-3.5 transition-all hover:shadow-md bg-slate-50/60 border-slate-200 hover:border-emerald-300"
+                  >
+                    <img
+                      src={teacher.photoUrl}
+                      alt={teacher.nameBn}
+                      referrerPolicy="no-referrer"
+                      className="w-16 h-20 sm:w-20 sm:h-24 rounded-2xl object-cover border-2 border-white shadow-sm shrink-0 bg-slate-200"
+                    />
+                    <div className="min-w-0 space-y-1">
+                      <span
+                        className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded ${
+                          teacher.isDirector
+                            ? 'bg-amber-100 text-amber-900'
+                            : 'bg-indigo-50 text-indigo-800'
+                        }`}
+                      >
+                        {teacher.designationBn}
+                      </span>
+                      <h4 className="text-sm font-black text-slate-900 truncate">{teacher.nameBn}</h4>
+                      <p className="text-[11px] font-semibold text-slate-500 truncate">
+                        {teacher.nameEn}
+                      </p>
+                      <p className="text-[11px] text-emerald-800 font-medium truncate">
+                        {teacher.departmentBn}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-white border border-rose-200 space-y-2 shadow-xs text-xs text-slate-700 leading-relaxed">
-              <p>
-                আনন্দ পাঠশালায় প্রতিটি শিশুর ভেতরের সুপ্ত প্রতিভা বিকাশ করতে প্রতি মঙ্গলবার শেষ ১ ঘণ্টা আয়োজন করা হয় কালচারাল ডে। এখানে নেই কোনো প্রতিযোগিতার চাপ, আছে শুধুই আনন্দ ও ভালোবাসার প্রকাশ।
-              </p>
+            <div className="pt-1 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition cursor-pointer"
+              >
+                বন্ধ করুন
+              </button>
             </div>
+          </div>
+        </div>
+      )}
 
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="bg-white p-3.5 rounded-2xl border border-rose-200 space-y-1">
-                <p className="font-black text-slate-900">🎨 চিত্রাঙ্কন ও ক্রাফট</p>
-                <p className="text-slate-600 text-[11px]">প্যাস্টেল ও মাটির কাজ</p>
-              </div>
-              <div className="bg-white p-3.5 rounded-2xl border border-rose-200 space-y-1">
-                <p className="font-black text-slate-900">🎵 ছড়া গান ও আবৃত্তি</p>
-                <p className="text-slate-600 text-[11px]">সুরে সুরে আনন্দময় পাঠ</p>
-              </div>
-              <div className="bg-white p-3.5 rounded-2xl border border-rose-200 space-y-1">
-                <p className="font-black text-slate-900">🎭 শিশু অভিনয় ও গল্প</p>
-                <p className="text-slate-600 text-[11px]">চরিত্র রূপায়নে সাহস তৈরি</p>
-              </div>
-              <div className="bg-white p-3.5 rounded-2xl border border-rose-200 space-y-1">
-                <p className="font-black text-slate-900">🤸 খেলাধুলা ও যোগব্যায়াম</p>
-                <p className="text-slate-600 text-[11px]">শারীরিক সুস্থতা ও আনন্দ</p>
-              </div>
-            </div>
-
+      {/* MODAL 6: PHOTO GALLERY (থিম ১-এর পূর্ণাঙ্গ ফটো গ্যালারি) */}
+      {activeModal === 'cultural' && (
+        <div
+          onClick={() => setActiveModal(null)}
+          className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-slate-50 text-slate-900 rounded-3xl max-w-6xl w-full p-4 sm:p-6 shadow-2xl border-2 border-pink-300/90 space-y-4 relative animate-in zoom-in-95 duration-200 max-h-[92dvh] overflow-y-auto"
+          >
             <button
               type="button"
               onClick={() => setActiveModal(null)}
-              className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black transition cursor-pointer"
+              className="sticky sm:absolute top-0 sm:top-4 right-0 sm:right-4 float-right z-20 p-2 rounded-full bg-slate-900 text-white hover:bg-rose-600 transition cursor-pointer shadow-md"
+              title="বন্ধ করুন"
             >
-              বন্ধ করুন
+              <X className="w-5 h-5" />
             </button>
+
+            <PhotoGallery
+              photos={fbGallery}
+              onAddPhotos={onAddMultipleGalleryPhotos}
+              onDeletePhoto={onDeleteGalleryPhoto}
+              isLoggedIn={isLoggedIn}
+            />
+
+            <div className="pt-1 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setActiveModal(null)}
+                className="px-6 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-black transition cursor-pointer"
+              >
+                বন্ধ করুন
+              </button>
+            </div>
           </div>
         </div>
       )}
