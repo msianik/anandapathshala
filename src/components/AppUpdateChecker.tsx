@@ -3,7 +3,7 @@ import { useOnlineStatus } from '../hooks/usePWAInstall';
 import { WifiOff, Sparkles, X, RefreshCw } from 'lucide-react';
 import { forceCleanReload } from '../utils/selfHealingAgent';
 
-export const CURRENT_APP_VERSION = '1.0.2';
+export const CURRENT_APP_VERSION = '1.0.3';
 
 export const AppUpdateChecker: React.FC = () => {
   const isOnline = useOnlineStatus();

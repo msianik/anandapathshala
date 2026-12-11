@@ -96,6 +96,23 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   }, [isOpen]);
 
+  // Reset any stuck authenticating/biometric overlay when mobile PWA resumes from background
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleResumeReset = () => {
+      if (document.visibilityState === 'visible') {
+        setIsBiometricAuthenticating(false);
+        setLoginState((prev) => (prev === 'authenticating' ? 'idle' : prev));
+      }
+    };
+    document.addEventListener('visibilitychange', handleResumeReset);
+    window.addEventListener('pageshow', handleResumeReset);
+    return () => {
+      document.removeEventListener('visibilitychange', handleResumeReset);
+      window.removeEventListener('pageshow', handleResumeReset);
+    };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   // Direct Biometric Login Handler
@@ -794,10 +811,11 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   if (isStandalonePage) {
     return (
       <div
-        className="min-h-screen w-full bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-950 flex flex-col items-center justify-center p-4 sm:p-6"
+        className="min-h-[100dvh] w-full overflow-y-auto bg-gradient-to-br from-slate-900 via-emerald-950 to-slate-950 flex flex-col items-center justify-center p-4 sm:p-6"
         style={{
           paddingTop: 'calc(env(safe-area-inset-top, 0px) + 1rem)',
           paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 1rem)',
+          WebkitOverflowScrolling: 'touch',
         }}
       >
         {modalContent}

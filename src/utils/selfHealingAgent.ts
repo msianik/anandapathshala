@@ -212,6 +212,129 @@ export async function reportErrorToAgent(
 }
 
 let listenersInitialized = false;
+let lastHiddenAt = 0;
+let swControllerChangedWhileHidden = false;
+const SW_RELOAD_GUARD_KEY = 'ap_sw_controller_reloaded';
+const STALE_RESUME_THRESHOLD_MS = 3 * 60_000; // 3 minutes in background
+
+/**
+ * Unlocks any stuck body/html scroll or pointer-events traps left behind by modals
+ * and nudges mobile WebKit/Chrome compositors after waking from background.
+ */
+export function unlockMobileScrollAndTouch(): void {
+  if (typeof document === 'undefined' || typeof window === 'undefined') return;
+  try {
+    const html = document.documentElement;
+    const body = document.body;
+    if (html) {
+      if (html.style.overflow === 'hidden') html.style.overflow = '';
+      if (html.style.overflowY === 'hidden') html.style.overflowY = '';
+      if (html.style.pointerEvents === 'none') html.style.pointerEvents = '';
+      if (html.style.touchAction === 'none') html.style.touchAction = '';
+    }
+    if (body) {
+      if (body.style.overflow === 'hidden') body.style.overflow = '';
+      if (body.style.overflowY === 'hidden') body.style.overflowY = '';
+      if (body.style.position === 'fixed') body.style.position = '';
+      if (body.style.pointerEvents === 'none') body.style.pointerEvents = '';
+      if (body.style.touchAction === 'none') body.style.touchAction = '';
+    }
+    // Wake up frozen mobile WebKit / Chrome PWA touch & scroll compositor layer
+    window.requestAnimationFrame(() => {
+      try {
+        const y = window.scrollY;
+        window.scrollTo(0, y);
+      } catch {
+        // Ignore
+      }
+    });
+  } catch {
+    // Ignore
+  }
+}
+
+/**
+ * Prevents the classic mobile Home Screen bookmark / PWA freeze where closing and
+ * reopening the app leaves the screen visible but completely unresponsive to scroll or taps.
+ */
+function initMobileResumeRecovery(): void {
+  if (typeof window === 'undefined' || typeof document === 'undefined') return;
+
+  const isStandaloneOrMobile = () => {
+    try {
+      const standalone =
+        Boolean((window.navigator as { standalone?: boolean }).standalone) ||
+        window.matchMedia('(display-mode: standalone)').matches;
+      const mobileUa = /android|iphone|ipad|ipod|mobile/i.test(navigator.userAgent);
+      return standalone || mobileUa;
+    } catch {
+      return false;
+    }
+  };
+
+  // 1. Mobile bfcache restore: frozen JS listeners & touch layers need a clean reload
+  window.addEventListener('pageshow', (event) => {
+    unlockMobileScrollAndTouch();
+    if (event.persisted) {
+      window.location.reload();
+    }
+  });
+
+  // 2. Page Lifecycle API resume (Android Chrome freezes backgrounded tabs/PWAs)
+  document.addEventListener('resume', () => {
+    unlockMobileScrollAndTouch();
+    if (isStandaloneOrMobile()) {
+      window.location.reload();
+    }
+  });
+
+  // 3. Track background duration & Service Worker controller changes
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (document.visibilityState === 'hidden') {
+        swControllerChangedWhileHidden = true;
+        return;
+      }
+      try {
+        const lastReload = Number(sessionStorage.getItem(SW_RELOAD_GUARD_KEY) || '0');
+        if (Date.now() - lastReload > 30_000) {
+          sessionStorage.setItem(SW_RELOAD_GUARD_KEY, String(Date.now()));
+          window.location.reload();
+        }
+      } catch {
+        // Ignore
+      }
+    });
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      lastHiddenAt = Date.now();
+      return;
+    }
+
+    // Returned to foreground
+    unlockMobileScrollAndTouch();
+
+    const hiddenDuration = lastHiddenAt > 0 ? Date.now() - lastHiddenAt : 0;
+    lastHiddenAt = 0;
+
+    // If a new SW activated while hidden, or mobile PWA slept > 3 mins, reload cleanly
+    if (swControllerChangedWhileHidden) {
+      swControllerChangedWhileHidden = false;
+      window.location.reload();
+      return;
+    }
+
+    if (isStandaloneOrMobile() && hiddenDuration >= STALE_RESUME_THRESHOLD_MS) {
+      window.location.reload();
+    }
+  });
+
+  window.addEventListener('focus', () => {
+    unlockMobileScrollAndTouch();
+  });
+}
 
 /**
  * Installs global self-healing & monitoring listeners once at application boot.
@@ -219,6 +342,9 @@ let listenersInitialized = false;
 export function initSelfHealingListeners(): void {
   if (typeof window === 'undefined' || listenersInitialized) return;
   listenersInitialized = true;
+
+  // Enable mobile Home Screen / PWA resume & bfcache freeze protection
+  initMobileResumeRecovery();
 
   // Clean temporary _heal / _refresh query params from the address bar after successful load
   try {
