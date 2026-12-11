@@ -4,12 +4,49 @@
  */
 
 const BIOMETRIC_CREDENTIAL_KEY = 'anando_pathshala_biometric_cred';
+const BIOMETRIC_PROMPTED_ACCOUNTS_KEY = 'anando_pathshala_biometric_prompted_v1';
 
 export interface StoredBiometricCredential {
   accountId: string;
   userName: string;
   userRole: string;
   registeredAt: string;
+}
+
+/**
+ * Returns true if biometric / passkey has already been registered or prompted for this account.
+ * Prevents annoying repeated OS passkey/face-save popups on every login.
+ */
+export function isBiometricAlreadyRegistered(accountId: string): boolean {
+  if (typeof window === 'undefined') return false;
+  const normalized = accountId.trim().toLowerCase();
+  const stored = getStoredBiometricCredential();
+  if (stored && stored.accountId.trim().toLowerCase() === normalized) {
+    return true;
+  }
+  try {
+    const raw = localStorage.getItem(BIOMETRIC_PROMPTED_ACCOUNTS_KEY);
+    if (!raw) return false;
+    const list: string[] = JSON.parse(raw);
+    return Array.isArray(list) && list.includes(normalized);
+  } catch {
+    return false;
+  }
+}
+
+function markBiometricPromptCompleted(accountId: string): void {
+  if (typeof window === 'undefined') return;
+  try {
+    const normalized = accountId.trim().toLowerCase();
+    const raw = localStorage.getItem(BIOMETRIC_PROMPTED_ACCOUNTS_KEY);
+    const list: string[] = raw ? JSON.parse(raw) : [];
+    if (!list.includes(normalized)) {
+      list.push(normalized);
+      localStorage.setItem(BIOMETRIC_PROMPTED_ACCOUNTS_KEY, JSON.stringify(list));
+    }
+  } catch {
+    // Ignore storage quota errors
+  }
 }
 
 /**
@@ -54,7 +91,15 @@ export async function registerBiometricCredential(
   userRole: string
 ): Promise<boolean> {
   try {
-    // If WebAuthn credentials API is supported, attempt platform authenticator challenge
+    // Never re-trigger OS Passkey / Face / Fingerprint save prompt if already saved or prompted once
+    if (isBiometricAlreadyRegistered(accountId)) {
+      return true;
+    }
+
+    // Mark prompted immediately so even if user cancels, it won't nag them again
+    markBiometricPromptCompleted(accountId);
+
+    // If WebAuthn credentials API is supported, attempt platform authenticator challenge ONCE
     if (typeof window !== 'undefined' && window.PublicKeyCredential) {
       const challenge = new Uint8Array(32);
       window.crypto.getRandomValues(challenge);

@@ -199,7 +199,7 @@ class DashboardErrorBoundary extends React.Component<DashboardErrorBoundaryProps
               type="button"
               onClick={() => {
                 try {
-                  localStorage.setItem('ananda_session_tab_v1', 'overview');
+                  sessionStorage.setItem('ananda_session_tab_v1', 'overview');
                 } catch {}
                 window.location.reload();
               }}
@@ -216,17 +216,21 @@ class DashboardErrorBoundary extends React.Component<DashboardErrorBoundaryProps
 }
 
 export default function App() {
-  // Default view is the Public Website open to everyone; logging in automatically selects role & opens that role's portal
+  // Default view is the Public Website open to everyone; logging in automatically selects role & opens that role's portal.
+  // Session is stored in sessionStorage ONLY so closing/exiting the app automatically ends the login session.
   const [loggedInAccount, setLoggedInAccount] = useState<PortalAccount | null>(() => {
     try {
-      const stored = localStorage.getItem('ananda_session_account_v1');
+      // Clear any legacy persistent localStorage login so closing the app always logs out
+      localStorage.removeItem('ananda_session_account_v1');
+      localStorage.removeItem('ananda_session_tab_v1');
+      const stored = sessionStorage.getItem('ananda_session_account_v1');
       if (stored) return JSON.parse(stored);
     } catch {}
     return null;
   });
   const [currentRole, setCurrentRole] = useState<UserRole>(() => {
     try {
-      const stored = localStorage.getItem('ananda_session_account_v1');
+      const stored = sessionStorage.getItem('ananda_session_account_v1');
       if (stored) {
         const parsed = JSON.parse(stored);
         if (parsed?.role) return parsed.role;
@@ -236,11 +240,11 @@ export default function App() {
   });
   const [currentTab, setCurrentTab] = useState<string>(() => {
     try {
-      const stored = localStorage.getItem('ananda_session_account_v1');
-      const storedTab = localStorage.getItem('ananda_session_tab_v1');
+      const stored = sessionStorage.getItem('ananda_session_account_v1');
+      const storedTab = sessionStorage.getItem('ananda_session_tab_v1');
       if (stored && storedTab && storedTab !== 'public' && storedTab !== 'biometric') return storedTab;
       if (stored && storedTab === 'biometric') {
-        localStorage.setItem('ananda_session_tab_v1', 'attendance');
+        sessionStorage.setItem('ananda_session_tab_v1', 'attendance');
         return 'attendance';
       }
       if (stored) return 'overview';
@@ -253,7 +257,7 @@ export default function App() {
     if (currentTab === 'biometric') {
       setCurrentTab('attendance');
       try {
-        localStorage.setItem('ananda_session_tab_v1', 'attendance');
+        sessionStorage.setItem('ananda_session_tab_v1', 'attendance');
       } catch {}
     }
   }, [currentTab]);
@@ -347,13 +351,13 @@ export default function App() {
     };
   }, [loggedInAccount]);
 
-  // Synchronize session account and tab to localStorage so crashes or reloads never cause unwanted logouts
+  // Synchronize active session account and tab to sessionStorage (auto-clears when user closes the app/tab)
   useEffect(() => {
     try {
       if (loggedInAccount) {
-        localStorage.setItem('ananda_session_account_v1', JSON.stringify(loggedInAccount));
+        sessionStorage.setItem('ananda_session_account_v1', JSON.stringify(loggedInAccount));
       } else {
-        localStorage.removeItem('ananda_session_account_v1');
+        sessionStorage.removeItem('ananda_session_account_v1');
       }
     } catch {}
   }, [loggedInAccount]);
@@ -361,9 +365,9 @@ export default function App() {
   useEffect(() => {
     try {
       if (loggedInAccount && currentTab && currentTab !== 'public') {
-        localStorage.setItem('ananda_session_tab_v1', currentTab);
+        sessionStorage.setItem('ananda_session_tab_v1', currentTab);
       } else if (!loggedInAccount) {
-        localStorage.removeItem('ananda_session_tab_v1');
+        sessionStorage.removeItem('ananda_session_tab_v1');
       }
     } catch {}
   }, [currentTab, loggedInAccount]);
@@ -494,7 +498,7 @@ export default function App() {
         const updated = allAccs.find((a) => a.id === loggedInAccount.id);
         if (updated) {
           setLoggedInAccount(updated);
-          localStorage.setItem('ananda_session_account_v1', JSON.stringify(updated));
+          sessionStorage.setItem('ananda_session_account_v1', JSON.stringify(updated));
         }
       } catch {}
     };
@@ -1068,8 +1072,8 @@ export default function App() {
   // Smart Role-Auto-Detect Login Handler
   const handleLoginSuccess = (account: PortalAccount) => {
     try {
-      localStorage.setItem('ananda_session_account_v1', JSON.stringify(account));
-      localStorage.setItem('ananda_session_tab_v1', 'overview');
+      sessionStorage.setItem('ananda_session_account_v1', JSON.stringify(account));
+      sessionStorage.setItem('ananda_session_tab_v1', 'overview');
       sessionStorage.setItem('ananda_app_mode', 'true');
     } catch {}
     setLoggedInAccount(account);

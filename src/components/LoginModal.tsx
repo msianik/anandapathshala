@@ -10,6 +10,7 @@ import {
   getStoredBiometricCredential,
   registerBiometricCredential,
   verifyBiometricAuth,
+  isBiometricAlreadyRegistered,
   StoredBiometricCredential,
 } from '../utils/biometricAuthStorage';
 import {
@@ -73,10 +74,14 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [forgotErrorBn, setForgotErrorBn] = useState<string | null>(null);
 
-  // Biometric / Fingerprint Authentication State
-  const [storedBiometricCred, setStoredBiometricCred] = useState<StoredBiometricCredential | null>(null);
+  // Biometric / Fingerprint Authentication State (default OFF if already registered to avoid repeated prompts)
+  const [storedBiometricCred, setStoredBiometricCred] = useState<StoredBiometricCredential | null>(() =>
+    getStoredBiometricCredential()
+  );
   const [isBiometricAuthenticating, setIsBiometricAuthenticating] = useState(false);
-  const [enableBiometricOnLogin, setEnableBiometricOnLogin] = useState(true);
+  const [enableBiometricOnLogin, setEnableBiometricOnLogin] = useState<boolean>(
+    () => !getStoredBiometricCredential()
+  );
 
   // Reset state & Load Biometric Credential when modal opens/closes
   useEffect(() => {
@@ -93,6 +98,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     } else {
       const cred = getStoredBiometricCredential();
       setStoredBiometricCred(cred);
+      setEnableBiometricOnLogin(!cred);
     }
   }, [isOpen]);
 
@@ -197,9 +203,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       return;
     }
 
-    // Register biometric credential for future instant logins if enabled
-    if (enableBiometricOnLogin) {
-      const accountId = account.userName || account.mobileNumber || String(account.id);
+    // Register biometric credential ONLY ONCE (never nag again once saved/prompted)
+    const accountId = account.username || account.phone || String(account.id);
+    if (enableBiometricOnLogin && !isBiometricAlreadyRegistered(accountId)) {
       const roleLabel =
         account.role === 'super_admin'
           ? 'সুপার অ্যাডমিন'
@@ -208,7 +214,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           : account.role === 'teacher'
           ? 'শিক্ষক'
           : 'অভিভাবক';
-      registerBiometricCredential(accountId, account.nameBn || account.userName, roleLabel);
+      void registerBiometricCredential(accountId, account.nameBn || account.username, roleLabel);
     }
 
     // Success animation phase
@@ -718,6 +724,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 <div className="relative">
                   <input
                     type="text"
+                    name="username"
+                    autoComplete="username"
                     disabled={loginState === 'authenticating'}
                     value={identifier}
                     onChange={(e) => {
@@ -748,6 +756,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 <div className="relative">
                   <input
                     type={showPassword ? 'text' : 'password'}
+                    name="password"
+                    autoComplete="current-password"
                     disabled={loginState === 'authenticating'}
                     value={password}
                     onChange={(e) => {
@@ -769,20 +779,22 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 </div>
               </div>
 
-              {/* Save Biometric Option Checkbox */}
-              <div className="flex items-center gap-2 pt-0.5">
-                <input
-                  type="checkbox"
-                  id="enableBiometric"
-                  checked={enableBiometricOnLogin}
-                  onChange={(e) => setEnableBiometricOnLogin(e.target.checked)}
-                  className="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer accent-emerald-600"
-                />
-                <label htmlFor="enableBiometric" className="text-xs font-bold text-slate-700 cursor-pointer select-none flex items-center gap-1">
-                  <Fingerprint className="w-3.5 h-3.5 text-emerald-700 inline" />
-                  <span>পরবর্তী লগইনে ফিঙ্গারপ্রিন্ট / ফেস-আনলক সেভ রাখুন</span>
-                </label>
-              </div>
+              {/* Save Biometric Option Checkbox — shown ONLY if not already saved on this device */}
+              {!storedBiometricCred && (
+                <div className="flex items-center gap-2 pt-0.5">
+                  <input
+                    type="checkbox"
+                    id="enableBiometric"
+                    checked={enableBiometricOnLogin}
+                    onChange={(e) => setEnableBiometricOnLogin(e.target.checked)}
+                    className="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer accent-emerald-600"
+                  />
+                  <label htmlFor="enableBiometric" className="text-xs font-bold text-slate-700 cursor-pointer select-none flex items-center gap-1">
+                    <Fingerprint className="w-3.5 h-3.5 text-emerald-700 inline" />
+                    <span>পরবর্তী লগইনে ফিঙ্গারপ্রিন্ট / ফেস-আনলক সেভ রাখুন (একবারই জিজ্ঞাসা করবে)</span>
+                  </label>
+                </div>
+              )}
 
               {/* Submit Button with Smooth Animation */}
               <button
