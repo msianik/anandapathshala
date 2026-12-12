@@ -32,6 +32,8 @@ interface AgentChatTurn {
 
 interface PortalAgentRequest {
   prompt?: string;
+  audioBase64?: string;
+  audioMimeType?: string;
   history?: AgentChatTurn[];
   userRole?: StaffRole;
   userNameBn?: string;
@@ -85,6 +87,7 @@ STRICT RULES:
 1. Always respond in natural, polite, concise Bengali (বাংলা). You understand both Bengali (including spoken voice transcripts with minor typos) and English commands.
 2. Output ONLY valid raw JSON (no markdown code fences, no extra prose outside JSON) matching this exact schema:
 {
+  "transcriptBn": "If user provided voice audio, write the exact Bengali transcription of what they spoke; otherwise empty string",
   "replyBn": "Clear Bengali answer or summary of what you found / prepared",
   "actions": [
     {
@@ -136,10 +139,12 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
   }
 
   const prompt = (body.prompt || '').trim();
+  const audioBase64 = (body.audioBase64 || '').trim();
+  const rawMime = (body.audioMimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
   const userRole = body.userRole || '';
 
-  if (!prompt) {
-    res.status(400).json({ ok: false, error: 'Missing prompt.' });
+  if (!prompt && !audioBase64) {
+    res.status(400).json({ ok: false, error: 'Missing prompt or audio.' });
     return;
   }
 
@@ -151,7 +156,7 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     return;
   }
 
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
     res.status(200).json({
       ok: false,
@@ -180,8 +185,18 @@ Current Active Tab: ${body.currentTab || 'overview'}
 Recent Conversation:
 ${historyText}
 
-User Command:
-${prompt}`;
+${
+  audioBase64
+    ? 'User Voice Command: Listen carefully to the attached Bengali/English voice audio, transcribe it accurately into "transcriptBn", and execute the command.'
+    : `User Command:\n${prompt}`
+}`;
+
+    const interactionInput = audioBase64
+      ? [
+          { type: 'text' as const, text: fullInput },
+          { type: 'audio' as const, data: audioBase64, mime_type: rawMime },
+        ]
+      : fullInput;
 
     const interaction = await client.interactions.create({
       model: 'gemini-4-hydrogen',
@@ -190,7 +205,7 @@ ${prompt}`;
         body.userNameBn || 'স্টাফ',
         body.assignedClass
       ),
-      input: fullInput,
+      input: interactionInput,
       store: false,
     });
 
@@ -202,6 +217,7 @@ ${prompt}`;
       .trim();
 
     const parsed = JSON.parse(cleaned) as {
+      transcriptBn?: string;
       replyBn?: string;
       actions?: unknown[];
       suggestions?: string[];
@@ -214,6 +230,7 @@ ${prompt}`;
     res.status(200).json({
       ok: true,
       provider: 'gemini-4-hydrogen',
+      transcriptBn: typeof parsed.transcriptBn === 'string' ? parsed.transcriptBn.trim() : '',
       replyBn: parsed.replyBn,
       actions: Array.isArray(parsed.actions) ? parsed.actions : [],
       suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions.slice(0, 3) : [],

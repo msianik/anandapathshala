@@ -77,6 +77,7 @@ export interface PortalAgentLiveData {
 }
 
 export interface PortalAgentApiResult {
+  transcriptBn?: string;
   replyBn: string;
   actions: PortalAgentAction[];
   suggestions: string[];
@@ -672,4 +673,96 @@ export async function runPortalAgentCommand(
   }
 
   return runLocalAgentFallback(prompt, data);
+}
+
+export async function runPortalAgentAudioCommand(
+  audioBase64: string,
+  audioMimeType: string,
+  history: Array<{ role: 'user' | 'assistant'; text: string }>,
+  data: PortalAgentLiveData
+): Promise<PortalAgentApiResult & { errorBn?: string }> {
+  const snapshot = buildPortalContextSnapshot(data);
+
+  try {
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 22000);
+
+    const response = await fetch('/api/portal-agent', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: controller.signal,
+      body: JSON.stringify({
+        audioBase64,
+        audioMimeType,
+        history: history.slice(-6),
+        userRole: data.currentRole,
+        userNameBn: data.loggedInAccount.nameBn,
+        assignedClass: data.loggedInAccount.assignedClass,
+        currentTab: data.currentTab,
+        contextSnapshot: snapshot,
+      }),
+    });
+
+    window.clearTimeout(timeoutId);
+
+    if (response.ok) {
+      const json = (await response.json()) as {
+        ok?: boolean;
+        fallback?: boolean;
+        reason?: string;
+        transcriptBn?: string;
+        replyBn?: string;
+        actions?: Array<{
+          type: PortalAgentActionType;
+          labelBn?: string;
+          requiresConfirmation?: boolean;
+          params?: Record<string, any>;
+        }>;
+        suggestions?: string[];
+      };
+
+      if (json.ok && json.replyBn) {
+        const actions: PortalAgentAction[] = (json.actions || []).map((a) => ({
+          id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          type: a.type,
+          labelBn: a.labelBn || 'কাজটি সম্পন্ন করুন',
+          requiresConfirmation:
+            a.type === 'navigate' || a.type === 'draft_sms'
+              ? false
+              : a.requiresConfirmation !== false,
+          params: a.params || {},
+          status: 'pending',
+        }));
+
+        return {
+          provider: 'gemini',
+          transcriptBn: json.transcriptBn || '🎤 বাংলা ভয়েস কমান্ড',
+          replyBn: json.replyBn,
+          actions,
+          suggestions: Array.isArray(json.suggestions) ? json.suggestions.slice(0, 3) : [],
+        };
+      }
+
+      if (json.fallback) {
+        return {
+          provider: 'smart_local',
+          replyBn: '',
+          actions: [],
+          suggestions: [],
+          errorBn:
+            'সার্ভারে GEMINI_API_KEY সেট না থাকায় অডিও প্রসেস করা যায়নি। Google Chrome-এ সরাসরি বাংলা ভয়েস বা Vercel-এ GEMINI_API_KEY যুক্ত করুন।',
+        };
+      }
+    }
+  } catch {
+    // Fall through to error message
+  }
+
+  return {
+    provider: 'smart_local',
+    replyBn: '',
+    actions: [],
+    suggestions: [],
+    errorBn: 'ভয়েস অডিও সার্ভারে পাঠানো যায়নি। ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।',
+  };
 }

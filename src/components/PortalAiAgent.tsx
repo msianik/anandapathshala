@@ -42,6 +42,7 @@ import {
   canAccessPortalAiAgent,
   getTodayBnDate,
   isAdminLevelAgentRole,
+  runPortalAgentAudioCommand,
   runPortalAgentCommand,
   toBnDigits,
 } from '../utils/portalAgentEngine';
@@ -142,6 +143,8 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
+  const [voiceMode, setVoiceMode] = useState<'speech' | 'recorder' | null>(null);
+  const [recordSeconds, setRecordSeconds] = useState(0);
   const [liveTranscript, setLiveTranscript] = useState('');
   const [voiceError, setVoiceError] = useState<string | null>(null);
   const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(false);
@@ -187,6 +190,12 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
   ]);
 
   const recognitionRef = useRef<any>(null);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const mediaStreamRef = useRef<MediaStream | null>(null);
+  const audioChunksRef = useRef<Blob[]>([]);
+  const recordTimerRef = useRef<number | null>(null);
+  const cancelRecordingRef = useRef<boolean>(false);
+  const preferMediaRecorderRef = useRef<boolean>(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
 
@@ -207,16 +216,32 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [isOpen]);
 
+  const stopMediaStream = useCallback(() => {
+    if (recordTimerRef.current !== null) {
+      window.clearInterval(recordTimerRef.current);
+      recordTimerRef.current = null;
+    }
+    if (mediaStreamRef.current) {
+      mediaStreamRef.current.getTracks().forEach((t) => t.stop());
+      mediaStreamRef.current = null;
+    }
+  }, []);
+
   useEffect(() => {
     return () => {
       try {
         recognitionRef.current?.abort?.();
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+          cancelRecordingRef.current = true;
+          mediaRecorderRef.current.stop();
+        }
+        stopMediaStream();
         if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
           window.speechSynthesis.cancel();
         }
       } catch {}
     };
-  }, []);
+  }, [stopMediaStream]);
 
   const executeAction = useCallback(
     (action: PortalAgentAction): { ok: boolean; noteBn: string } => {
@@ -505,25 +530,251 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
     );
   };
 
-  const toggleVoiceListening = () => {
-    if (isListening) {
+  const handleSendAudioCommand = useCallback(
+    async (audioBlob: Blob, mimeType: string) => {
+      if (!loggedInAccount || isLoading) return;
+      setVoiceError(null);
+      setIsLoading(true);
+
+      const placeholderId = `usr-voice-${Date.now()}`;
+      setMessages((prev) => [
+        ...prev,
+        {
+          id: placeholderId,
+          role: 'user',
+          text: '🎤 বাংলা ভয়েস কমান্ড প্রক্রিয়াকরণ হচ্ছে...',
+          timestamp: formatNowTimeBn(),
+          viaVoice: true,
+        },
+      ]);
+
       try {
-        recognitionRef.current?.stop?.();
-      } catch {}
-      setIsListening(false);
+        const base64 = await new Promise<string>((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            const res = String(reader.result || '');
+            const commaIdx = res.indexOf(',');
+            resolve(commaIdx >= 0 ? res.slice(commaIdx + 1) : res);
+          };
+          reader.onerror = reject;
+          reader.readAsDataURL(audioBlob);
+        });
+
+        const historyPayload = messages
+          .filter((m) => m.id !== 'welcome-agent')
+          .slice(-6)
+          .map((m) => ({ role: m.role, text: m.text }));
+
+        const result = await runPortalAgentAudioCommand(base64, mimeType, historyPayload, {
+          students,
+          invoices,
+          attendanceRecords,
+          notices,
+          activityPosts,
+          pickupLogs,
+          currentRole,
+          loggedInAccount,
+          currentTab,
+        });
+
+        if (result.errorBn) {
+          setMessages((prev) => prev.filter((m) => m.id !== placeholderId));
+          setVoiceError(result.errorBn);
+          return;
+        }
+
+        const spokenText = result.transcriptBn || '🎤 বাংলা ভয়েস কমান্ড';
+        const processedActions: PortalAgentAction[] = result.actions.map((act) => {
+          if (!act.requiresConfirmation) {
+            const exec = executeAction(act);
+            return {
+              ...act,
+              status: exec.ok ? 'executed' : 'failed',
+              resultNoteBn: exec.noteBn,
+            };
+          }
+          return act;
+        });
+
+        setMessages((prev) => [
+          ...prev.map((m) => (m.id === placeholderId ? { ...m, text: spokenText } : m)),
+          {
+            id: `ast-${Date.now()}`,
+            role: 'assistant',
+            text: result.replyBn,
+            timestamp: formatNowTimeBn(),
+            provider: result.provider,
+            actions: processedActions,
+            suggestions: result.suggestions,
+          },
+        ]);
+
+        if (voiceReplyEnabled) {
+          speakBengali(result.replyBn);
+        }
+      } catch {
+        setMessages((prev) => prev.filter((m) => m.id !== placeholderId));
+        setVoiceError('ভয়েস অডিও প্রসেস করা যায়নি। আবার চেষ্টা করুন।');
+      } finally {
+        setIsLoading(false);
+      }
+    },
+    [
+      activityPosts,
+      attendanceRecords,
+      currentRole,
+      currentTab,
+      executeAction,
+      invoices,
+      isLoading,
+      loggedInAccount,
+      messages,
+      notices,
+      pickupLogs,
+      students,
+      voiceReplyEnabled,
+    ]
+  );
+
+  const startMediaRecorderVoice = useCallback(async () => {
+    if (
+      typeof navigator === 'undefined' ||
+      !navigator.mediaDevices ||
+      !navigator.mediaDevices.getUserMedia ||
+      typeof MediaRecorder === 'undefined'
+    ) {
+      setVoiceError('এই ডিভাইস বা ব্রাউজারে মাইক্রোফোন রেকর্ডিং সাপোর্ট পাওয়া যায়নি।');
       return;
     }
 
-    const SpeechCtor = getSpeechRecognitionCtor();
-    if (!SpeechCtor) {
-      setVoiceError(
-        'আপনার ব্রাউজারে বাংলা ভয়েস রিকগনিশন সাপোর্ট নেই। অনুগ্রহ করে Google Chrome বা Edge ব্যবহার করুন।'
-      );
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      mediaStreamRef.current = stream;
+
+      const preferredTypes = [
+        'audio/webm;codecs=opus',
+        'audio/webm',
+        'audio/mp4',
+        'audio/ogg;codecs=opus',
+      ];
+      const supportedMime =
+        preferredTypes.find((t) => {
+          try {
+            return MediaRecorder.isTypeSupported(t);
+          } catch {
+            return false;
+          }
+        }) || '';
+
+      const recorder = supportedMime
+        ? new MediaRecorder(stream, { mimeType: supportedMime })
+        : new MediaRecorder(stream);
+
+      audioChunksRef.current = [];
+      cancelRecordingRef.current = false;
+
+      recorder.ondataavailable = (ev: BlobEvent) => {
+        if (ev.data && ev.data.size > 0) {
+          audioChunksRef.current.push(ev.data);
+        }
+      };
+
+      recorder.onstop = () => {
+        const wasCancelled = cancelRecordingRef.current;
+        const chunks = audioChunksRef.current;
+        const mime = recorder.mimeType || supportedMime || 'audio/webm';
+        stopMediaStream();
+        setIsListening(false);
+        setVoiceMode(null);
+        setRecordSeconds(0);
+
+        if (!wasCancelled && chunks.length > 0) {
+          const blob = new Blob(chunks, { type: mime });
+          if (blob.size > 400) {
+            handleSendAudioCommand(blob, mime);
+          } else {
+            setVoiceError('অডিও খুব ছোট ছিল। মাইকে চাপ দিয়ে স্পষ্টভাবে বলুন।');
+          }
+        }
+      };
+
+      mediaRecorderRef.current = recorder;
+      recorder.start();
+      setIsListening(true);
+      setVoiceMode('recorder');
+      setRecordSeconds(0);
+      setVoiceError(null);
+
+      recordTimerRef.current = window.setInterval(() => {
+        setRecordSeconds((s) => {
+          if (s >= 24) {
+            try {
+              recorder.stop();
+            } catch {}
+          }
+          return s + 1;
+        });
+      }, 1000);
+    } catch (err: any) {
+      stopMediaStream();
+      setIsListening(false);
+      setVoiceMode(null);
+      if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
+        setVoiceError(
+          'মাইক্রোফোনের অনুমতি বন্ধ আছে। ব্রাউজারের অ্যাড্রেস বারে 🔒 আইকনে ক্লিক করে Microphone Allow করুন।'
+        );
+      } else if (err?.name === 'NotFoundError' || err?.name === 'DevicesNotFoundError') {
+        setVoiceError('এই ডিভাইসে কোনো মাইক্রোফোন সংযুক্ত পাওয়া যায়নি।');
+      } else {
+        setVoiceError('মাইক্রোফোন চালু করা যায়নি। অনুগ্রহ করে অনুমতি যাচাই করুন।');
+      }
+    }
+  }, [handleSendAudioCommand, stopMediaStream]);
+
+  const stopVoiceCapture = (cancel = false) => {
+    if (voiceMode === 'recorder') {
+      cancelRecordingRef.current = cancel;
+      try {
+        if (mediaRecorderRef.current && mediaRecorderRef.current.state !== 'inactive') {
+          mediaRecorderRef.current.stop();
+        } else {
+          stopMediaStream();
+          setIsListening(false);
+          setVoiceMode(null);
+        }
+      } catch {
+        stopMediaStream();
+        setIsListening(false);
+        setVoiceMode(null);
+      }
+      return;
+    }
+
+    try {
+      if (cancel) {
+        recognitionRef.current?.abort?.();
+      } else {
+        recognitionRef.current?.stop?.();
+      }
+    } catch {}
+    setIsListening(false);
+    setVoiceMode(null);
+  };
+
+  const toggleVoiceListening = () => {
+    if (isListening) {
+      stopVoiceCapture(false);
       return;
     }
 
     setVoiceError(null);
     setLiveTranscript('');
+
+    const SpeechCtor = getSpeechRecognitionCtor();
+    if (!SpeechCtor || preferMediaRecorderRef.current) {
+      startMediaRecorderVoice();
+      return;
+    }
 
     try {
       const recognition = new SpeechCtor();
@@ -533,9 +784,11 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
       recognition.maxAlternatives = 1;
 
       let finalCaptured = '';
+      let switchedToRecorder = false;
 
       recognition.onstart = () => {
         setIsListening(true);
+        setVoiceMode('speech');
       };
 
       recognition.onresult = (event: any) => {
@@ -556,19 +809,43 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
       };
 
       recognition.onerror = (event: any) => {
+        const errCode = String(event?.error || '');
+        // Automatically switch to MediaRecorder + Gemini Audio if browser speech service fails
+        if (
+          errCode === 'network' ||
+          errCode === 'service-not-allowed' ||
+          errCode === 'language-not-supported' ||
+          errCode === 'audio-capture'
+        ) {
+          switchedToRecorder = true;
+          preferMediaRecorderRef.current = true;
+          setIsListening(false);
+          setVoiceMode(null);
+          setLiveTranscript('');
+          startMediaRecorderVoice();
+          return;
+        }
+
         setIsListening(false);
+        setVoiceMode(null);
         setLiveTranscript('');
-        if (event.error === 'not-allowed') {
-          setVoiceError('মাইক্রোফোনের অনুমতি (Microphone Permission) চালু করুন।');
-        } else if (event.error === 'no-speech') {
+        if (errCode === 'not-allowed') {
+          setVoiceError(
+            'মাইক্রোফোনের অনুমতি বন্ধ আছে। অ্যাড্রেস বারে 🔒 আইকনে ক্লিক করে Microphone Allow করুন।'
+          );
+        } else if (errCode === 'no-speech') {
           setVoiceError('কোনো কথা শোনা যায়নি। মাইকে ক্লিক করে আবার বলুন।');
-        } else if (event.error !== 'aborted') {
-          setVoiceError('ভয়েস গ্রহণে সমস্যা হয়েছে, আবার চেষ্টা করুন।');
+        } else if (errCode !== 'aborted') {
+          switchedToRecorder = true;
+          preferMediaRecorderRef.current = true;
+          startMediaRecorderVoice();
         }
       };
 
       recognition.onend = () => {
+        if (switchedToRecorder) return;
         setIsListening(false);
+        setVoiceMode(null);
         const spoken = finalCaptured.trim();
         setLiveTranscript('');
         if (spoken) {
@@ -579,8 +856,8 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
       recognitionRef.current = recognition;
       recognition.start();
     } catch {
-      setIsListening(false);
-      setVoiceError('মাইক্রোফোন চালু করা যায়নি।');
+      preferMediaRecorderRef.current = true;
+      startMediaRecorderVoice();
     }
   };
 
@@ -948,23 +1225,48 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
 
           {/* Live Voice Listening Banner */}
           {isListening && (
-            <div className="px-4 py-2.5 bg-rose-50 border-t border-rose-200 flex items-center justify-between gap-2 shrink-0">
+            <div className="px-3.5 py-2.5 bg-rose-50 border-t border-rose-200 flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <span className="relative flex h-3 w-3 shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-3 w-3 bg-rose-600" />
                 </span>
                 <span className="text-xs font-bold text-rose-800 truncate">
-                  {liveTranscript ? `“${liveTranscript}”` : 'শুনছি... বাংলায় আপনার কমান্ড বলুন'}
+                  {voiceMode === 'recorder'
+                    ? `রেকর্ড হচ্ছে (${toBnDigits(Math.floor(recordSeconds / 60))}:${toBnDigits(String(recordSeconds % 60).padStart(2, '0'))}) · কথা বলে 'পাঠান' চাপুন`
+                    : liveTranscript
+                    ? `“${liveTranscript}”`
+                    : 'শুনছি... বাংলায় আপনার কমান্ড বলুন'}
                 </span>
               </div>
-              <button
-                type="button"
-                onClick={toggleVoiceListening}
-                className="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold shrink-0 cursor-pointer"
-              >
-                থামান
-              </button>
+              <div className="flex items-center gap-1.5 shrink-0">
+                {voiceMode === 'recorder' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => stopVoiceCapture(false)}
+                      className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold cursor-pointer"
+                    >
+                      পাঠান
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => stopVoiceCapture(true)}
+                      className="px-2 py-1 rounded-lg bg-white border border-rose-200 text-rose-700 text-[11px] font-bold cursor-pointer"
+                    >
+                      বাতিল
+                    </button>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => stopVoiceCapture(false)}
+                    className="px-2.5 py-1 rounded-lg bg-rose-600 text-white text-[11px] font-bold cursor-pointer"
+                  >
+                    থামান
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
