@@ -55,9 +55,9 @@ export const VisualAcademicCalendarWidget: React.FC<VisualAcademicCalendarWidget
   onDownloadPdf,
   createGoogleCalendarLink,
 }) => {
-  // Current calendar view state: default to November 2026 (index 10)
-  const [currentYear, setCurrentYear] = useState<number>(2026);
-  const [currentMonth, setCurrentMonth] = useState<number>(10); // November is index 10 (0-indexed)
+  // Current calendar view state: default to real current year & month
+  const [currentYear, setCurrentYear] = useState<number>(() => new Date().getFullYear());
+  const [currentMonth, setCurrentMonth] = useState<number>(() => new Date().getMonth());
   const [selectedCell, setSelectedCell] = useState<CalendarDayCell | null>(null);
 
   // Tooltip hover state
@@ -71,8 +71,8 @@ export const VisualAcademicCalendarWidget: React.FC<VisualAcademicCalendarWidget
   // Filter state inside the visual widget
   const [categoryFilter, setCategoryFilter] = useState<'all' | AcademicEventCategory>('all');
 
-  // Today reference (1 November 2026)
-  const todayRef = useMemo(() => new Date(2026, 10, 1), []);
+  // Real-time today reference
+  const todayRef = useMemo(() => new Date(), []);
 
   // Filter events if category is selected
   const displayEvents = useMemo(() => {
@@ -109,26 +109,44 @@ export const VisualAcademicCalendarWidget: React.FC<VisualAcademicCalendarWidget
   };
 
   const handleGoToToday = () => {
-    setCurrentYear(2026);
-    setCurrentMonth(10);
+    const now = new Date();
+    setCurrentYear(now.getFullYear());
+    setCurrentMonth(now.getMonth());
     // Auto-select today
-    const novGrid = generateMonthCalendarGrid(2026, 10, displayEvents, todayRef);
-    const todayCell = novGrid.cells.find((c) => c.isToday && c.isCurrentMonth);
+    const currentGrid = generateMonthCalendarGrid(
+      now.getFullYear(),
+      now.getMonth(),
+      displayEvents,
+      now
+    );
+    const todayCell = currentGrid.cells.find((c) => c.isToday && c.isCurrentMonth);
     if (todayCell) setSelectedCell(todayCell);
   };
 
-  // Month jumper options (Covering 2026-2027 Academic Year)
-  const academicMonthOptions = [
-    { year: 2026, month: 7, labelBn: 'আগস্ট ২০২৬ (August 2026)' },
-    { year: 2026, month: 8, labelBn: 'সেপ্টেম্বর ২০২৬ (September 2026)' },
-    { year: 2026, month: 9, labelBn: 'অক্টোবর ২০২৬ (October 2026)' },
-    { year: 2026, month: 10, labelBn: 'নভেম্বর ২০২৬ (November 2026) · চলতি মাস' },
-    { year: 2026, month: 11, labelBn: 'ডিসেম্বর ২০২৬ (December 2026)' },
-    { year: 2027, month: 0, labelBn: 'জানুয়ারি ২০২৭ (January 2027)' },
-    { year: 2027, month: 1, labelBn: 'ফেব্রুয়ারি ২০২৭ (February 2027)' },
-    { year: 2027, month: 2, labelBn: 'মার্চ ২০২৭ (March 2027)' },
-    { year: 2027, month: 3, labelBn: 'এপ্রিল ২০২৭ (April 2027)' },
-  ];
+  // Dynamic Month jumper options (all 12 months of current year + first 4 months of next year)
+  const academicMonthOptions = useMemo(() => {
+    const now = new Date();
+    const baseYear = now.getFullYear();
+    const curMonth = now.getMonth();
+    const opts: Array<{ year: number; month: number; labelBn: string }> = [];
+    for (let m = 0; m < 12; m++) {
+      opts.push({
+        year: baseYear,
+        month: m,
+        labelBn: `${BN_MONTH_NAMES[m]} ${toBengaliDigits(baseYear)} (${EN_MONTH_NAMES[m]} ${baseYear})${
+          m === curMonth ? ' · চলতি মাস' : ''
+        }`,
+      });
+    }
+    for (let m = 0; m < 4; m++) {
+      opts.push({
+        year: baseYear + 1,
+        month: m,
+        labelBn: `${BN_MONTH_NAMES[m]} ${toBengaliDigits(baseYear + 1)} (${EN_MONTH_NAMES[m]} ${baseYear + 1})`,
+      });
+    }
+    return opts;
+  }, []);
 
   // Tooltip mouse enter / leave
   const handleCellMouseEnter = (cell: CalendarDayCell, e: React.MouseEvent<HTMLButtonElement>) => {

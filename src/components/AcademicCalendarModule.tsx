@@ -120,9 +120,15 @@ export const AcademicCalendarModule: React.FC<AcademicCalendarModuleProps> = ({
   // View state: 'grid' (visual month) | 'agenda' (timeline cards) | 'list' (compact table)
   const [activeView, setActiveView] = useState<'grid' | 'agenda' | 'list'>('grid');
 
-  // Month navigation state: default to current date or November 2026
-  const [currentYear, setCurrentYear] = useState<number>(2026);
-  const [currentMonth, setCurrentMonth] = useState<number>(10); // November is 10 (0-indexed)
+  // Real-time current date helper
+  const getTodayIso = () => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  };
+
+  // Month navigation state: default to real current year & month
+  const [currentYear, setCurrentYear] = useState<number>(() => new Date().getFullYear());
+  const [currentMonth, setCurrentMonth] = useState<number>(() => new Date().getMonth());
 
   // Filters
   const [searchQuery, setSearchQuery] = useState('');
@@ -141,7 +147,7 @@ export const AcademicCalendarModule: React.FC<AcademicCalendarModuleProps> = ({
   const [formTitleBn, setFormTitleBn] = useState('');
   const [formTitleEn, setFormTitleEn] = useState('');
   const [formCategory, setFormCategory] = useState<AcademicEventCategory>('exam');
-  const [formStartDateIso, setFormStartDateIso] = useState('2026-11-15');
+  const [formStartDateIso, setFormStartDateIso] = useState<string>(() => getTodayIso());
   const [formEndDateIso, setFormEndDateIso] = useState('');
   const [formTimeBn, setFormTimeBn] = useState('সকাল ০৯:৩০ - দুপুর ১২:০০');
   const [formVenueBn, setFormVenueBn] = useState('আনন্দ পাঠশালা ক্যাম্পাস');
@@ -196,8 +202,8 @@ export const AcademicCalendarModule: React.FC<AcademicCalendarModuleProps> = ({
 
   const handleGoToToday = () => {
     const today = new Date();
-    setCurrentYear(2026);
-    setCurrentMonth(10); // November 2026
+    setCurrentYear(today.getFullYear());
+    setCurrentMonth(today.getMonth());
     setInspectedCell(null);
   };
 
@@ -266,7 +272,7 @@ export const AcademicCalendarModule: React.FC<AcademicCalendarModuleProps> = ({
 
   // Month Calendar Grid Data
   const monthData = useMemo(() => {
-    const todayRef = new Date(2026, 10, 1);
+    const todayRef = new Date();
     return generateMonthCalendarGrid(currentYear, currentMonth, filteredEvents, todayRef);
   }, [currentYear, currentMonth, filteredEvents]);
 
@@ -275,7 +281,7 @@ export const AcademicCalendarModule: React.FC<AcademicCalendarModuleProps> = ({
     setFormTitleBn('');
     setFormTitleEn('');
     setFormCategory('exam');
-    setFormStartDateIso('2026-11-15');
+    setFormStartDateIso(getTodayIso());
     setFormEndDateIso('');
     setFormTimeBn('সকাল ০৯:৩০ - দুপুর ১২:০০');
     setFormVenueBn('আনন্দ পাঠশালা ক্যাম্পাস');
@@ -303,7 +309,7 @@ export const AcademicCalendarModule: React.FC<AcademicCalendarModuleProps> = ({
     setFormTitleBn(event.titleBn);
     setFormTitleEn(event.titleEn || '');
     setFormCategory(event.category);
-    setFormStartDateIso(formatBengaliToIso(event.startDate) || '2026-11-15');
+    setFormStartDateIso(formatBengaliToIso(event.startDate) || getTodayIso());
     setFormEndDateIso(formatBengaliToIso(event.endDate) || '');
     setFormTimeBn(event.timeBn || '');
     setFormVenueBn(event.venueBn || 'আনন্দ পাঠশালা ক্যাম্পাস');
@@ -446,7 +452,8 @@ export const AcademicCalendarModule: React.FC<AcademicCalendarModuleProps> = ({
   const getEventCountdownLabel = (event: AcademicCalendarEvent) => {
     const parsedStart = parseDateString(event.startDate);
     if (!parsedStart) return null;
-    const today = new Date(2026, 10, 8); // reference current time in mock
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const eventDate = new Date(parsedStart.year, parsedStart.month, parsedStart.day);
     const diffTime = eventDate.getTime() - today.getTime();
     const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
@@ -848,7 +855,7 @@ export const AcademicCalendarModule: React.FC<AcademicCalendarModuleProps> = ({
                 onClick={handleGoToToday}
                 className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold transition cursor-pointer"
               >
-                নভেম্বর ২০২৬
+                আজ ({BN_MONTH_NAMES[new Date().getMonth()]} {toBengaliDigits(new Date().getFullYear())})
               </button>
 
               {isAdmin && (
