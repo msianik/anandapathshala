@@ -97,7 +97,7 @@ function renderFormattedText(text: string): React.ReactNode {
   });
 }
 
-function speakBengali(text: string) {
+function speakBengali(text: string, onStart?: () => void, onEnd?: () => void) {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
   try {
     window.speechSynthesis.cancel();
@@ -114,9 +114,12 @@ function speakBengali(text: string) {
       voices.find((v) => v.lang.toLowerCase().includes('bn-bd')) ||
       voices.find((v) => v.lang.toLowerCase().startsWith('bn'));
     if (bnVoice) utterance.voice = bnVoice;
+    utterance.onstart = () => onStart?.();
+    utterance.onend = () => onEnd?.();
+    utterance.onerror = () => onEnd?.();
     window.speechSynthesis.speak(utterance);
   } catch {
-    // Ignore speech synthesis errors on unsupported browsers
+    onEnd?.();
   }
 }
 
@@ -137,7 +140,8 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
   onSendBroadcastNotification,
 }) => {
   const [isInputOpen, setIsInputOpen] = useState(false);
-  const [messagesVisible, setMessagesVisible] = useState(true);
+  const [messagesVisible, setMessagesVisible] = useState(false);
+  const [isSpeaking, setIsSpeaking] = useState(false);
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -374,7 +378,9 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
 
       setInputText('');
       setVoiceError(null);
-      setMessagesVisible(true);
+      if (!viaVoice) {
+        setMessagesVisible(true);
+      }
 
       const userMsg: PortalAgentMessage = {
         id: `usr-${Date.now()}`,
@@ -428,8 +434,16 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
           },
         ]);
 
-        if (voiceReplyEnabled) {
-          speakBengali(result.replyBn);
+        // Voice command ALWAYS answers by voice (without popping up text bubbles unless confirmation needed)
+        if (viaVoice || voiceReplyEnabled) {
+          speakBengali(
+            result.replyBn,
+            () => setIsSpeaking(true),
+            () => setIsSpeaking(false)
+          );
+        }
+        if (viaVoice && processedActions.some((a) => a.requiresConfirmation)) {
+          setMessagesVisible(true);
         }
       } catch {
         setMessages((prev) => [
@@ -466,7 +480,6 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
     async (audioBlob: Blob, mimeType: string) => {
       if (!loggedInAccount || isLoading) return;
       setVoiceError(null);
-      setMessagesVisible(true);
       setIsLoading(true);
 
       const placeholderId = `usr-voice-${Date.now()}`;
@@ -475,7 +488,7 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
         {
           id: placeholderId,
           role: 'user',
-          text: '🎤 কথা শোনা হয়েছে, প্রসেস হচ্ছে...',
+          text: '🎤 ভয়েস কমান্ড...',
           timestamp: formatNowTimeBn(),
           viaVoice: true,
         },
@@ -540,8 +553,14 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
           },
         ]);
 
-        if (voiceReplyEnabled) {
-          speakBengali(result.replyBn);
+        // Voice command answers directly in Bengali voice without popping up text messages
+        speakBengali(
+          result.replyBn,
+          () => setIsSpeaking(true),
+          () => setIsSpeaking(false)
+        );
+        if (processedActions.some((a) => a.requiresConfirmation)) {
+          setMessagesVisible(true);
         }
       } catch {
         setMessages((prev) => prev.filter((m) => m.id !== placeholderId));
@@ -635,7 +654,6 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
       setVoiceMode('recorder');
       setRecordSeconds(0);
       setVoiceError(null);
-      setMessagesVisible(true);
 
       recordTimerRef.current = window.setInterval(() => {
         setRecordSeconds((s) => {
@@ -699,7 +717,10 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
 
     setVoiceError(null);
     setLiveTranscript('');
-    setMessagesVisible(true);
+    // Keep text messages hidden in voice-only mode unless user explicitly opened text mode
+    if (!isInputOpen) {
+      setMessagesVisible(false);
+    }
 
     const SpeechCtor = getSpeechRecognitionCtor();
     if (!SpeechCtor || preferMediaRecorderRef.current) {
@@ -837,14 +858,18 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
   }
 
   const hasFloatingFeed =
-    (messagesVisible && messages.length > 0) || isLoading || isListening || Boolean(voiceError);
+    (messagesVisible && messages.length > 0) ||
+    isLoading ||
+    isListening ||
+    isSpeaking ||
+    Boolean(voiceError);
 
   return (
-    <div className="fixed bottom-20 lg:bottom-5 right-3 sm:right-5 z-40 flex flex-col items-end gap-2 max-w-[calc(100vw-1.5rem)] sm:max-w-[360px] pointer-events-none">
-      {/* Floating Message Bubbles Stack (No box/sidebar/backdrop — only message pills rise upward) */}
+    <div className="fixed bottom-20 lg:bottom-5 right-3 sm:right-5 z-40 flex flex-col items-end gap-1.5 max-w-[calc(100vw-1.5rem)] sm:max-w-[300px] pointer-events-none">
+      {/* Floating Message Bubbles Stack (Right-aligned, small text, only shown when Agent is clicked) */}
       {hasFloatingFeed && (
-        <div className="w-full max-h-[58vh] overflow-y-auto flex flex-col gap-2 pr-0.5 pointer-events-auto no-scrollbar">
-          {/* Tiny floating clear/hide pill when messages exist */}
+        <div className="w-full max-h-[52vh] overflow-y-auto flex flex-col items-end gap-1.5 pr-0.5 pointer-events-auto no-scrollbar">
+          {/* Tiny floating voice/close icons when text messages are visible */}
           {messagesVisible && messages.length > 0 && (
             <div className="flex justify-end gap-1 sticky top-0 z-10">
               <button
@@ -854,61 +879,61 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
                   setVoiceReplyEnabled(next);
                   if (!next && typeof window !== 'undefined' && 'speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
+                    setIsSpeaking(false);
                   }
                 }}
                 title={voiceReplyEnabled ? 'ভয়েস উত্তর বন্ধ' : 'ভয়েস উত্তর চালু'}
-                className={`p-1.5 rounded-full backdrop-blur-md border shadow-sm transition cursor-pointer ${
+                className={`p-1 rounded-full backdrop-blur-md border shadow-xs transition cursor-pointer ${
                   voiceReplyEnabled
                     ? 'bg-emerald-600 text-white border-emerald-500'
                     : 'bg-white/90 text-slate-600 border-slate-200 hover:bg-white'
                 }`}
               >
-                {voiceReplyEnabled ? <Volume2 className="w-3 h-3" /> : <VolumeX className="w-3 h-3" />}
+                {voiceReplyEnabled ? <Volume2 className="w-2.5 h-2.5" /> : <VolumeX className="w-2.5 h-2.5" />}
               </button>
               <button
                 type="button"
                 onClick={() => {
-                  setMessages([]);
+                  setMessagesVisible(false);
+                  setIsInputOpen(false);
                   setVoiceError(null);
                   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
                     window.speechSynthesis.cancel();
+                    setIsSpeaking(false);
                   }
                 }}
-                title="মেসেজ সরান"
-                className="p-1.5 rounded-full bg-white/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 backdrop-blur-md border border-slate-200 shadow-sm transition cursor-pointer"
+                title="লুকান"
+                className="p-1 rounded-full bg-white/90 hover:bg-rose-50 text-slate-600 hover:text-rose-600 backdrop-blur-md border border-slate-200 shadow-xs transition cursor-pointer"
               >
-                <X className="w-3 h-3" />
+                <X className="w-2.5 h-2.5" />
               </button>
             </div>
           )}
 
-          {/* Individual Floating Message Bubbles */}
+          {/* Individual Right-Aligned Compact Floating Message Bubbles */}
           {messagesVisible &&
             messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
-              >
+              <div key={msg.id} className="w-full flex flex-col items-end">
                 <div
-                  className={`max-w-[92%] rounded-2xl px-3.5 py-2.5 text-xs shadow-lg backdrop-blur-md ${
+                  className={`max-w-[94%] rounded-2xl px-2.5 py-1.5 text-[11px] leading-snug text-right shadow-md backdrop-blur-md ${
                     msg.role === 'user'
                       ? 'bg-emerald-700/95 text-white rounded-br-sm border border-emerald-500/40'
-                      : 'bg-white/95 text-slate-800 rounded-bl-sm border border-slate-200/90'
+                      : 'bg-white/95 text-slate-800 rounded-br-sm border border-slate-200/90'
                   }`}
                 >
                   {msg.role === 'user' ? (
-                    <div className="leading-relaxed font-medium">{msg.text}</div>
+                    <div className="font-medium">{msg.text}</div>
                   ) : (
                     <div className="space-y-0.5">{renderFormattedText(msg.text)}</div>
                   )}
 
                   {/* Compact Action Preview / Confirmation inside the floating bubble */}
                   {msg.actions && msg.actions.length > 0 && (
-                    <div className="mt-2 space-y-2">
+                    <div className="mt-1.5 space-y-1.5 text-left">
                       {msg.actions.map((act) => (
                         <div
                           key={act.id}
-                          className={`rounded-xl border p-2.5 text-[11px] ${
+                          className={`rounded-xl border p-2 text-[10px] ${
                             act.status === 'executed'
                               ? 'bg-emerald-50 border-emerald-200'
                               : act.status === 'cancelled'
@@ -918,33 +943,33 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
                               : 'bg-amber-50/90 border-amber-200'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-2 mb-1">
-                            <div className="flex items-center gap-1.5 font-bold text-slate-800">
-                              {act.type === 'navigate' && <Navigation className="w-3.5 h-3.5 text-emerald-600" />}
-                              {act.type === 'publish_notice' && <Megaphone className="w-3.5 h-3.5 text-amber-600" />}
-                              {act.type === 'add_diary_post' && <BookOpen className="w-3.5 h-3.5 text-teal-600" />}
-                              {act.type === 'mark_attendance' && <ClipboardCheck className="w-3.5 h-3.5 text-indigo-600" />}
-                              {act.type === 'send_broadcast' && <Bell className="w-3.5 h-3.5 text-rose-600" />}
-                              {act.type === 'draft_sms' && <MessageSquareText className="w-3.5 h-3.5 text-cyan-600" />}
+                          <div className="flex items-center justify-between gap-1.5 mb-1">
+                            <div className="flex items-center gap-1 font-bold text-slate-800">
+                              {act.type === 'navigate' && <Navigation className="w-3 h-3 text-emerald-600" />}
+                              {act.type === 'publish_notice' && <Megaphone className="w-3 h-3 text-amber-600" />}
+                              {act.type === 'add_diary_post' && <BookOpen className="w-3 h-3 text-teal-600" />}
+                              {act.type === 'mark_attendance' && <ClipboardCheck className="w-3 h-3 text-indigo-600" />}
+                              {act.type === 'send_broadcast' && <Bell className="w-3 h-3 text-rose-600" />}
+                              {act.type === 'draft_sms' && <MessageSquareText className="w-3 h-3 text-cyan-600" />}
                               <span>{act.labelBn}</span>
                             </div>
                             {act.status === 'executed' && (
-                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                              <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
                             )}
                             {act.status === 'cancelled' && (
-                              <XCircle className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                              <XCircle className="w-3 h-3 text-slate-500 shrink-0" />
                             )}
                           </div>
 
                           {act.type === 'publish_notice' && (
-                            <div className="bg-white/90 rounded-lg p-2 border border-amber-200/70 space-y-0.5 text-slate-700">
+                            <div className="bg-white/90 rounded-lg p-1.5 border border-amber-200/70 space-y-0.5 text-slate-700">
                               <div className="font-bold text-slate-900">{act.params.titleBn}</div>
                               <div>{act.params.descriptionBn}</div>
                             </div>
                           )}
 
                           {act.type === 'add_diary_post' && (
-                            <div className="bg-white/90 rounded-lg p-2 border border-amber-200/70 space-y-0.5 text-slate-700">
+                            <div className="bg-white/90 rounded-lg p-1.5 border border-amber-200/70 space-y-0.5 text-slate-700">
                               <div className="font-bold text-slate-900">
                                 {CLASS_LABELS_BN[act.params.className] || act.params.className} — {act.params.titleBn}
                               </div>
@@ -953,14 +978,14 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
                           )}
 
                           {act.type === 'send_broadcast' && (
-                            <div className="bg-white/90 rounded-lg p-2 border border-amber-200/70 space-y-0.5 text-slate-700">
+                            <div className="bg-white/90 rounded-lg p-1.5 border border-amber-200/70 space-y-0.5 text-slate-700">
                               <div className="font-bold text-slate-900">{act.params.titleBn}</div>
                               <div>{act.params.bodyBn}</div>
                             </div>
                           )}
 
                           {act.type === 'mark_attendance' && Array.isArray(act.params.updates) && (
-                            <div className="bg-white/90 rounded-lg p-2 border border-amber-200/70 space-y-0.5 text-slate-700">
+                            <div className="bg-white/90 rounded-lg p-1.5 border border-amber-200/70 space-y-0.5 text-slate-700">
                               {act.params.updates.slice(0, 5).map((u: any, i: number) => (
                                 <div key={i} className="flex justify-between">
                                   <span>{u.studentNameBn}</span>
@@ -973,22 +998,22 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
                           )}
 
                           {act.type === 'draft_sms' && (
-                            <div className="space-y-1.5 mt-1">
-                              <div className="bg-white rounded-lg p-2 border border-emerald-200 text-slate-800 select-all">
+                            <div className="space-y-1 mt-1">
+                              <div className="bg-white rounded-lg p-1.5 border border-emerald-200 text-slate-800 select-all">
                                 {act.params.messageBn}
                               </div>
                               <button
                                 type="button"
                                 onClick={() => handleCopySms(act.id, String(act.params.messageBn || ''))}
-                                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[11px] font-bold transition cursor-pointer"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold transition cursor-pointer"
                               >
                                 {copiedActionId === act.id ? (
                                   <>
-                                    <Check className="w-3 h-3" /> কপি হয়েছে
+                                    <Check className="w-2.5 h-2.5" /> কপি হয়েছে
                                   </>
                                 ) : (
                                   <>
-                                    <Copy className="w-3 h-3" /> কপি করুন
+                                    <Copy className="w-2.5 h-2.5" /> কপি করুন
                                   </>
                                 )}
                               </button>
@@ -996,18 +1021,18 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
                           )}
 
                           {act.status === 'pending' && act.requiresConfirmation && (
-                            <div className="flex items-center gap-1.5 mt-2">
+                            <div className="flex items-center gap-1.5 mt-1.5">
                               <button
                                 type="button"
                                 onClick={() => handleConfirmAction(msg.id, act.id)}
-                                className="flex-1 px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition cursor-pointer"
+                                className="flex-1 px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition cursor-pointer"
                               >
                                 নিশ্চিত করুন
                               </button>
                               <button
                                 type="button"
                                 onClick={() => handleCancelAction(msg.id, act.id)}
-                                className="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-bold transition cursor-pointer"
+                                className="px-2 py-1 rounded-lg bg-white hover:bg-slate-100 text-slate-600 border border-slate-200 font-bold transition cursor-pointer"
                               >
                                 বাতিল
                               </button>
@@ -1035,73 +1060,88 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
               </div>
             ))}
 
-          {/* Floating Loading Bubble */}
+          {/* Floating Loading Pill (Right-aligned) */}
           {isLoading && (
-            <div className="flex justify-start">
-              <div className="bg-white/95 backdrop-blur-md border border-slate-200 rounded-2xl rounded-bl-sm px-3 py-2 text-xs text-slate-700 flex items-center gap-2 shadow-lg">
-                <Loader2 className="w-3.5 h-3.5 text-emerald-600 animate-spin" />
-                <span>কাজ করছে...</span>
-              </div>
+            <div className="bg-white/95 backdrop-blur-md border border-slate-200 rounded-full px-2.5 py-1 text-[11px] text-slate-700 flex items-center gap-1.5 shadow-md">
+              <Loader2 className="w-3 h-3 text-emerald-600 animate-spin" />
+              <span>শুনছে...</span>
             </div>
           )}
 
-          {/* Floating Voice Recording Pill */}
+          {/* Floating Speaking Pill (Voice Answer Active) */}
+          {isSpeaking && !isListening && (
+            <div className="bg-emerald-700/95 backdrop-blur-md text-white rounded-full px-2.5 py-1 text-[11px] shadow-md flex items-center gap-1.5 border border-emerald-400/40">
+              <Volume2 className="w-3 h-3 text-amber-200 animate-pulse" />
+              <span className="font-semibold">উত্তর দিচ্ছে...</span>
+              <button
+                type="button"
+                onClick={() => {
+                  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+                    window.speechSynthesis.cancel();
+                  }
+                  setIsSpeaking(false);
+                }}
+                className="p-0.5 rounded-full hover:bg-white/20 cursor-pointer"
+                title="থামান"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          )}
+
+          {/* Floating Voice Recording Pill (Right-aligned) */}
           {isListening && (
-            <div className="flex justify-end">
-              <div className="bg-rose-600/95 backdrop-blur-md text-white rounded-2xl px-3 py-2 text-xs shadow-lg flex items-center gap-2 border border-rose-400/40">
-                <span className="relative flex h-2.5 w-2.5 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-white" />
-                </span>
-                <span className="font-bold max-w-[190px] truncate">
-                  {voiceMode === 'recorder'
-                    ? `${toBnDigits(Math.floor(recordSeconds / 60))}:${toBnDigits(String(recordSeconds % 60).padStart(2, '0'))} শুনছি...`
-                    : liveTranscript || 'শুনছি...'}
-                </span>
-                {voiceMode === 'recorder' ? (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => stopVoiceCapture(false)}
-                      className="px-2 py-0.5 rounded-lg bg-white text-emerald-800 text-[11px] font-black cursor-pointer"
-                    >
-                      পাঠান
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => stopVoiceCapture(true)}
-                      className="p-0.5 rounded-lg hover:bg-white/20 text-white cursor-pointer"
-                      title="বাতিল"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </>
-                ) : (
+            <div className="bg-rose-600/95 backdrop-blur-md text-white rounded-full px-2.5 py-1 text-[11px] shadow-md flex items-center gap-1.5 border border-rose-400/40">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-white opacity-75" />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
+              </span>
+              <span className="font-bold max-w-[150px] truncate">
+                {voiceMode === 'recorder'
+                  ? `${toBnDigits(Math.floor(recordSeconds / 60))}:${toBnDigits(String(recordSeconds % 60).padStart(2, '0'))}`
+                  : liveTranscript || 'শুনছি...'}
+              </span>
+              {voiceMode === 'recorder' ? (
+                <>
                   <button
                     type="button"
                     onClick={() => stopVoiceCapture(false)}
-                    className="px-2 py-0.5 rounded-lg bg-white text-rose-700 text-[11px] font-black cursor-pointer"
+                    className="px-2 py-0.5 rounded-full bg-white text-emerald-800 text-[10px] font-black cursor-pointer"
                   >
-                    থামান
+                    পাঠান
                   </button>
-                )}
-              </div>
+                  <button
+                    type="button"
+                    onClick={() => stopVoiceCapture(true)}
+                    className="p-0.5 rounded-full hover:bg-white/20 text-white cursor-pointer"
+                    title="বাতিল"
+                  >
+                    <X className="w-3 h-3" />
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => stopVoiceCapture(false)}
+                  className="px-2 py-0.5 rounded-full bg-white text-rose-700 text-[10px] font-black cursor-pointer"
+                >
+                  থামান
+                </button>
+              )}
             </div>
           )}
 
-          {/* Floating Voice Error Pill */}
+          {/* Floating Voice Error Pill (Right-aligned) */}
           {voiceError && (
-            <div className="flex justify-end">
-              <div className="bg-amber-50/95 backdrop-blur-md border border-amber-300 text-amber-900 rounded-2xl px-3 py-2 text-[11px] font-semibold shadow-lg flex items-center gap-2">
-                <span>{voiceError}</span>
-                <button
-                  type="button"
-                  onClick={() => setVoiceError(null)}
-                  className="text-amber-700 hover:text-amber-950 cursor-pointer shrink-0"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
+            <div className="bg-amber-50/95 backdrop-blur-md border border-amber-300 text-amber-900 rounded-2xl px-2.5 py-1.5 text-[10px] font-semibold shadow-md flex items-center gap-1.5 text-right">
+              <span>{voiceError}</span>
+              <button
+                type="button"
+                onClick={() => setVoiceError(null)}
+                className="text-amber-700 hover:text-amber-950 cursor-pointer shrink-0"
+              >
+                <X className="w-3 h-3" />
+              </button>
             </div>
           )}
 
@@ -1109,14 +1149,14 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
         </div>
       )}
 
-      {/* Floating Compact Text Input Pill (appears right above the main pill when clicking "আনন্দ / AI এজেন্ট") */}
+      {/* Floating Compact Text Input Pill (appears when clicking "আনন্দ / AI এজেন্ট") */}
       {isInputOpen && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
             handleSendCommand(inputText, false);
           }}
-          className="pointer-events-auto w-[290px] sm:w-[320px] bg-white/95 backdrop-blur-md border border-emerald-200 rounded-full p-1.5 pl-3.5 shadow-xl flex items-center gap-1.5"
+          className="pointer-events-auto w-[250px] sm:w-[270px] bg-white/95 backdrop-blur-md border border-emerald-200 rounded-full p-1 pl-3 shadow-lg flex items-center gap-1"
         >
           <input
             ref={inputRef}
@@ -1125,68 +1165,71 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
             onChange={(e) => setInputText(e.target.value)}
             placeholder="কমান্ড লিখুন..."
             disabled={isLoading}
-            className="flex-1 bg-transparent text-xs sm:text-sm text-slate-800 placeholder:text-slate-400 outline-none min-w-0"
+            className="flex-1 bg-transparent text-[11px] text-slate-800 placeholder:text-slate-400 outline-none min-w-0 text-right"
           />
           <button
             type="submit"
             disabled={isLoading || !inputText.trim()}
             title="পাঠান"
-            className="w-8 h-8 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white flex items-center justify-center shrink-0 transition cursor-pointer"
+            className="w-7 h-7 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-200 disabled:text-slate-400 text-white flex items-center justify-center shrink-0 transition cursor-pointer"
           >
-            <Send className="w-3.5 h-3.5" />
+            <Send className="w-3 h-3" />
           </button>
           <button
             type="button"
-            onClick={() => setIsInputOpen(false)}
+            onClick={() => {
+              setIsInputOpen(false);
+              setMessagesVisible(false);
+            }}
             title="বন্ধ"
-            className="w-7 h-7 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center shrink-0 transition cursor-pointer"
+            className="w-6 h-6 rounded-full hover:bg-slate-100 text-slate-400 hover:text-slate-600 flex items-center justify-center shrink-0 transition cursor-pointer"
           >
-            <X className="w-3.5 h-3.5" />
+            <X className="w-3 h-3" />
           </button>
         </form>
       )}
 
       {/* Minimal Floating Pill: "আনন্দ / AI এজেন্ট" + Direct Mic Button */}
-      <div className="pointer-events-auto flex items-center gap-1.5 p-1.5 pl-2 rounded-full bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white shadow-xl shadow-emerald-900/25 border border-white/25">
-        {/* Click Agent Name -> Toggle compact floating text input */}
+      <div className="pointer-events-auto flex items-center gap-1 p-1 pl-1.5 rounded-full bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white shadow-lg shadow-emerald-900/25 border border-white/25">
+        {/* Click Agent Name -> Toggle compact floating text input + right-aligned messages */}
         <button
           type="button"
           onClick={() => {
             setIsInputOpen((prev) => {
               const next = !prev;
+              setMessagesVisible(next);
               if (next) {
-                setMessagesVisible(true);
                 window.setTimeout(() => inputRef.current?.focus(), 60);
               }
               return next;
             });
           }}
           title="লিখে কমান্ড দিন (Alt + A)"
-          className="flex items-center gap-2 pr-2 py-0.5 rounded-full hover:bg-white/10 transition cursor-pointer"
+          className="flex items-center gap-1.5 pr-1.5 py-0.5 rounded-full hover:bg-white/10 transition cursor-pointer"
         >
-          <span className="relative flex items-center justify-center w-8 h-8 rounded-full bg-white/20 backdrop-blur-xs shrink-0">
-            <Sparkles className="w-4 h-4 text-amber-200" />
-            <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-lime-300 border border-emerald-700" />
+          <span className="relative flex items-center justify-center w-7 h-7 rounded-full bg-white/20 backdrop-blur-xs shrink-0">
+            <Sparkles className="w-3.5 h-3.5 text-amber-200" />
+            <span className="absolute -top-0.5 -right-0.5 w-1.5 h-1.5 rounded-full bg-lime-300 border border-emerald-700" />
           </span>
           <div className="text-left leading-none">
-            <div className="text-xs font-black tracking-tight">আনন্দ</div>
-            <div className="text-[10px] text-emerald-100 font-semibold mt-0.5">AI এজেন্ট</div>
+            <div className="text-[11px] font-black tracking-tight">আনন্দ</div>
+            <div className="text-[9px] text-emerald-100 font-semibold mt-0.5">AI এজেন্ট</div>
           </div>
         </button>
 
-        {/* Direct Voice Mic Button */}
+        {/* Direct Voice Mic Button (Voice-only answer) */}
         <button
           type="button"
           onClick={toggleVoiceListening}
           disabled={isLoading}
           title={isListening ? 'কথা শেষ করে পাঠান' : 'সরাসরি কথা বলুন'}
-          className={`w-9 h-9 rounded-full flex items-center justify-center shrink-0 transition cursor-pointer ${
+          className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition cursor-pointer ${
             isListening
               ? 'bg-rose-500 text-white shadow-md animate-pulse ring-2 ring-white/60'
               : 'bg-white/20 hover:bg-white/30 text-white'
           }`}
         >
-          {isListening ? <MicOff className="w-4 h-4" /> : <Mic className="w-4 h-4" />}
+          {isListening ? <MicOff className="w-3.5 h-3.5" /> : <Mic className="w-3.5 h-3.5" />}
         </button>
       </div>
     </div>
