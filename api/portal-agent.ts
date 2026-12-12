@@ -265,7 +265,7 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
           .join('\n')
       : 'None';
 
-    const snapshotJson = JSON.stringify(body.contextSnapshot || {}).slice(0, 14000);
+    const snapshotJson = JSON.stringify(body.contextSnapshot || {}).slice(0, 48000);
 
     const fullInput = `Live Portal Context Snapshot (JSON):
 ${snapshotJson}

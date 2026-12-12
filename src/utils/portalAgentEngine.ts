@@ -9,6 +9,8 @@ import {
   Student,
   UserRole,
 } from '../types/school';
+import { getStudentsWithBirthdayThisWeek } from './birthdayLogic';
+import { getStoredStaffMembers } from './staffManagementLogic';
 
 export const AI_AGENT_ALLOWED_ROLES: UserRole[] = [
   'super_admin',
@@ -155,6 +157,10 @@ export function detectClassFromText(text: string, fallbackClass?: string): Schoo
 export function buildPortalContextSnapshot(data: PortalAgentLiveData): Record<string, unknown> {
   const { students, invoices, attendanceRecords, notices, activityPosts, pickupLogs } = data;
 
+  const now = new Date();
+  const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  const currentMonth = now.getMonth() + 1;
+
   const presentRecords = attendanceRecords.filter((r) => r.status === 'present');
   const absentRecords = attendanceRecords.filter((r) => r.status === 'absent');
   const lateRecords = attendanceRecords.filter((r) => r.status === 'late');
@@ -172,10 +178,70 @@ export function buildPortalContextSnapshot(data: PortalAgentLiveData): Record<st
     classDistribution[s.className] = (classDistribution[s.className] || 0) + 1;
   });
 
+  // Birthdays (today + next 7 days + current month)
+  let weeklyBirthdays: ReturnType<typeof getStudentsWithBirthdayThisWeek> = [];
+  try {
+    weeklyBirthdays = getStudentsWithBirthdayThisWeek(students);
+  } catch {}
+
+  const todayBirthdays = weeklyBirthdays
+    .filter((m) => m.isToday)
+    .map((m) => ({
+      studentId: m.student.id,
+      nameBn: m.student.nameBn,
+      rollNo: m.student.rollNo,
+      className: m.student.className,
+      birthDate: m.student.birthDate,
+      turningAge: m.turningAge,
+      phone: m.student.emergencyPhone,
+    }));
+
+  const upcomingBirthdays = weeklyBirthdays
+    .filter((m) => !m.isToday)
+    .map((m) => ({
+      studentId: m.student.id,
+      nameBn: m.student.nameBn,
+      rollNo: m.student.rollNo,
+      className: m.student.className,
+      birthDate: m.student.birthDate,
+      daysUntil: m.daysUntil,
+      turningAge: m.turningAge,
+      phone: m.student.emergencyPhone,
+    }));
+
+  const thisMonthBirthdays = students
+    .filter((s) => {
+      if (!s.birthDate) return false;
+      const parts = s.birthDate.split('-');
+      return parts.length === 3 && Number(parts[1]) === currentMonth;
+    })
+    .map((s) => ({
+      nameBn: s.nameBn,
+      className: s.className,
+      rollNo: s.rollNo,
+      birthDate: s.birthDate,
+    }));
+
+  // Staff / Teachers directory
+  let staffList: Array<Record<string, unknown>> = [];
+  try {
+    staffList = getStoredStaffMembers().map((t: any) => ({
+      id: t.id,
+      nameBn: t.nameBn,
+      designationBn: t.designationBn || t.roleBn || '',
+      phone: t.phone || '',
+      subjectBn: t.subjectBn || '',
+      assignedClass: t.assignedClass || '',
+      bloodGroup: t.bloodGroup || '',
+    }));
+  } catch {}
+
   return {
+    todayIso,
     todayDateBn: getTodayBnDate(),
     summary: {
       totalStudents: students.length,
+      totalStaff: staffList.length,
       classDistribution,
       attendance: {
         totalMarked: attendanceRecords.length,
@@ -190,11 +256,18 @@ export function buildPortalContextSnapshot(data: PortalAgentLiveData): Record<st
         totalCollectedBdt: totalCollected,
         totalDueBdt: totalDue,
       },
+      birthdaysTodayCount: todayBirthdays.length,
+      birthdaysThisWeekCount: upcomingBirthdays.length,
       noticesCount: notices.length,
       diaryPostsCount: activityPosts.length,
       todayPickupLogsCount: pickupLogs.length,
     },
-    absentStudents: absentRecords.slice(0, 25).map((r) => ({
+    birthdays: {
+      today: todayBirthdays,
+      upcomingNext7Days: upcomingBirthdays,
+      thisMonth: thisMonthBirthdays,
+    },
+    absentStudents: absentRecords.map((r) => ({
       studentId: r.studentId,
       nameBn: r.studentNameBn,
       rollNo: r.rollNo,
@@ -202,14 +275,14 @@ export function buildPortalContextSnapshot(data: PortalAgentLiveData): Record<st
       phone: studentPhoneMap.get(r.studentId) || '',
       reason: r.absentReasonBn || '',
     })),
-    lateStudents: lateRecords.slice(0, 15).map((r) => ({
+    lateStudents: lateRecords.map((r) => ({
       studentId: r.studentId,
       nameBn: r.studentNameBn,
       rollNo: r.rollNo,
       className: r.className,
       checkInTime: r.checkInTime || '',
     })),
-    dueFeeInvoices: dueInvoices.slice(0, 25).map((i) => ({
+    dueFeeInvoices: dueInvoices.map((i) => ({
       invoiceNo: i.invoiceNo,
       studentId: i.studentId,
       studentNameBn: i.studentNameBn,
@@ -219,24 +292,47 @@ export function buildPortalContextSnapshot(data: PortalAgentLiveData): Record<st
       status: i.status,
       phone: studentPhoneMap.get(i.studentId) || '',
     })),
-    studentsDirectory: students.slice(0, 60).map((s) => ({
+    studentsDirectory: students.map((s) => ({
       id: s.id,
-      rollNo: s.rollNo,
+      roll: s.rollNo,
       nameBn: s.nameBn,
       nameEn: s.nameEn,
-      className: s.className,
-      section: s.section,
-      bloodGroup: s.bloodGroup,
-      fatherNameBn: s.fatherNameBn,
-      motherNameBn: s.motherNameBn,
+      cls: s.className,
+      sec: s.section,
+      dob: s.birthDate,
+      bg: s.bloodGroup,
+      gender: s.gender,
+      allergies: s.allergies || '',
+      father: s.fatherNameBn,
+      mother: s.motherNameBn,
       phone: s.emergencyPhone,
+      addr: s.homeAddressBn || '',
       status: s.currentStatus,
+      fee: s.monthlyFee || 0,
     })),
-    recentNotices: notices.slice(0, 5).map((n) => ({
+    staffDirectory: staffList,
+    recentNotices: notices.slice(0, 10).map((n) => ({
       titleBn: n.titleBn,
       category: n.category,
       dateBn: n.dateBn,
       priority: n.priority,
+      descriptionBn: (n.descriptionBn || '').slice(0, 180),
+    })),
+    recentDiaryPosts: activityPosts.slice(0, 10).map((p) => ({
+      className: p.className,
+      titleBn: p.titleBn,
+      dateStr: p.dateStr,
+      teacherNameBn: p.teacherNameBn,
+      type: p.activityType,
+      desc: (p.descriptionBn || '').slice(0, 140),
+    })),
+    recentPickups: pickupLogs.slice(0, 10).map((p) => ({
+      studentNameBn: p.studentNameBn,
+      className: p.className,
+      pickupPersonNameBn: p.pickupPersonNameBn,
+      relationBn: p.relationBn,
+      time: p.timestamp,
+      status: p.status,
     })),
   };
 }
@@ -445,6 +541,47 @@ export function runLocalAgentFallback(
         ),
       ],
       suggestions: ['ফি ও হিসাব বিভাগে যাও', 'আজকের সারসংক্ষেপ দাও'],
+    };
+  }
+
+  // 4.5 Birthday Query
+  if (/জন্মদিন|বার্থডে|birthday|bday/i.test(text)) {
+    let matches: ReturnType<typeof getStudentsWithBirthdayThisWeek> = [];
+    try {
+      matches = getStudentsWithBirthdayThisWeek(students);
+    } catch {}
+    const todayList = matches.filter((m) => m.isToday);
+    const upcomingList = matches.filter((m) => !m.isToday);
+
+    let reply = '';
+    if (todayList.length > 0) {
+      reply += `🎂 **আজকে যাদের জন্মদিন (${toBnDigits(todayList.length)} জন):**\n` +
+        todayList
+          .map(
+            (m, i) =>
+              `${toBnDigits(i + 1)}. ${m.student.nameBn} (${CLASS_LABELS_BN[m.student.className] || m.student.className}, রোল ${toBnDigits(m.student.rollNo)})`
+          )
+          .join('\n');
+    } else {
+      reply += 'আজকে কোনো শিক্ষার্থীর জন্মদিন নেই।';
+    }
+
+    if (upcomingList.length > 0) {
+      reply += `\n\n🎈 **আগামী ৭ দিনের জন্মদিন (${toBnDigits(upcomingList.length)} জন):**\n` +
+        upcomingList
+          .slice(0, 6)
+          .map(
+            (m, i) =>
+              `${toBnDigits(i + 1)}. ${m.student.nameBn} (${CLASS_LABELS_BN[m.student.className] || m.student.className}) — ${toBnDigits(m.daysUntil)} দিন পর`
+          )
+          .join('\n');
+    }
+
+    return {
+      provider: 'smart_local',
+      replyBn: reply,
+      actions: [],
+      suggestions: ['আজকের হাজিরা দেখাও', 'বকেয়া ফি তালিকা দেখাও'],
     };
   }
 
