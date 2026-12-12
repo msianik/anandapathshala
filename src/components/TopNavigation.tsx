@@ -282,97 +282,30 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               )}
             </div>
 
-            <div className="flex items-center gap-1 bg-black/25 px-2 py-0.5 rounded-xl border border-white/10 shrink-0">
+            <div className="flex items-center gap-1.5 bg-black/25 px-2 py-0.5 rounded-xl border border-white/10 shrink-0">
               {(isSuperAdmin || isAdmin) && (
-                <span className="hidden sm:inline text-[10px] font-bold opacity-80 mr-0.5 whitespace-nowrap">
-                  রোল:
-                </span>
-              )}
-              {(isSuperAdmin || isAdmin) && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => onSelectRole('super_admin')}
-                    className={`px-2 py-0.5 rounded-lg text-[10px] transition-all whitespace-nowrap cursor-pointer ${
-                      isSuperAdmin
-                        ? 'bg-amber-400 text-slate-950 font-black shadow-xs'
-                        : 'bg-white/15 hover:bg-white/25 text-white font-medium'
-                    }`}
+                <label className="inline-flex items-center gap-1 text-[10px] font-bold text-amber-200 cursor-pointer">
+                  <span className="hidden sm:inline opacity-80">ভিউ:</span>
+                  <select
+                    aria-label="রোল পরিবর্তন করুন"
+                    value={currentRole}
+                    onChange={(e) => onSelectRole(e.target.value as UserRole)}
+                    className="bg-white/15 hover:bg-white/25 text-white text-[10px] font-bold rounded-lg px-1.5 py-0.5 outline-none cursor-pointer border border-white/15 transition-colors"
                   >
-                    সুপার অ্যাডমিন
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectRole('admin')}
-                    className={`px-2 py-0.5 rounded-lg text-[10px] transition-all whitespace-nowrap cursor-pointer ${
-                      isAdmin
-                        ? 'bg-amber-400 text-slate-950 font-black shadow-xs'
-                        : 'bg-white/15 hover:bg-white/25 text-white font-medium'
-                    }`}
-                  >
-                    অ্যাডমিন
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectRole('principal')}
-                    className={`px-2 py-0.5 rounded-lg text-[10px] transition-all whitespace-nowrap cursor-pointer ${
-                      isPrincipal
-                        ? 'bg-white text-emerald-950 font-black shadow-xs'
-                        : 'bg-white/15 hover:bg-white/25 text-white font-medium'
-                    }`}
-                  >
-                    প্রিন্সিপাল
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectRole('teacher')}
-                    className={`px-2 py-0.5 rounded-lg text-[10px] transition-all whitespace-nowrap cursor-pointer ${
-                      isTeacher
-                        ? 'bg-white text-indigo-950 font-black shadow-xs'
-                        : 'bg-white/15 hover:bg-white/25 text-white font-medium'
-                    }`}
-                  >
-                    শিক্ষক
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectRole('parent')}
-                    className={`px-2 py-0.5 rounded-lg text-[10px] transition-all whitespace-nowrap cursor-pointer ${
-                      isParent
-                        ? 'bg-white text-amber-950 font-black shadow-xs'
-                        : 'bg-white/15 hover:bg-white/25 text-white font-medium'
-                    }`}
-                  >
-                    অভিভাবক
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectRole('accountant')}
-                    className={`px-2 py-0.5 rounded-lg text-[10px] transition-all whitespace-nowrap cursor-pointer ${
-                      currentRole === 'accountant'
-                        ? 'bg-white text-emerald-950 font-black shadow-xs'
-                        : 'bg-white/15 hover:bg-white/25 text-white font-medium'
-                    }`}
-                  >
-                    হিসাবরক্ষক
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => onSelectRole('gate_security')}
-                    className={`px-2 py-0.5 rounded-lg text-[10px] transition-all whitespace-nowrap cursor-pointer ${
-                      currentRole === 'gate_security'
-                        ? 'bg-white text-teal-950 font-black shadow-xs'
-                        : 'bg-white/15 hover:bg-white/25 text-white font-medium'
-                    }`}
-                  >
-                    সিকিউরিটি
-                  </button>
-                </>
+                    <option value="super_admin" className="text-slate-900 bg-white">সুপার অ্যাডমিন</option>
+                    <option value="admin" className="text-slate-900 bg-white">অ্যাডমিন</option>
+                    <option value="principal" className="text-slate-900 bg-white">প্রিন্সিপাল</option>
+                    <option value="teacher" className="text-slate-900 bg-white">শিক্ষক</option>
+                    <option value="parent" className="text-slate-900 bg-white">অভিভাবক</option>
+                    <option value="accountant" className="text-slate-900 bg-white">হিসাবরক্ষক</option>
+                    <option value="gate_security" className="text-slate-900 bg-white">সিকিউরিটি</option>
+                  </select>
+                </label>
               )}
               <button
                 type="button"
                 onClick={() => onSelectTab('public')}
-                className="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-amber-200 text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ml-1"
+                className="px-2 py-0.5 rounded-lg bg-white/15 hover:bg-white/25 text-amber-200 text-[10px] font-bold transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap"
               >
                 <Globe className="w-2.5 h-2.5 text-amber-300" />
                 <span>পাবলিক সাইট</span>

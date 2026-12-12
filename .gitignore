@@ -12,6 +12,9 @@ __pycache__/
 .idea/
 .gradle/
 *.apk
+promo-videos/
+antigravity-llm-proxy/
+
 
 
 

@@ -110,6 +110,7 @@ const ChildHealthModule = lazy(() => import('./components/ChildHealthModule').th
 const NoticeBoard = lazy(() => import('./components/NoticeBoard').then(m => ({ default: m.NoticeBoard })));
 const OnlineAdmissionModule = lazy(() => import('./components/OnlineAdmissionModule').then(m => ({ default: m.OnlineAdmissionModule })));
 const CulturalGalleryModule = lazy(() => import('./components/CulturalGalleryModule').then(m => ({ default: m.CulturalGalleryModule })));
+const PortalAiAgent = lazy(() => import('./components/PortalAiAgent').then(m => ({ default: m.PortalAiAgent })));
 import { ModuleSubNavPills } from './components/ModuleSubNavPills';
 import { FcmNotificationCenter } from './components/FcmNotificationCenter';
 import { LoginModal } from './components/LoginModal';
@@ -748,6 +749,19 @@ export default function App() {
     window.addEventListener('ananda-notices-updated', handleNoticeSync);
     return () => window.removeEventListener('ananda-notices-updated', handleNoticeSync);
   }, []);
+
+  const handlePublishNotice = (newNotice: SchoolNotice) => {
+    setNotices((prev) => {
+      const updated = [newNotice, ...prev];
+      try {
+        localStorage.setItem('ananda_school_notices_v1', JSON.stringify(updated));
+        window.dispatchEvent(
+          new CustomEvent('ananda-notices-updated', { detail: { notices: updated } })
+        );
+      } catch {}
+      return updated;
+    });
+  };
 
   // Real-Time Firebase Cloud Messaging (FCM) Notification States
   const [fcmNotifications, setFcmNotifications] = useState<FcmNotification[]>(
@@ -1996,6 +2010,26 @@ export default function App() {
               </DashboardErrorBoundary>
             )}
             </main>
+
+            {/* AI Command Agent (Strictly for Teachers & Admin/Office Staff) */}
+            <Suspense fallback={null}>
+              <PortalAiAgent
+                students={students}
+                invoices={invoices}
+                attendanceRecords={attendanceRecords}
+                notices={notices}
+                activityPosts={activityPosts}
+                pickupLogs={pickupLogs}
+                currentRole={currentRole}
+                loggedInAccount={loggedInAccount}
+                currentTab={currentTab}
+                onNavigateTab={setCurrentTab}
+                onPublishNotice={handlePublishNotice}
+                onAddPost={handleAddPost}
+                onUpdateAttendance={handleUpdateAttendance}
+                onSendBroadcastNotification={dispatchRealTimeFcmNotification}
+              />
+            </Suspense>
           </>
         )}
 

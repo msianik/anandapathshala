@@ -1,0 +1,229 @@
+import { GoogleGenAI } from '@google/genai';
+
+declare const process: {
+  env: Record<string, string | undefined>;
+};
+
+interface VercelReq {
+  method?: string;
+  body?: unknown;
+  headers?: Record<string, string | string[] | undefined>;
+}
+
+interface VercelRes {
+  status: (code: number) => VercelRes;
+  json: (data: unknown) => void;
+  setHeader: (name: string, value: string) => void;
+  end: () => void;
+}
+
+type StaffRole =
+  | 'super_admin'
+  | 'admin'
+  | 'director'
+  | 'principal'
+  | 'teacher'
+  | 'accountant';
+
+interface AgentChatTurn {
+  role: 'user' | 'assistant';
+  text: string;
+}
+
+interface PortalAgentRequest {
+  prompt?: string;
+  history?: AgentChatTurn[];
+  userRole?: StaffRole;
+  userNameBn?: string;
+  assignedClass?: string;
+  currentTab?: string;
+  contextSnapshot?: Record<string, unknown>;
+}
+
+const ALLOWED_STAFF_ROLES = new Set<string>([
+  'super_admin',
+  'admin',
+  'director',
+  'principal',
+  'teacher',
+  'accountant',
+]);
+
+const ADMIN_LEVEL_ROLES = new Set<string>([
+  'super_admin',
+  'admin',
+  'director',
+  'principal',
+]);
+
+function buildSystemInstruction(role: string, userNameBn: string, assignedClass?: string): string {
+  const isAdminLevel = ADMIN_LEVEL_ROLES.has(role);
+  const isAccountant = role === 'accountant';
+
+  const allowedWriteTools = [
+    '- navigate: Open any portal tab. params: { "tab": "overview" | "students" | "attendance" | "fees" | "notices" | "diary" | "homework" | "routine" | "results" | "health" | "pickup" | "messages" | "staff" | "idcards" | "admissions" | "calendar" | "inventory" | "gallery" | "skills" | "workspace" }',
+    '- add_diary_post: Create a Digital Diary or Homework post for a class. params: { "className": "HateKhori" | "Play" | "Nursery" | "KG" | "Class-1" | "Class-2", "titleBn": string, "descriptionBn": string, "activityType": "homework_task" | "rhyme" | "art_craft" | "circle_time" | "outdoor" | "snack_time", "subjectBn"?: string, "dueDateBn"?: string }',
+    '- mark_attendance: Mark attendance for one or more students today. params: { "updates": [{ "studentId": string, "studentNameBn": string, "rollNo": string, "className": string, "status": "present" | "absent" | "late", "remarks"?: string }] }',
+    '- draft_sms: Draft a ready-to-send Bengali SMS message for parents/staff. params: { "titleBn": string, "messageBn": string, "recipients": [{ "nameBn": string, "phone": string, "className"?: string }] }',
+  ];
+
+  if (isAdminLevel) {
+    allowedWriteTools.push(
+      '- publish_notice: Create and publish a school notice to Notice Board (and urgent ticker if urgent). params: { "titleBn": string, "descriptionBn": string, "category": "urgent" | "holiday" | "exam" | "event" | "admission", "priority": "urgent" | "high" | "normal", "targetAudienceBn": string, "badgeBn"?: string, "isPinned"?: boolean }',
+      '- send_broadcast: Send an instant push notification broadcast. params: { "titleBn": string, "bodyBn": string, "targetRole": "parent" | "all_staff" | "teacher", "priority": "urgent" | "high" | "normal" }'
+    );
+  }
+
+  return `You are "আনন্দ AI এজেন্ট" (Ananda AI Agent), an intelligent, warm, action-oriented Bengali assistant embedded inside the "আনন্দ পাঠশালা" (Anando Pathshala) school management portal.
+
+Current User:
+- Name: ${userNameBn}
+- Role: ${role} (${isAdminLevel ? 'Admin/Office full access' : isAccountant ? 'Accountant/Office access' : 'Teacher academic access'})
+${assignedClass ? `- Assigned Class: ${assignedClass}` : ''}
+
+STRICT RULES:
+1. Always respond in natural, polite, concise Bengali (বাংলা). You understand both Bengali (including spoken voice transcripts with minor typos) and English commands.
+2. Output ONLY valid raw JSON (no markdown code fences, no extra prose outside JSON) matching this exact schema:
+{
+  "replyBn": "Clear Bengali answer or summary of what you found / prepared",
+  "actions": [
+    {
+      "type": "navigate" | "publish_notice" | "add_diary_post" | "mark_attendance" | "send_broadcast" | "draft_sms",
+      "labelBn": "Short Bengali action title",
+      "requiresConfirmation": true | false,
+      "params": { ... }
+    }
+  ],
+  "suggestions": ["2 to 3 short relevant follow-up Bengali commands"]
+}
+3. For read-only questions (attendance stats, absent students, due fees, student details, pickup status, notice summary), answer directly in "replyBn" using the live portal contextSnapshot provided in the prompt. Set "actions": [] unless the user also asked to navigate or draft an SMS.
+4. For "navigate", set "requiresConfirmation": false so it executes immediately.
+5. For "draft_sms", set "requiresConfirmation": false so the drafted SMS card appears immediately for copying.
+6. For write actions ("publish_notice", "add_diary_post", "mark_attendance", "send_broadcast"), ALWAYS set "requiresConfirmation": true so the user can review and click Confirm before mutating portal data.
+7. Respect Role Permissions:
+   - Never emit "publish_notice" or "send_broadcast" if the user is a "teacher" or "accountant". Politely explain in Bengali that only Admin/Principal can publish official notices or broadcasts, and offer to draft the text instead.
+8. Class names in this school MUST be mapped to exact keys: "HateKhori" (হাতেখড়ি), "Play" (প্লে), "Nursery" (নার্সারি), "KG" (কেজি), "Class-1" (ক্লাস ওয়ান / প্রথম শ্রেণি), "Class-2" (ক্লাস টু / দ্বিতীয় শ্রেণি).
+9. When referencing students for "mark_attendance" or "draft_sms", use exact studentId, studentNameBn, rollNo, className, and phone from contextSnapshot. Never invent fake student IDs or phone numbers.
+
+Available Action Tools:
+${allowedWriteTools.join('\n')}`;
+}
+
+export default async function handler(req: VercelReq, res: VercelRes): Promise<void> {
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return;
+  }
+
+  if (req.method !== 'POST') {
+    res.status(405).json({ ok: false, error: 'Method Not Allowed. Use POST.' });
+    return;
+  }
+
+  let body: PortalAgentRequest = {};
+  try {
+    body =
+      typeof req.body === 'string'
+        ? (JSON.parse(req.body || '{}') as PortalAgentRequest)
+        : ((req.body || {}) as PortalAgentRequest);
+  } catch {
+    res.status(400).json({ ok: false, error: 'Invalid JSON body.' });
+    return;
+  }
+
+  const prompt = (body.prompt || '').trim();
+  const userRole = body.userRole || '';
+
+  if (!prompt) {
+    res.status(400).json({ ok: false, error: 'Missing prompt.' });
+    return;
+  }
+
+  if (!ALLOWED_STAFF_ROLES.has(userRole)) {
+    res.status(403).json({
+      ok: false,
+      error: 'AI Agent is restricted to Teacher and Admin/Office accounts only.',
+    });
+    return;
+  }
+
+  const apiKey = process.env.GEMINI_API_KEY;
+  if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
+    res.status(200).json({
+      ok: false,
+      fallback: true,
+      reason: 'GEMINI_API_KEY not configured on server',
+    });
+    return;
+  }
+
+  try {
+    const client = new GoogleGenAI({ apiKey });
+    const historyText = Array.isArray(body.history) && body.history.length > 0
+      ? body.history
+          .slice(-6)
+          .map((turn) => `${turn.role === 'user' ? 'User' : 'Agent'}: ${turn.text}`)
+          .join('\n')
+      : 'None';
+
+    const snapshotJson = JSON.stringify(body.contextSnapshot || {}).slice(0, 14000);
+
+    const fullInput = `Live Portal Context Snapshot (JSON):
+${snapshotJson}
+
+Current Active Tab: ${body.currentTab || 'overview'}
+
+Recent Conversation:
+${historyText}
+
+User Command:
+${prompt}`;
+
+    const interaction = await client.interactions.create({
+      model: 'gemini-4-hydrogen',
+      system_instruction: buildSystemInstruction(
+        userRole,
+        body.userNameBn || 'স্টাফ',
+        body.assignedClass
+      ),
+      input: fullInput,
+      store: false,
+    });
+
+    const raw = (interaction.output_text || '').trim();
+    const cleaned = raw
+      .replace(/^```json\s*/i, '')
+      .replace(/^```\s*/i, '')
+      .replace(/```$/i, '')
+      .trim();
+
+    const parsed = JSON.parse(cleaned) as {
+      replyBn?: string;
+      actions?: unknown[];
+      suggestions?: string[];
+    };
+
+    if (!parsed.replyBn || typeof parsed.replyBn !== 'string') {
+      throw new Error('Malformed JSON from Gemini');
+    }
+
+    res.status(200).json({
+      ok: true,
+      provider: 'gemini-4-hydrogen',
+      replyBn: parsed.replyBn,
+      actions: Array.isArray(parsed.actions) ? parsed.actions : [],
+      suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions.slice(0, 3) : [],
+    });
+  } catch (err) {
+    console.error('[portal-agent] Gemini error:', err);
+    res.status(200).json({
+      ok: false,
+      fallback: true,
+      reason: err instanceof Error ? err.message : 'Gemini request failed',
+    });
+  }
+}
