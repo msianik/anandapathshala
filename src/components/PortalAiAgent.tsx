@@ -142,6 +142,11 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
   const [isInputOpen, setIsInputOpen] = useState(false);
   const [messagesVisible, setMessagesVisible] = useState(false);
   const [isSpeaking, setIsSpeaking] = useState(false);
+  const [pendingVoiceReplay, setPendingVoiceReplay] = useState<{
+    text: string;
+    audioBase64?: string;
+    mimeType?: string;
+  } | null>(null);
   const [inputText, setInputText] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [isListening, setIsListening] = useState(false);
@@ -158,12 +163,90 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
   const recognitionRef = useRef<any>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const mediaStreamRef = useRef<MediaStream | null>(null);
+  const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const recordTimerRef = useRef<number | null>(null);
   const cancelRecordingRef = useRef<boolean>(false);
   const preferMediaRecorderRef = useRef<boolean>(false);
   const messagesEndRef = useRef<HTMLDivElement | null>(null);
   const inputRef = useRef<HTMLInputElement | null>(null);
+
+  const unlockAudioElement = useCallback(() => {
+    try {
+      if (!audioPlayerRef.current) {
+        audioPlayerRef.current = new Audio();
+      }
+      // Tiny silent wav unlocks audio playback on desktop/mobile browsers inside user click
+      audioPlayerRef.current.src =
+        'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
+      const p = audioPlayerRef.current.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {});
+      }
+    } catch {}
+  }, []);
+
+  const stopAllAudio = useCallback(() => {
+    try {
+      if (audioPlayerRef.current) {
+        audioPlayerRef.current.pause();
+        audioPlayerRef.current.currentTime = 0;
+      }
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      }
+    } catch {}
+    setIsSpeaking(false);
+  }, []);
+
+  const playVoiceReply = useCallback(
+    async (replyBn: string, audioBase64?: string, mimeType = 'audio/wav') => {
+      stopAllAudio();
+      setPendingVoiceReplay(null);
+
+      // 1. Prefer real Gemini Bengali WAV audio when available
+      if (audioBase64) {
+        try {
+          if (!audioPlayerRef.current) {
+            audioPlayerRef.current = new Audio();
+          }
+          const player = audioPlayerRef.current;
+          player.src = `data:${mimeType};base64,${audioBase64}`;
+          player.onplay = () => setIsSpeaking(true);
+          player.onended = () => setIsSpeaking(false);
+          player.onerror = () => {
+            setIsSpeaking(false);
+            setPendingVoiceReplay({ text: replyBn, audioBase64, mimeType });
+          };
+          await player.play();
+          setIsSpeaking(true);
+          return;
+        } catch {
+          setIsSpeaking(false);
+          setPendingVoiceReplay({ text: replyBn, audioBase64, mimeType });
+          return;
+        }
+      }
+
+      // 2. Fallback to browser SpeechSynthesis (if Bengali voice exists)
+      if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+        const voices = window.speechSynthesis.getVoices();
+        const hasBn = voices.some((v) => v.lang.toLowerCase().startsWith('bn'));
+        if (hasBn) {
+          speakBengali(
+            replyBn,
+            () => setIsSpeaking(true),
+            () => setIsSpeaking(false)
+          );
+          return;
+        }
+      }
+
+      // 3. Final safety net: never silently vanish — show replay/text pill
+      setPendingVoiceReplay({ text: replyBn });
+    },
+    [stopAllAudio]
+  );
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -398,17 +481,22 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
       setIsLoading(true);
 
       try {
-        const result = await runPortalAgentCommand(prompt, historyPayload, {
-          students,
-          invoices,
-          attendanceRecords,
-          notices,
-          activityPosts,
-          pickupLogs,
-          currentRole,
-          loggedInAccount,
-          currentTab,
-        });
+        const result = await runPortalAgentCommand(
+          prompt,
+          historyPayload,
+          {
+            students,
+            invoices,
+            attendanceRecords,
+            notices,
+            activityPosts,
+            pickupLogs,
+            currentRole,
+            loggedInAccount,
+            currentTab,
+          },
+          viaVoice || voiceReplyEnabled
+        );
 
         const processedActions: PortalAgentAction[] = result.actions.map((act) => {
           if (!act.requiresConfirmation) {
@@ -434,13 +522,9 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
           },
         ]);
 
-        // Voice command ALWAYS answers by voice (without popping up text bubbles unless confirmation needed)
+        // Voice command ALWAYS answers by voice (using Gemini Bengali TTS audio!)
         if (viaVoice || voiceReplyEnabled) {
-          speakBengali(
-            result.replyBn,
-            () => setIsSpeaking(true),
-            () => setIsSpeaking(false)
-          );
+          playVoiceReply(result.replyBn, result.replyAudioBase64, result.replyAudioMimeType);
         }
         if (viaVoice && processedActions.some((a) => a.requiresConfirmation)) {
           setMessagesVisible(true);
@@ -553,12 +637,8 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
           },
         ]);
 
-        // Voice command answers directly in Bengali voice without popping up text messages
-        speakBengali(
-          result.replyBn,
-          () => setIsSpeaking(true),
-          () => setIsSpeaking(false)
-        );
+        // Voice command answers directly in natural Gemini Bengali voice
+        playVoiceReply(result.replyBn, result.replyAudioBase64, result.replyAudioMimeType);
         if (processedActions.some((a) => a.requiresConfirmation)) {
           setMessagesVisible(true);
         }
@@ -680,6 +760,9 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
   }, [handleSendAudioCommand, stopMediaStream]);
 
   const stopVoiceCapture = (cancel = false) => {
+    if (!cancel) {
+      unlockAudioElement();
+    }
     if (voiceMode === 'recorder') {
       cancelRecordingRef.current = cancel;
       try {
@@ -715,6 +798,9 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
       return;
     }
 
+    stopAllAudio();
+    unlockAudioElement();
+    setPendingVoiceReplay(null);
     setVoiceError(null);
     setLiveTranscript('');
     // Keep text messages hidden in voice-only mode unless user explicitly opened text mode
@@ -862,6 +948,7 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
     isLoading ||
     isListening ||
     isSpeaking ||
+    Boolean(pendingVoiceReplay) ||
     Boolean(voiceError);
 
   return (
@@ -1075,14 +1162,40 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
               <span className="font-semibold">উত্তর দিচ্ছে...</span>
               <button
                 type="button"
-                onClick={() => {
-                  if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-                    window.speechSynthesis.cancel();
-                  }
-                  setIsSpeaking(false);
-                }}
+                onClick={stopAllAudio}
                 className="p-0.5 rounded-full hover:bg-white/20 cursor-pointer"
                 title="থামান"
+              >
+                <X className="w-3 h-3" />
+              </button>
+            </div>
+          )}
+
+          {/* Fallback Tap-to-Play Pill if browser blocked autoplay or TTS unavailable */}
+          {pendingVoiceReplay && !isSpeaking && !isListening && !messagesVisible && (
+            <div className="bg-white/95 backdrop-blur-md border border-emerald-200 text-slate-800 rounded-2xl px-2.5 py-1.5 text-[11px] shadow-md flex items-center gap-1.5 text-right max-w-[270px]">
+              {pendingVoiceReplay.audioBase64 ? (
+                <button
+                  type="button"
+                  onClick={() =>
+                    playVoiceReply(
+                      pendingVoiceReplay.text,
+                      pendingVoiceReplay.audioBase64,
+                      pendingVoiceReplay.mimeType
+                    )
+                  }
+                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold cursor-pointer shrink-0"
+                >
+                  <Volume2 className="w-3 h-3" /> শুনুন
+                </button>
+              ) : (
+                <span className="line-clamp-3 leading-snug">{pendingVoiceReplay.text}</span>
+              )}
+              <button
+                type="button"
+                onClick={() => setPendingVoiceReplay(null)}
+                className="text-slate-400 hover:text-slate-700 cursor-pointer shrink-0"
+                title="বন্ধ"
               >
                 <X className="w-3 h-3" />
               </button>

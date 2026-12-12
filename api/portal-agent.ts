@@ -34,12 +34,102 @@ interface PortalAgentRequest {
   prompt?: string;
   audioBase64?: string;
   audioMimeType?: string;
+  wantVoiceAudio?: boolean;
   history?: AgentChatTurn[];
   userRole?: StaffRole;
   userNameBn?: string;
   assignedClass?: string;
   currentTab?: string;
   contextSnapshot?: Record<string, unknown>;
+}
+
+async function generateBengaliTtsAudio(
+  apiKey: string,
+  textBn: string
+): Promise<{ data: string; mimeType: string } | null> {
+  const cleaned = textBn
+    .replace(/\*\*/g, '')
+    .replace(/[📊💰🎓🔔🎉✅❌⏰•🎤]/g, '')
+    .replace(/\n+/g, '। ')
+    .trim()
+    .slice(0, 480);
+
+  if (!cleaned) return null;
+
+  try {
+    const resp = await fetch(
+      'https://generativelanguage.googleapis.com/v1beta/interactions',
+      {
+        method: 'POST',
+        headers: {
+          'x-goog-api-key': apiKey,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'gemini-3.8-flash-lite-tts',
+          input: [
+            {
+              type: 'user_input',
+              content: [
+                {
+                  type: 'text',
+                  text: cleaned,
+                  annotations: [
+                    {
+                      type: 'speech_metadata',
+                      style: 'warm, clear, natural Bangladeshi Bengali assistant voice',
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+          response_format: { type: 'audio' },
+          generation_config: {
+            speech_config: [{ voice: 'Kore' }],
+          },
+          store: false,
+        }),
+      }
+    );
+
+    if (!resp.ok) {
+      console.error('[portal-agent] Gemini TTS HTTP error:', resp.status);
+      return null;
+    }
+
+    const json = (await resp.json()) as {
+      steps?: Array<{
+        type?: string;
+        content?: Array<{ type?: string; data?: string; mime_type?: string }>;
+      }>;
+      outputs?: Array<{ type?: string; data?: string; mime_type?: string }>;
+    };
+
+    const stepAudio = json.steps
+      ?.filter((s) => s.type === 'model_output')
+      .flatMap((s) => s.content || [])
+      .filter((c) => c.type === 'audio' && c.data)
+      .pop();
+
+    if (stepAudio?.data) {
+      return {
+        data: stepAudio.data,
+        mimeType: stepAudio.mime_type || 'audio/wav',
+      };
+    }
+
+    const outputAudio = json.outputs?.filter((c) => c.type === 'audio' && c.data).pop();
+    if (outputAudio?.data) {
+      return {
+        data: outputAudio.data,
+        mimeType: outputAudio.mime_type || 'audio/wav',
+      };
+    }
+  } catch (err) {
+    console.error('[portal-agent] Gemini TTS failed:', err);
+  }
+  return null;
 }
 
 const ALLOWED_STAFF_ROLES = new Set<string>([
@@ -227,11 +317,18 @@ ${
       throw new Error('Malformed JSON from Gemini');
     }
 
+    const shouldSpeak = Boolean(body.wantVoiceAudio || audioBase64);
+    const ttsAudio = shouldSpeak
+      ? await generateBengaliTtsAudio(apiKey, parsed.replyBn)
+      : null;
+
     res.status(200).json({
       ok: true,
       provider: 'gemini-4-hydrogen',
       transcriptBn: typeof parsed.transcriptBn === 'string' ? parsed.transcriptBn.trim() : '',
       replyBn: parsed.replyBn,
+      replyAudioBase64: ttsAudio?.data || '',
+      replyAudioMimeType: ttsAudio?.mimeType || 'audio/wav',
       actions: Array.isArray(parsed.actions) ? parsed.actions : [],
       suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions.slice(0, 3) : [],
     });

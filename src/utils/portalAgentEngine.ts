@@ -79,6 +79,8 @@ export interface PortalAgentLiveData {
 export interface PortalAgentApiResult {
   transcriptBn?: string;
   replyBn: string;
+  replyAudioBase64?: string;
+  replyAudioMimeType?: string;
   actions: PortalAgentAction[];
   suggestions: string[];
   provider: 'gemini' | 'smart_local';
@@ -608,13 +610,14 @@ export function runLocalAgentFallback(
 export async function runPortalAgentCommand(
   prompt: string,
   history: Array<{ role: 'user' | 'assistant'; text: string }>,
-  data: PortalAgentLiveData
+  data: PortalAgentLiveData,
+  wantVoiceAudio = false
 ): Promise<PortalAgentApiResult> {
   const snapshot = buildPortalContextSnapshot(data);
 
   try {
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 14000);
+    const timeoutId = window.setTimeout(() => controller.abort(), 18000);
 
     const response = await fetch('/api/portal-agent', {
       method: 'POST',
@@ -622,6 +625,7 @@ export async function runPortalAgentCommand(
       signal: controller.signal,
       body: JSON.stringify({
         prompt,
+        wantVoiceAudio,
         history: history.slice(-6),
         userRole: data.currentRole,
         userNameBn: data.loggedInAccount.nameBn,
@@ -638,6 +642,8 @@ export async function runPortalAgentCommand(
         ok?: boolean;
         fallback?: boolean;
         replyBn?: string;
+        replyAudioBase64?: string;
+        replyAudioMimeType?: string;
         actions?: Array<{
           type: PortalAgentActionType;
           labelBn?: string;
@@ -663,6 +669,8 @@ export async function runPortalAgentCommand(
         return {
           provider: 'gemini',
           replyBn: json.replyBn,
+          replyAudioBase64: json.replyAudioBase64 || undefined,
+          replyAudioMimeType: json.replyAudioMimeType || undefined,
           actions,
           suggestions: Array.isArray(json.suggestions) ? json.suggestions.slice(0, 3) : [],
         };
@@ -685,7 +693,7 @@ export async function runPortalAgentAudioCommand(
 
   try {
     const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), 22000);
+    const timeoutId = window.setTimeout(() => controller.abort(), 28000);
 
     const response = await fetch('/api/portal-agent', {
       method: 'POST',
@@ -694,6 +702,7 @@ export async function runPortalAgentAudioCommand(
       body: JSON.stringify({
         audioBase64,
         audioMimeType,
+        wantVoiceAudio: true,
         history: history.slice(-6),
         userRole: data.currentRole,
         userNameBn: data.loggedInAccount.nameBn,
@@ -712,6 +721,8 @@ export async function runPortalAgentAudioCommand(
         reason?: string;
         transcriptBn?: string;
         replyBn?: string;
+        replyAudioBase64?: string;
+        replyAudioMimeType?: string;
         actions?: Array<{
           type: PortalAgentActionType;
           labelBn?: string;
@@ -738,6 +749,8 @@ export async function runPortalAgentAudioCommand(
           provider: 'gemini',
           transcriptBn: json.transcriptBn || '🎤 বাংলা ভয়েস কমান্ড',
           replyBn: json.replyBn,
+          replyAudioBase64: json.replyAudioBase64 || undefined,
+          replyAudioMimeType: json.replyAudioMimeType || undefined,
           actions,
           suggestions: Array.isArray(json.suggestions) ? json.suggestions.slice(0, 3) : [],
         };
@@ -749,8 +762,9 @@ export async function runPortalAgentAudioCommand(
           replyBn: '',
           actions: [],
           suggestions: [],
-          errorBn:
-            'সার্ভারে GEMINI_API_KEY সেট না থাকায় অডিও প্রসেস করা যায়নি। Google Chrome-এ সরাসরি বাংলা ভয়েস বা Vercel-এ GEMINI_API_KEY যুক্ত করুন।',
+          errorBn: json.reason
+            ? `AI ভয়েস ত্রুটি: ${json.reason.slice(0, 90)}`
+            : 'সার্ভারে GEMINI_API_KEY কাজ করছে না। Vercel-এ Key যাচাই করুন।',
         };
       }
     }
