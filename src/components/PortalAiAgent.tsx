@@ -176,6 +176,9 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
       if (!audioPlayerRef.current) {
         audioPlayerRef.current = new Audio();
       }
+      audioPlayerRef.current.onplay = null;
+      audioPlayerRef.current.onended = null;
+      audioPlayerRef.current.onerror = null;
       // Tiny silent wav unlocks audio playback on desktop/mobile browsers inside user click
       audioPlayerRef.current.src =
         'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';

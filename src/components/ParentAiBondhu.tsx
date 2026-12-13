@@ -345,6 +345,10 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
       if (!audioPlayerRef.current) {
         audioPlayerRef.current = new Audio();
       }
+      // Clear any previous handlers so silent unlock WAV NEVER triggers an old onended callback!
+      audioPlayerRef.current.onplay = null;
+      audioPlayerRef.current.onended = null;
+      audioPlayerRef.current.onerror = null;
       audioPlayerRef.current.src =
         'data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA';
       const p = audioPlayerRef.current.play();
@@ -355,6 +359,9 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
   const stopAllAudio = useCallback(() => {
     try {
       if (audioPlayerRef.current) {
+        audioPlayerRef.current.onplay = null;
+        audioPlayerRef.current.onended = null;
+        audioPlayerRef.current.onerror = null;
         audioPlayerRef.current.pause();
         audioPlayerRef.current.currentTime = 0;
       }
@@ -409,10 +416,14 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
           player.src = `data:${mimeType};base64,${audioBase64}`;
           player.onplay = () => setIsSpeaking(true);
           player.onended = () => {
+            player.onended = null;
+            player.onerror = null;
             setIsSpeaking(false);
             onFinished?.();
           };
           player.onerror = () => {
+            player.onended = null;
+            player.onerror = null;
             setIsSpeaking(false);
             setPendingVoiceReplay({ text: replyBn, audioBase64, mimeType });
             onFinished?.();
