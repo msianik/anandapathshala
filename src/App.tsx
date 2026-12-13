@@ -2034,6 +2034,7 @@ export default function App() {
               <ParentAiBondhu
                 currentRole={currentRole}
                 loggedInAccount={loggedInAccount}
+                students={students}
               />
             </Suspense>
           </>
