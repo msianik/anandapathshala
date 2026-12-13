@@ -614,8 +614,8 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
         }) || '';
 
       const recorder = supported
-        ? new MediaRecorder(stream, { mimeType: supported })
-        : new MediaRecorder(stream);
+        ? new MediaRecorder(stream, { mimeType: supported, audioBitsPerSecond: 16000 })
+        : new MediaRecorder(stream, { audioBitsPerSecond: 16000 });
 
       audioChunksRef.current = [];
       cancelRecordingRef.current = false;

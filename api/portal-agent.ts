@@ -52,7 +52,7 @@ async function generateBengaliTtsAudio(
     .replace(/[📊💰🎓🔔🎉✅❌⏰•🎤]/g, '')
     .replace(/\n+/g, '। ')
     .trim()
-    .slice(0, 480);
+    .slice(0, 240);
 
   if (!cleaned) return null;
 
@@ -260,24 +260,29 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     const client = new GoogleGenAI({ apiKey });
     const historyText = Array.isArray(body.history) && body.history.length > 0
       ? body.history
-          .slice(-6)
+          .slice(-4)
           .map((turn) => `${turn.role === 'user' ? 'User' : 'Agent'}: ${turn.text}`)
           .join('\n')
       : 'None';
 
-    const snapshotJson = JSON.stringify(body.contextSnapshot || {}).slice(0, 48000);
+    const snapshotJson = JSON.stringify(body.contextSnapshot || {}).slice(0, 22000);
+    const isVoiceMode = Boolean(body.wantVoiceAudio || audioBase64);
 
-    const fullInput = `Live Portal Context Snapshot (JSON):
+    const fullInput = `Live Portal Context (JSON):
 ${snapshotJson}
 
-Current Active Tab: ${body.currentTab || 'overview'}
-
-Recent Conversation:
+Active Tab: ${body.currentTab || 'overview'}
+Recent Chat:
 ${historyText}
 
 ${
+  isVoiceMode
+    ? 'VOICE MODE: Keep "replyBn" very brief, natural and spoken-friendly (1-2 short Bengali sentences, under 180 chars) so voice reply is ultra-fast.'
+    : ''
+}
+${
   audioBase64
-    ? 'User Voice Command: Listen carefully to the attached Bengali/English voice audio, transcribe it accurately into "transcriptBn", and execute the command.'
+    ? 'User Voice Command: Listen to the attached Bengali/English audio, write exact transcription in "transcriptBn", and answer/act.'
     : `User Command:\n${prompt}`
 }`;
 
@@ -289,7 +294,7 @@ ${
       : fullInput;
 
     const interaction = await client.interactions.create({
-      model: 'gemini-4-hydrogen',
+      model: 'gemini-3.5-flash-lite',
       system_instruction: buildSystemInstruction(
         userRole,
         body.userNameBn || 'স্টাফ',
@@ -324,7 +329,7 @@ ${
 
     res.status(200).json({
       ok: true,
-      provider: 'gemini-4-hydrogen',
+      provider: 'gemini-3.5-flash-lite',
       transcriptBn: typeof parsed.transcriptBn === 'string' ? parsed.transcriptBn.trim() : '',
       replyBn: parsed.replyBn,
       replyAudioBase64: ttsAudio?.data || '',

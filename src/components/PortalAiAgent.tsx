@@ -697,8 +697,8 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
         }) || '';
 
       const recorder = supportedMime
-        ? new MediaRecorder(stream, { mimeType: supportedMime })
-        : new MediaRecorder(stream);
+        ? new MediaRecorder(stream, { mimeType: supportedMime, audioBitsPerSecond: 16000 })
+        : new MediaRecorder(stream, { audioBitsPerSecond: 16000 });
 
       audioChunksRef.current = [];
       cancelRecordingRef.current = false;

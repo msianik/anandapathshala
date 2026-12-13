@@ -43,7 +43,7 @@ async function generateKidsBengaliTts(
     .replace(/[🎒🌟🎵📖✨😊🎉🌈🍎🐶🐱🎈🎤]/g, '')
     .replace(/\n+/g, '। ')
     .trim()
-    .slice(0, 460);
+    .slice(0, 220);
 
   if (!cleaned) return null;
 
@@ -208,24 +208,27 @@ ${studentContext}
     const historyText =
       Array.isArray(body.history) && body.history.length > 0
         ? body.history
-            .slice(-6)
+            .slice(-4)
             .map((t) => `${t.role === 'user' ? 'শিশু/অভিভাবক' : 'আনন্দ AI বন্ধু'}: ${t.text}`)
             .join('\n')
         : 'নেই';
 
     const portalContextJson = body.parentPortalContext
-      ? JSON.stringify(body.parentPortalContext).slice(0, 28000)
+      ? JSON.stringify(body.parentPortalContext).slice(0, 12000)
       : '{}';
 
-    const textPrompt = `Parent Portal Context (শুধুমাত্র লগইনকৃত অভিভাবক ও সন্তানের লাইভ পোর্টাল তথ্য):
+    const isVoiceMode = Boolean(body.wantVoiceAudio || audioBase64);
+
+    const textPrompt = `Parent Portal Context:
 ${portalContextJson}
 
-সাম্প্রতিক কথোপকথন:
+সাম্প্রতিক কথা:
 ${historyText}
 
+${isVoiceMode ? 'ভয়েস মোড: উত্তর খুব সংক্ষিপ্ত ও মিষ্টি রাখো (১-২টি ছোট বাক্য, সর্বোচ্চ ১৮০ অক্ষর)।' : ''}
 ${
   audioBase64
-    ? 'সংযুক্ত ভয়েস অডিওটি মনোযোগ দিয়ে শুনে "transcriptBn"-এ বাংলায় লেখো এবং "replyBn"-এ আদরের সাথে সঠিক উত্তর দাও।'
+    ? 'সংযুক্ত ভয়েস অডিও শুনে "transcriptBn"-এ বাংলায় লেখো এবং "replyBn"-এ আদরের সাথে উত্তর দাও।'
     : `প্রশ্ন:\n${prompt}`
 }`;
 
@@ -237,7 +240,7 @@ ${
       : textPrompt;
 
     const interaction = await client.interactions.create({
-      model: 'gemini-4-hydrogen',
+      model: 'gemini-3.5-flash-lite',
       system_instruction: systemInstruction,
       input: interactionInput,
       store: false,
