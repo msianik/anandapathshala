@@ -111,6 +111,7 @@ const NoticeBoard = lazy(() => import('./components/NoticeBoard').then(m => ({ d
 const OnlineAdmissionModule = lazy(() => import('./components/OnlineAdmissionModule').then(m => ({ default: m.OnlineAdmissionModule })));
 const CulturalGalleryModule = lazy(() => import('./components/CulturalGalleryModule').then(m => ({ default: m.CulturalGalleryModule })));
 const PortalAiAgent = lazy(() => import('./components/PortalAiAgent').then(m => ({ default: m.PortalAiAgent })));
+const ParentAiBondhu = lazy(() => import('./components/ParentAiBondhu').then(m => ({ default: m.ParentAiBondhu })));
 import { ModuleSubNavPills } from './components/ModuleSubNavPills';
 import { FcmNotificationCenter } from './components/FcmNotificationCenter';
 import { LoginModal } from './components/LoginModal';
@@ -2028,6 +2029,11 @@ export default function App() {
                 onAddPost={handleAddPost}
                 onUpdateAttendance={handleUpdateAttendance}
                 onSendBroadcastNotification={dispatchRealTimeFcmNotification}
+              />
+              {/* Ananda AI Bondhu (Strictly for Parent / Student Portal) */}
+              <ParentAiBondhu
+                currentRole={currentRole}
+                loggedInAccount={loggedInAccount}
               />
             </Suspense>
           </>
