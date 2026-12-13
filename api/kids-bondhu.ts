@@ -30,6 +30,7 @@ interface KidsBondhuRequest {
   history?: KidsChatTurn[];
   studentNameBn?: string;
   className?: string;
+  parentPortalContext?: Record<string, unknown>;
 }
 
 async function generateKidsBengaliTts(
@@ -173,13 +174,16 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
   const systemInstruction = `তুমি 'আনন্দ পাঠশালা' স্কুলের আদরের, নিরাপদ ও বন্ধুসুলভ AI শিক্ষক বন্ধু (আনন্দ AI বন্ধু)।
 ${studentContext}
 তোমার কাজ:
-1. ছোট বাচ্চাদের পড়াশোনা (বাংলা বর্ণমালা, ইংরেজি, গণিত, ছড়া, মজার গল্প, সাধারণ জ্ঞান, ভালো অভ্যাস) এবং অভিভাবকদের স্কুল-সংক্রান্ত সাধারণ প্রশ্নে সহজ, কোমল, প্রাণবন্ত ও আনন্দদায়ক বাংলায় ১ থেকে ৩ বাক্যে উত্তর দাও।
-2. তোমার বলার ধরন হবে স্নেহময়, শিশু-বান্ধব ও উৎসাহদায়ক (কখনোই কর্কশ নয়)।
-3. কখনোই অনুপযুক্ত, ভীতিকর, সহিংস বা বড়দের বিষয় নিয়ে কথা বলবে না। তোমার কোনো অ্যাডমিন, ফাইল বা সিস্টেম অ্যাক্সেস নেই।
-4. শুধুমাত্র বৈধ raw JSON (কোনো markdown fence ছাড়া) রিটার্ন করো:
+1. ছোট বাচ্চাদের পড়াশোনা (বাংলা বর্ণমালা, ইংরেজি, গণিত, ছড়া, মজার গল্প, সাধারণ জ্ঞান, ভালো অভ্যাস) শেখাতে সহজ, কোমল ও আনন্দদায়ক বাংলায় সাহায্য করো।
+2. অভিভাবক বা শিক্ষার্থী যদি তাদের নিজের পোর্টালের কোনো তথ্য জানতে চায় — যেমন সন্তানের আজকের হাজিরা, বকেয়া বা পরিশোধিত টিউশন ফি, আজকের হোমওয়ার্ক ও ডিজিটাল ডায়েরি, ক্লাস রুটিন, আসন্ন ছুটি বা পরীক্ষার ক্যালেন্ডার, স্কুলের নোটিশ, পিকআপ স্ট্যাটাস, দক্ষতা মূল্যায়ন, বা সন্তানের স্বাস্থ্য/প্রোফাইল তথ্য — তাহলে নিচে দেওয়া "Parent Portal Context" থেকে একদম সঠিক তথ্য খুঁজে বের করে সংক্ষেপে ও স্পষ্ট বাংলায় উত্তর দাও।
+3. উত্তর সাধারণত ১ থেকে ৪ বাক্যের মধ্যে রাখো যাতে শুনতে ও পড়তে সহজ হয় (তালিকা থাকলে পরিষ্কারভাবে বলো)।
+4. যদি অভিভাবক বা শিক্ষার্থী কোনো নির্দিষ্ট পেজ/মডিউল খুলতে বলে (যেমন: "ফি পেজে যাও", "রুটিন দেখাও", "ডায়েরি খোলো"), তাহলে "navigateTab"-এ সঠিক ট্যাব নাম দাও (allowed: "overview", "fees", "diary", "homework", "routine", "calendar", "results", "health", "pickup", "messages", "notices", "skills")।
+5. কখনোই অনুপযুক্ত, ভীতিকর বা বড়দের বিষয় নিয়ে কথা বলবে না। কখনোই ভুল তথ্য বা কাল্পনিক সংখ্যা বানাবে না—ডেটা না থাকলে বিনয়ের সাথে জানাবে। তোমার কোনো ডেটা পরিবর্তন বা অ্যাডমিন অ্যাক্সেস নেই (শুধুমাত্র তথ্য দেখা ও বলা)।
+6. শুধুমাত্র বৈধ raw JSON (কোনো markdown fence ছাড়া) রিটার্ন করো:
 {
   "transcriptBn": "যদি ভয়েস অডিও দেওয়া হয় তবে যা বলা হয়েছে তার সঠিক বাংলা ট্রান্সক্রিপশন, নাহলে খালি স্ট্রিং",
-  "replyBn": "সহজ ও আনন্দদায়ক বাংলায় ১-৩ বাক্যের উত্তর"
+  "replyBn": "সহজ, সঠিক ও আনন্দদায়ক বাংলায় উত্তর",
+  "navigateTab": ""
 }`;
 
   try {
@@ -192,11 +196,21 @@ ${studentContext}
             .join('\n')
         : 'নেই';
 
-    const textPrompt = `সাম্প্রতিক কথোপকথন:\n${historyText}\n\n${
-      audioBase64
-        ? 'সংযুক্ত ভয়েস অডিওটি মনোযোগ দিয়ে শুনে "transcriptBn"-এ বাংলায় লেখো এবং "replyBn"-এ আদরের সাথে উত্তর দাও।'
-        : `প্রশ্ন:\n${prompt}`
-    }`;
+    const portalContextJson = body.parentPortalContext
+      ? JSON.stringify(body.parentPortalContext).slice(0, 28000)
+      : '{}';
+
+    const textPrompt = `Parent Portal Context (শুধুমাত্র লগইনকৃত অভিভাবক ও সন্তানের লাইভ পোর্টাল তথ্য):
+${portalContextJson}
+
+সাম্প্রতিক কথোপকথন:
+${historyText}
+
+${
+  audioBase64
+    ? 'সংযুক্ত ভয়েস অডিওটি মনোযোগ দিয়ে শুনে "transcriptBn"-এ বাংলায় লেখো এবং "replyBn"-এ আদরের সাথে সঠিক উত্তর দাও।'
+    : `প্রশ্ন:\n${prompt}`
+}`;
 
     const interactionInput = audioBase64
       ? [
@@ -221,10 +235,16 @@ ${studentContext}
 
     let transcriptBn = '';
     let replyBn = '';
+    let navigateTab = '';
     try {
-      const parsed = JSON.parse(cleaned) as { transcriptBn?: string; replyBn?: string };
+      const parsed = JSON.parse(cleaned) as {
+        transcriptBn?: string;
+        replyBn?: string;
+        navigateTab?: string;
+      };
       transcriptBn = typeof parsed.transcriptBn === 'string' ? parsed.transcriptBn.trim() : '';
       replyBn = typeof parsed.replyBn === 'string' ? parsed.replyBn.trim() : '';
+      navigateTab = typeof parsed.navigateTab === 'string' ? parsed.navigateTab.trim() : '';
     } catch {
       replyBn = cleaned;
     }
@@ -233,6 +253,22 @@ ${studentContext}
       throw new Error('Empty reply from Gemini');
     }
 
+    const ALLOWED_PARENT_TABS = new Set([
+      'overview',
+      'fees',
+      'diary',
+      'homework',
+      'routine',
+      'calendar',
+      'results',
+      'health',
+      'pickup',
+      'messages',
+      'notices',
+      'skills',
+    ]);
+    const safeTab = ALLOWED_PARENT_TABS.has(navigateTab) ? navigateTab : '';
+
     const shouldSpeak = Boolean(body.wantVoiceAudio || audioBase64);
     const ttsAudio = shouldSpeak ? await generateKidsBengaliTts(apiKey, replyBn) : null;
 
@@ -240,6 +276,7 @@ ${studentContext}
       ok: true,
       transcriptBn,
       replyBn,
+      navigateTab: safeTab,
       replyAudioBase64: ttsAudio?.data || '',
       replyAudioMimeType: ttsAudio?.mimeType || 'audio/wav',
     });

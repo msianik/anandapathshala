@@ -9,13 +9,34 @@ import {
   VolumeX,
   Loader2,
 } from 'lucide-react';
-import { PortalAccount, Student, UserRole } from '../types/school';
-import { CLASS_LABELS_BN, toBnDigits } from '../utils/portalAgentEngine';
+import {
+  ActivityPost,
+  AttendanceRecord,
+  FeeInvoice,
+  PickupEvent,
+  PortalAccount,
+  SchoolNotice,
+  SchoolProfile,
+  SkillAssessment,
+  Student,
+  UserRole,
+} from '../types/school';
+import { CLASS_LABELS_BN, getTodayBnDate, toBnDigits } from '../utils/portalAgentEngine';
+import { getClassRoutines } from '../utils/routineLogic';
+import { getStoredAcademicEvents } from '../utils/calendarStorage';
 
 interface ParentAiBondhuProps {
   currentRole: UserRole;
   loggedInAccount: PortalAccount | null;
   students?: Student[];
+  invoices?: FeeInvoice[];
+  attendanceRecords?: AttendanceRecord[];
+  notices?: SchoolNotice[];
+  activityPosts?: ActivityPost[];
+  pickupLogs?: PickupEvent[];
+  assessments?: Record<string, SkillAssessment>;
+  schoolProfile?: SchoolProfile;
+  onNavigateTab?: (tab: string) => void;
 }
 
 interface KidsMessage {
@@ -58,6 +79,14 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
   currentRole,
   loggedInAccount,
   students = [],
+  invoices = [],
+  attendanceRecords = [],
+  notices = [],
+  activityPosts = [],
+  pickupLogs = [],
+  assessments = {},
+  schoolProfile,
+  onNavigateTab,
 }) => {
   const [isInputOpen, setIsInputOpen] = useState(false);
   const [messagesVisible, setMessagesVisible] = useState(false);
@@ -89,6 +118,163 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
   const studentClassBn = childStudent?.className
     ? CLASS_LABELS_BN[childStudent.className] || childStudent.className
     : '';
+
+  // Build read-only snapshot strictly scoped to what THIS parent/student can see in Parent Portal
+  const buildParentPortalContext = useCallback((): Record<string, unknown> => {
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const childId = childStudent?.id;
+    const childClass = childStudent?.className;
+
+    const myInvoices = childId ? invoices.filter((i) => i.studentId === childId) : [];
+    const paidInvoices = myInvoices.filter((i) => i.status === 'paid');
+    const dueInvoices = myInvoices.filter((i) => i.status === 'unpaid' || i.status === 'overdue');
+
+    const myAttendance = childId
+      ? attendanceRecords.filter((r) => r.studentId === childId)
+      : [];
+
+    const myDiaryPosts = childClass
+      ? activityPosts.filter((p) => p.className === childClass).slice(0, 12)
+      : activityPosts.slice(0, 8);
+
+    const myPickups = childId
+      ? pickupLogs.filter((p) => p.studentId === childId).slice(0, 10)
+      : [];
+
+    const myAssessment = childId ? assessments[childId] || null : null;
+
+    let myRoutine: Array<Record<string, unknown>> = [];
+    try {
+      const allRoutines = getClassRoutines();
+      myRoutine = (childClass
+        ? allRoutines.filter((r) => r.className === childClass)
+        : allRoutines.slice(0, 15)
+      ).map((r) => ({
+        day: r.day,
+        period: r.periodLabelBn,
+        time: `${r.startTime} - ${r.endTime}`,
+        subject: r.subjectBn,
+        teacher: r.teacherNameBn,
+        topic: r.topicBn || '',
+        homework: r.homeworkAssignmentBn || '',
+        dueDate: r.homeworkDueDateBn || '',
+      }));
+    } catch {}
+
+    let calendarEvents: Array<Record<string, unknown>> = [];
+    try {
+      calendarEvents = getStoredAcademicEvents()
+        .slice(0, 20)
+        .map((e) => ({
+          title: e.titleBn,
+          category: e.category,
+          startDate: e.startDate,
+          endDate: e.endDate || '',
+          time: e.timeBn || '',
+          venue: e.venueBn || '',
+          targetClasses: e.targetClassesBn || '',
+          description: (e.descriptionBn || '').slice(0, 140),
+        }));
+    } catch {}
+
+    return {
+      todayIso,
+      todayDateBn: getTodayBnDate(),
+      schoolInfo: schoolProfile
+        ? {
+            nameBn: schoolProfile.nameBn,
+            phone: schoolProfile.phoneBn,
+            address: schoolProfile.addressBn,
+            email: schoolProfile.email,
+          }
+        : undefined,
+      childProfile: childStudent
+        ? {
+            nameBn: childStudent.nameBn,
+            nameEn: childStudent.nameEn,
+            rollNo: childStudent.rollNo,
+            className: CLASS_LABELS_BN[childStudent.className] || childStudent.className,
+            section: childStudent.section,
+            shift: childStudent.shift || '',
+            birthDate: childStudent.birthDate,
+            bloodGroup: childStudent.bloodGroup,
+            allergies: childStudent.allergies || 'নেই',
+            heightCm: childStudent.heightCm,
+            weightKg: childStudent.weightKg,
+            regularMedications: childStudent.regularMedicationsBn || '',
+            fatherNameBn: childStudent.fatherNameBn,
+            motherNameBn: childStudent.motherNameBn,
+            emergencyPhone: childStudent.emergencyPhone,
+            homeAddressBn: childStudent.homeAddressBn,
+            currentCampusStatus: childStudent.currentStatus,
+            monthlyFee: childStudent.monthlyFee || 0,
+            authorizedPickups: (childStudent.authorizedPickups || []).map((p) => ({
+              nameBn: p.nameBn,
+              relationBn: p.relationBn,
+              phone: p.phone,
+            })),
+          }
+        : null,
+      attendance: myAttendance.map((a) => ({
+        date: a.dateStr || todayIso,
+        status: a.status,
+        checkInTime: a.checkInTime || '',
+        checkOutTime: a.checkOutTime || '',
+        remarks: a.remarks || a.lateReasonBn || a.absentReasonBn || '',
+      })),
+      fees: {
+        totalPaidBdt: paidInvoices.reduce((s, i) => s + (i.netAmount || 0), 0),
+        totalDueBdt: dueInvoices.reduce((s, i) => s + (i.netAmount || 0), 0),
+        dueInvoices: dueInvoices.map((i) => ({
+          invoiceNo: i.invoiceNo,
+          monthBn: i.monthBn,
+          amount: i.netAmount,
+          dueDate: i.dueDate,
+          status: i.status,
+        })),
+        paidInvoices: paidInvoices.slice(0, 6).map((i) => ({
+          invoiceNo: i.invoiceNo,
+          monthBn: i.monthBn,
+          amount: i.netAmount,
+          paidAt: i.paidAt || '',
+        })),
+      },
+      digitalDiaryAndHomework: myDiaryPosts.map((p) => ({
+        title: p.titleBn,
+        date: p.dateStr,
+        type: p.activityType,
+        teacher: p.teacherNameBn,
+        description: (p.descriptionBn || '').slice(0, 200),
+        homework: p.homeworkTask || null,
+      })),
+      classRoutine: myRoutine,
+      skillAssessment: myAssessment,
+      pickupLogs: myPickups.map((p) => ({
+        pickupPerson: p.pickupPersonNameBn,
+        relation: p.relationBn,
+        time: p.timestamp,
+        status: p.status,
+      })),
+      schoolNotices: notices.slice(0, 10).map((n) => ({
+        title: n.titleBn,
+        category: n.category,
+        date: n.dateBn,
+        priority: n.priority,
+        description: (n.descriptionBn || '').slice(0, 200),
+      })),
+      academicCalendar: calendarEvents,
+    };
+  }, [
+    activityPosts,
+    assessments,
+    attendanceRecords,
+    childStudent,
+    invoices,
+    notices,
+    pickupLogs,
+    schoolProfile,
+  ]);
 
   const recognitionRef = useRef<any>(null);
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -218,17 +404,22 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
             history: historyPayload,
             studentNameBn,
             className: studentClassBn,
+            parentPortalContext: buildParentPortalContext(),
           }),
         });
         const json = (await resp.json()) as {
           ok?: boolean;
           replyBn?: string;
+          navigateTab?: string;
           replyAudioBase64?: string;
           replyAudioMimeType?: string;
           errorBn?: string;
         };
 
         if (json.ok && json.replyBn) {
+          if (json.navigateTab && onNavigateTab) {
+            onNavigateTab(json.navigateTab);
+          }
           setMessages((prev) => [
             ...prev,
             { id: `a-${Date.now()}`, role: 'assistant', text: json.replyBn! },
@@ -245,7 +436,16 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
         setIsLoading(false);
       }
     },
-    [isLoading, messages, playVoiceReply, studentClassBn, studentNameBn, voiceReplyEnabled]
+    [
+      buildParentPortalContext,
+      isLoading,
+      messages,
+      onNavigateTab,
+      playVoiceReply,
+      studentClassBn,
+      studentNameBn,
+      voiceReplyEnabled,
+    ]
   );
 
   const handleSendAudio = useCallback(
@@ -280,6 +480,7 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
             history: historyPayload,
             studentNameBn,
             className: studentClassBn,
+            parentPortalContext: buildParentPortalContext(),
           }),
         });
 
@@ -287,12 +488,16 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
           ok?: boolean;
           transcriptBn?: string;
           replyBn?: string;
+          navigateTab?: string;
           replyAudioBase64?: string;
           replyAudioMimeType?: string;
           errorBn?: string;
         };
 
         if (json.ok && json.replyBn) {
+          if (json.navigateTab && onNavigateTab) {
+            onNavigateTab(json.navigateTab);
+          }
           const spoken = json.transcriptBn || '🎤 বাংলা ভয়েস';
           setMessages((prev) => [
             ...prev.map((m) => (m.id === placeholderId ? { ...m, text: spoken } : m)),
@@ -310,7 +515,15 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
         setIsLoading(false);
       }
     },
-    [isLoading, messages, playVoiceReply, studentClassBn, studentNameBn]
+    [
+      buildParentPortalContext,
+      isLoading,
+      messages,
+      onNavigateTab,
+      playVoiceReply,
+      studentClassBn,
+      studentNameBn,
+    ]
   );
 
   const startMediaRecorder = useCallback(async () => {

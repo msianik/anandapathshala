@@ -2035,6 +2035,14 @@ export default function App() {
                 currentRole={currentRole}
                 loggedInAccount={loggedInAccount}
                 students={students}
+                invoices={invoices}
+                attendanceRecords={attendanceRecords}
+                notices={notices}
+                activityPosts={activityPosts}
+                pickupLogs={pickupLogs}
+                assessments={assessments}
+                schoolProfile={schoolProfile}
+                onNavigateTab={setCurrentTab}
               />
             </Suspense>
           </>
