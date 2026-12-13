@@ -94,13 +94,10 @@ import {
   ChevronDown,
   ChevronUp,
   Users,
-  Palette,
 } from 'lucide-react';
 import {
   StudentPortalThemeId,
-  STUDENT_PORTAL_THEMES,
   getStoredStudentPortalTheme,
-  setStoredStudentPortalTheme,
   STUDENT_PORTAL_THEME_CHANGE_EVENT,
 } from '../../utils/studentPortalTheme';
 import { StudentPortalThemeViews } from './StudentPortalThemeViews';
@@ -359,11 +356,6 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
       window.removeEventListener('storage', handlePortalThemeSync);
     };
   }, []);
-
-  const handleSelectPortalTheme = (themeId: StudentPortalThemeId) => {
-    setPortalTheme(themeId);
-    setStoredStudentPortalTheme(themeId);
-  };
 
   // Child's Class Routine State & Live Sync
   const childClass = (myChild.className || 'Nursery') as SchoolClass;
@@ -670,35 +662,6 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Compact Student Portal Theme Switcher Bar */}
-      <div className="bg-white/95 rounded-2xl border border-slate-200 px-3.5 py-2.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <div className="flex items-center gap-2 text-xs font-bold text-slate-700 shrink-0">
-          <Palette className="w-4 h-4 text-emerald-600" />
-          <span>পোর্টাল থিম:</span>
-        </div>
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
-          {STUDENT_PORTAL_THEMES.map((t) => {
-            const isActive = portalTheme === t.id;
-            return (
-              <button
-                key={t.id}
-                type="button"
-                onClick={() => handleSelectPortalTheme(t.id)}
-                title={t.taglineBn}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
-                  isActive
-                    ? 'bg-emerald-700 text-white shadow-xs'
-                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
-                }`}
-              >
-                <span>{t.emoji}</span>
-                <span>{t.shortNameBn}</span>
-              </button>
-            );
-          })}
-        </div>
-      </div>
-
       {/* Sibling Child Selector (যদি এই অভিভাবকের একাধিক সন্তান আনন্দ পাঠশালায় ভর্তি থাকে) */}
       {parentChildren.length > 1 && (
         <div className="bg-white p-3.5 rounded-2xl border border-amber-300 shadow-2xs flex items-center justify-between gap-3 flex-wrap">

@@ -49,6 +49,13 @@ import {
   setStoredPublicWebsiteTheme,
   PUBLIC_THEME_CHANGE_EVENT,
 } from '../utils/publicWebsiteTheme';
+import {
+  StudentPortalThemeId,
+  STUDENT_PORTAL_THEMES,
+  getStoredStudentPortalTheme,
+  setStoredStudentPortalTheme,
+  STUDENT_PORTAL_THEME_CHANGE_EVENT,
+} from '../utils/studentPortalTheme';
 import { cloudSavePublicWebsiteTheme } from '../lib/schoolCloudSync';
 import {
   getStoredDirectChatMessages,
@@ -129,6 +136,9 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   const [publicTheme, setPublicTheme] = useState<PublicWebsiteThemeId>(() =>
     getStoredPublicWebsiteTheme()
   );
+  const [studentPortalTheme, setStudentPortalTheme] = useState<StudentPortalThemeId>(() =>
+    getStoredStudentPortalTheme()
+  );
   const [activeDropdownPillarId, setActiveDropdownPillarId] = useState<string | null>(null);
   const navContainerRef = useRef<HTMLDivElement>(null);
 
@@ -162,8 +172,15 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
     const handlePublicThemeSync = (e: any) => {
       setPublicTheme(e.detail?.theme || getStoredPublicWebsiteTheme());
     };
+    const handleStudentPortalThemeSync = (e: any) => {
+      setStudentPortalTheme(e.detail?.theme || getStoredStudentPortalTheme());
+    };
     window.addEventListener(PUBLIC_THEME_CHANGE_EVENT, handlePublicThemeSync);
-    return () => window.removeEventListener(PUBLIC_THEME_CHANGE_EVENT, handlePublicThemeSync);
+    window.addEventListener(STUDENT_PORTAL_THEME_CHANGE_EVENT, handleStudentPortalThemeSync);
+    return () => {
+      window.removeEventListener(PUBLIC_THEME_CHANGE_EVENT, handlePublicThemeSync);
+      window.removeEventListener(STUDENT_PORTAL_THEME_CHANGE_EVENT, handleStudentPortalThemeSync);
+    };
   }, []);
 
   const [directChatUnreadCount, setDirectChatUnreadCount] = useState<number>(() => {
@@ -708,12 +725,20 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
 
       {/* Theme Picker Modal */}
       {isThemeMenuOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-md w-full p-5 border border-purple-200 shadow-2xl space-y-4">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-xs"
+          onClick={() => setIsThemeMenuOpen(false)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-lg w-full max-h-[88vh] overflow-y-auto p-5 border border-purple-200 shadow-2xl space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
             <div className="flex items-center justify-between border-b pb-3">
               <div className="flex items-center gap-2">
                 <Palette className="w-4 h-4 text-purple-700" />
-                <h3 className="font-bold text-sm text-slate-900">থিম ও কালার সেটিংস</h3>
+                <h3 className="font-bold text-sm text-slate-900">
+                  {isParent ? 'স্টুডেন্ট পোর্টাল থিম সেটিংস' : 'থিম ও কালার সেটিংস'}
+                </h3>
               </div>
               <button
                 type="button"
@@ -801,37 +826,83 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               </div>
             )}
 
-            {/* School Brand Preset Colors */}
-            <div className="space-y-2">
-              <p className="text-xs font-bold text-slate-700">🎨 মূল ব্র্যান্ড কালার প্যালেট:</p>
-              <div className="grid grid-cols-2 gap-2">
-                {PRESET_SCHOOL_THEMES.map((theme) => {
-                  const isSelected = activeThemeColor === theme.color;
-                  return (
-                    <button
-                      key={theme.color}
-                      type="button"
-                      onClick={() => {
-                        applySchoolTheme(theme.color);
-                        setActiveThemeColor(theme.color);
-                        setIsThemeMenuOpen(false);
-                      }}
-                      className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
-                        isSelected
-                          ? 'border-purple-600 bg-purple-50 text-purple-950 shadow-xs'
-                          : 'border-slate-200 hover:border-purple-300'
-                      }`}
-                    >
-                      <span
-                        className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/20"
-                        style={{ backgroundColor: theme.color }}
-                      />
-                      <span className="truncate text-[11px]">{theme.nameBn}</span>
-                    </button>
-                  );
-                })}
+            {/* Student Portal Themes (Replaces non-working color swatches for Student/Parent Portal) */}
+            {isParent ? (
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+                  <span>✨ স্টুডেন্ট পোর্টাল থিম নির্বাচন করুন ({STUDENT_PORTAL_THEMES.length}টি):</span>
+                  <span className="text-[11px] text-emerald-700 font-extrabold">
+                    {STUDENT_PORTAL_THEMES.find((t) => t.id === studentPortalTheme)?.shortNameBn}
+                  </span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {STUDENT_PORTAL_THEMES.map((theme) => {
+                    const isSelected = studentPortalTheme === theme.id;
+                    return (
+                      <button
+                        key={theme.id}
+                        type="button"
+                        onClick={() => {
+                          setStudentPortalTheme(theme.id);
+                          setStoredStudentPortalTheme(theme.id);
+                          setIsThemeMenuOpen(false);
+                        }}
+                        className={`p-2.5 rounded-2xl border-2 text-left transition cursor-pointer flex items-center justify-between gap-2 ${
+                          isSelected
+                            ? 'border-emerald-600 bg-emerald-50 text-emerald-950 shadow-xs ring-1 ring-emerald-400/40'
+                            : 'border-slate-200 hover:border-purple-300 bg-white text-slate-800'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span
+                            className={`w-9 h-9 rounded-xl bg-gradient-to-br ${theme.previewBg} flex items-center justify-center text-base shrink-0 border border-black/10`}
+                          >
+                            {theme.emoji}
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-xs font-black truncate">{theme.shortNameBn}</p>
+                            <p className="text-[10px] text-slate-500 truncate">{theme.badgeBn}</p>
+                          </div>
+                        </div>
+                        {isSelected && <Check className="w-4 h-4 text-emerald-600 stroke-[3] shrink-0" />}
+                      </button>
+                    );
+                  })}
+                </div>
               </div>
-            </div>
+            ) : (
+              /* School Brand Preset Colors for Admin/Teacher/Staff */
+              <div className="space-y-2">
+                <p className="text-xs font-bold text-slate-700">🎨 মূল ব্র্যান্ড কালার প্যালেট:</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {PRESET_SCHOOL_THEMES.map((theme) => {
+                    const isSelected = activeThemeColor.toLowerCase() === theme.primaryColor.toLowerCase();
+                    return (
+                      <button
+                        key={theme.id}
+                        type="button"
+                        onClick={() => {
+                          applySchoolTheme(theme.primaryColor);
+                          setActiveThemeColor(theme.primaryColor);
+                          setIsThemeMenuOpen(false);
+                        }}
+                        className={`flex items-center gap-2 p-2 rounded-xl border text-xs font-bold transition cursor-pointer ${
+                          isSelected
+                            ? 'border-purple-600 bg-purple-50 text-purple-950 shadow-xs'
+                            : 'border-slate-200 hover:border-purple-300'
+                        }`}
+                      >
+                        <span
+                          className="w-3.5 h-3.5 rounded-full shrink-0 border border-black/20"
+                          style={{ backgroundColor: theme.primaryColor }}
+                        />
+                        <span className="truncate text-[11px]">{theme.nameBn}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
