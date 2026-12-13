@@ -22,8 +22,11 @@ interface KidsChatTurn {
   text: string;
 }
 
+export const maxDuration = 30;
+
 interface KidsBondhuRequest {
-  action?: 'greet' | 'chat';
+  action?: 'greet' | 'chat' | 'tts';
+  textBn?: string;
   prompt?: string;
   audioBase64?: string;
   audioMimeType?: string;
@@ -39,87 +42,91 @@ async function generateKidsBengaliTts(
   textBn: string
 ): Promise<{ data: string; mimeType: string } | null> {
   const cleaned = textBn
-    .replace(/\*\*/g, '')
-    .replace(/[🎒🌟🎵📖✨😊🎉🌈🍎🐶🐱🎈🎤]/g, '')
+    .replace(/[*_`#•]/g, '')
+    .replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, '')
     .replace(/\n+/g, '। ')
+    .replace(/\s+/g, ' ')
     .trim()
-    .slice(0, 220);
+    .slice(0, 260);
 
   if (!cleaned) return null;
 
-  try {
-    const resp = await fetch(
-      'https://generativelanguage.googleapis.com/v1beta/interactions',
-      {
-        method: 'POST',
-        headers: {
-          'x-goog-api-key': apiKey,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          model: 'gemini-3.8-flash-lite-tts',
-          input: [
-            {
-              type: 'user_input',
-              content: [
-                {
-                  type: 'text',
-                  text: cleaned,
-                  annotations: [
-                    {
-                      type: 'speech_metadata',
-                      style:
-                        'cheerful, warm, gentle, playful child-friendly Bangladeshi Bengali teacher friend',
-                    },
-                  ],
-                },
-              ],
-            },
-          ],
-          response_format: { type: 'audio' },
-          generation_config: {
-            speech_config: [{ voice: 'Puck' }],
+  const modelsToTry = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
+  for (const ttsModel of modelsToTry) {
+    try {
+      const resp = await fetch(
+        'https://generativelanguage.googleapis.com/v1beta/interactions',
+        {
+          method: 'POST',
+          headers: {
+            'x-goog-api-key': apiKey,
+            'Content-Type': 'application/json',
           },
-          store: false,
-        }),
+          body: JSON.stringify({
+            model: ttsModel,
+            input: [
+              {
+                type: 'user_input',
+                content: [
+                  {
+                    type: 'text',
+                    text: cleaned,
+                    annotations: [
+                      {
+                        type: 'speech_metadata',
+                        style:
+                          'cheerful, warm, gentle, playful child-friendly Bangladeshi Bengali teacher friend',
+                      },
+                    ],
+                  },
+                ],
+              },
+            ],
+            response_format: { type: 'audio' },
+            generation_config: {
+              speech_config: [{ voice: 'Puck' }],
+            },
+            store: false,
+          }),
+        }
+      );
+
+      if (!resp.ok) {
+        console.error(`[kids-bondhu] Gemini TTS (${ttsModel}) HTTP error:`, resp.status);
+        continue;
       }
-    );
 
-    if (!resp.ok) {
-      console.error('[kids-bondhu] Gemini TTS HTTP error:', resp.status);
-      return null;
-    }
-
-    const json = (await resp.json()) as {
-      steps?: Array<{
-        type?: string;
-        content?: Array<{ type?: string; data?: string; mime_type?: string }>;
-      }>;
-      outputs?: Array<{ type?: string; data?: string; mime_type?: string }>;
-    };
-
-    const stepAudio = json.steps
-      ?.filter((s) => s.type === 'model_output')
-      .flatMap((s) => s.content || [])
-      .filter((c) => c.type === 'audio' && c.data)
-      .pop();
-
-    if (stepAudio?.data) {
-      return {
-        data: stepAudio.data,
-        mimeType: stepAudio.mime_type || 'audio/wav',
+      const json = (await resp.json()) as {
+        steps?: Array<{
+          type?: string;
+          content?: Array<{ type?: string; data?: string; mime_type?: string }>;
+        }>;
+        outputs?: Array<{ type?: string; data?: string; mime_type?: string }>;
       };
-    }
 
-    const outputAudio = json.outputs?.filter((c) => c.type === 'audio' && c.data).pop();
-    if (outputAudio?.data) {
-      return {
-        data: outputAudio.data,
-        mimeType: outputAudio.mime_type || 'audio/wav',
-      };
+      const stepAudio = json.steps
+        ?.filter((s) => s.type === 'model_output')
+        .flatMap((s) => s.content || [])
+        .filter((c) => c.type === 'audio' && c.data)
+        .pop();
+
+      if (stepAudio?.data) {
+        return {
+          data: stepAudio.data,
+          mimeType: stepAudio.mime_type || 'audio/wav',
+        };
+      }
+
+      const outputAudio = json.outputs?.filter((c) => c.type === 'audio' && c.data).pop();
+      if (outputAudio?.data) {
+        return {
+          data: outputAudio.data,
+          mimeType: outputAudio.mime_type || 'audio/wav',
+        };
+      }
+    } catch (err) {
+      console.error(`[kids-bondhu] Gemini TTS (${ttsModel}) failed:`, err);
     }
-  } catch (err) {
-    console.error('[kids-bondhu] Gemini TTS failed:', err);
   }
   return null;
 }
@@ -155,6 +162,22 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     res.status(200).json({
       ok: false,
       errorBn: 'সার্ভারে GEMINI_API_KEY কনফিগার করা নেই।',
+    });
+    return;
+  }
+
+  // Fast dedicated TTS endpoint for guaranteed Bengali voice playback
+  if (body.action === 'tts') {
+    const text = (body.textBn || body.prompt || '').trim();
+    if (!text) {
+      res.status(400).json({ ok: false, error: 'Missing textBn' });
+      return;
+    }
+    const ttsAudio = await generateKidsBengaliTts(apiKey, text);
+    res.status(200).json({
+      ok: Boolean(ttsAudio?.data),
+      replyAudioBase64: ttsAudio?.data || '',
+      replyAudioMimeType: ttsAudio?.mimeType || 'audio/wav',
     });
     return;
   }

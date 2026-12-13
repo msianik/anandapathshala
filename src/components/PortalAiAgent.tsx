@@ -207,26 +207,49 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
       stopAllAudio();
       setPendingVoiceReplay(null);
 
+      let finalAudioBase64 = audioBase64;
+      let finalMimeType = mimeType;
+
+      // If inline TTS was empty, fetch dedicated fast Gemini Bengali TTS right away!
+      if (!finalAudioBase64 && replyBn) {
+        try {
+          const ttsResp = await fetch('/api/portal-agent', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'tts', textBn: replyBn }),
+          });
+          const ttsJson = (await ttsResp.json()) as {
+            ok?: boolean;
+            replyAudioBase64?: string;
+            replyAudioMimeType?: string;
+          };
+          if (ttsJson.ok && ttsJson.replyAudioBase64) {
+            finalAudioBase64 = ttsJson.replyAudioBase64;
+            finalMimeType = ttsJson.replyAudioMimeType || 'audio/wav';
+          }
+        } catch {}
+      }
+
       // 1. Prefer real Gemini Bengali WAV audio when available
-      if (audioBase64) {
+      if (finalAudioBase64) {
         try {
           if (!audioPlayerRef.current) {
             audioPlayerRef.current = new Audio();
           }
           const player = audioPlayerRef.current;
-          player.src = `data:${mimeType};base64,${audioBase64}`;
+          player.src = `data:${finalMimeType};base64,${finalAudioBase64}`;
           player.onplay = () => setIsSpeaking(true);
           player.onended = () => setIsSpeaking(false);
           player.onerror = () => {
             setIsSpeaking(false);
-            setPendingVoiceReplay({ text: replyBn, audioBase64, mimeType });
+            setPendingVoiceReplay({ text: replyBn, audioBase64: finalAudioBase64, mimeType: finalMimeType });
           };
           await player.play();
           setIsSpeaking(true);
           return;
         } catch {
           setIsSpeaking(false);
-          setPendingVoiceReplay({ text: replyBn, audioBase64, mimeType });
+          setPendingVoiceReplay({ text: replyBn, audioBase64: finalAudioBase64, mimeType: finalMimeType });
           return;
         }
       }

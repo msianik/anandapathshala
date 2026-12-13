@@ -407,13 +407,36 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
       stopAllAudio();
       setPendingVoiceReplay(null);
 
-      if (audioBase64) {
+      let finalAudioBase64 = audioBase64;
+      let finalMimeType = mimeType;
+
+      // If inline TTS was empty, fetch dedicated fast Gemini Bengali TTS right away!
+      if (!finalAudioBase64 && replyBn) {
+        try {
+          const ttsResp = await fetch('/api/kids-bondhu', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'tts', textBn: replyBn }),
+          });
+          const ttsJson = (await ttsResp.json()) as {
+            ok?: boolean;
+            replyAudioBase64?: string;
+            replyAudioMimeType?: string;
+          };
+          if (ttsJson.ok && ttsJson.replyAudioBase64) {
+            finalAudioBase64 = ttsJson.replyAudioBase64;
+            finalMimeType = ttsJson.replyAudioMimeType || 'audio/wav';
+          }
+        } catch {}
+      }
+
+      if (finalAudioBase64) {
         try {
           if (!audioPlayerRef.current) {
             audioPlayerRef.current = new Audio();
           }
           const player = audioPlayerRef.current;
-          player.src = `data:${mimeType};base64,${audioBase64}`;
+          player.src = `data:${finalMimeType};base64,${finalAudioBase64}`;
           player.onplay = () => setIsSpeaking(true);
           player.onended = () => {
             player.onended = null;
@@ -425,7 +448,7 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
             player.onended = null;
             player.onerror = null;
             setIsSpeaking(false);
-            setPendingVoiceReplay({ text: replyBn, audioBase64, mimeType });
+            setPendingVoiceReplay({ text: replyBn, audioBase64: finalAudioBase64, mimeType: finalMimeType });
             onFinished?.();
           };
           await player.play();
@@ -433,7 +456,7 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
           return;
         } catch {
           setIsSpeaking(false);
-          setPendingVoiceReplay({ text: replyBn, audioBase64, mimeType });
+          setPendingVoiceReplay({ text: replyBn, audioBase64: finalAudioBase64, mimeType: finalMimeType });
           onFinished?.();
           return;
         }
