@@ -23,6 +23,7 @@ interface KidsChatTurn {
 }
 
 interface KidsBondhuRequest {
+  action?: 'greet' | 'chat';
   prompt?: string;
   audioBase64?: string;
   audioMimeType?: string;
@@ -149,21 +150,37 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     return;
   }
 
-  const prompt = (body.prompt || '').trim();
-  const audioBase64 = (body.audioBase64 || '').trim();
-  const rawMime = (body.audioMimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
-
-  if (!prompt && !audioBase64) {
-    res.status(400).json({ ok: false, error: 'Missing prompt or audio.' });
-    return;
-  }
-
   const apiKey = process.env.GEMINI_API_KEY || process.env.GOOGLE_API_KEY;
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
     res.status(200).json({
       ok: false,
       errorBn: 'সার্ভারে GEMINI_API_KEY কনফিগার করা নেই।',
     });
+    return;
+  }
+
+  // Fast direct greeting TTS mode: Salam + Student's full name + "তুমি কেমন আছো?"
+  if (body.action === 'greet') {
+    const fullName = (body.studentNameBn || '').trim();
+    const greetText = fullName
+      ? `আসসালামু আলাইকুম ${fullName}, তুমি কেমন আছো?`
+      : 'আসসালামু আলাইকুম ছোট্ট বন্ধু, তুমি কেমন আছো?';
+    const ttsAudio = await generateKidsBengaliTts(apiKey, greetText);
+    res.status(200).json({
+      ok: true,
+      replyBn: greetText,
+      replyAudioBase64: ttsAudio?.data || '',
+      replyAudioMimeType: ttsAudio?.mimeType || 'audio/wav',
+    });
+    return;
+  }
+
+  const prompt = (body.prompt || '').trim();
+  const audioBase64 = (body.audioBase64 || '').trim();
+  const rawMime = (body.audioMimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
+
+  if (!prompt && !audioBase64) {
+    res.status(400).json({ ok: false, error: 'Missing prompt or audio.' });
     return;
   }
 

@@ -109,15 +109,64 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
   const childStudent = useMemo(() => {
     if (!loggedInAccount) return null;
     if (loggedInAccount.studentId) {
-      return students.find((s) => s.id === loggedInAccount.studentId) || null;
+      const byId = students.find((s) => s.id === loggedInAccount.studentId);
+      if (byId) return byId;
     }
-    return null;
+    if (loggedInAccount.username) {
+      const byUser = students.find((s) => s.username === loggedInAccount.username);
+      if (byUser) return byUser;
+    }
+    if (loggedInAccount.phone) {
+      const byPhone = students.find((s) => s.emergencyPhone === loggedInAccount.phone);
+      if (byPhone) return byPhone;
+    }
+    return students[0] || null;
   }, [loggedInAccount, students]);
 
   const studentNameBn = childStudent?.nameBn || loggedInAccount?.nameBn || '';
   const studentClassBn = childStudent?.className
     ? CLASS_LABELS_BN[childStudent.className] || childStudent.className
     : '';
+
+  const greetingCacheRef = useRef<{
+    name: string;
+    text: string;
+    audioBase64: string;
+    mimeType: string;
+  } | null>(null);
+  const hasGreetedRef = useRef<boolean>(false);
+
+  // Pre-fetch personalized Salam + full name Bengali voice greeting so mic click speaks INSTANTLY
+  useEffect(() => {
+    if (currentRole !== 'parent' || !loggedInAccount || !studentNameBn) return;
+    if (greetingCacheRef.current?.name === studentNameBn) return;
+
+    let cancelled = false;
+    fetch('/api/kids-bondhu', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'greet',
+        studentNameBn,
+      }),
+    })
+      .then((r) => r.json())
+      .then((json: { ok?: boolean; replyBn?: string; replyAudioBase64?: string; replyAudioMimeType?: string }) => {
+        if (!cancelled && json?.ok && json.replyAudioBase64) {
+          greetingCacheRef.current = {
+            name: studentNameBn,
+            text: json.replyBn || `আসসালামু আলাইকুম ${studentNameBn}, তুমি কেমন আছো?`,
+            audioBase64: json.replyAudioBase64,
+            mimeType: json.replyAudioMimeType || 'audio/wav',
+          };
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [currentRole, loggedInAccount, studentNameBn]);
 
   // Build read-only snapshot strictly scoped to what THIS parent/student can see in Parent Portal
   const buildParentPortalContext = useCallback((): Record<string, unknown> => {
@@ -342,7 +391,12 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
   }, [stopAllAudio, stopMediaStream]);
 
   const playVoiceReply = useCallback(
-    async (replyBn: string, audioBase64?: string, mimeType = 'audio/wav') => {
+    async (
+      replyBn: string,
+      audioBase64?: string,
+      mimeType = 'audio/wav',
+      onFinished?: () => void
+    ) => {
       stopAllAudio();
       setPendingVoiceReplay(null);
 
@@ -354,10 +408,14 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
           const player = audioPlayerRef.current;
           player.src = `data:${mimeType};base64,${audioBase64}`;
           player.onplay = () => setIsSpeaking(true);
-          player.onended = () => setIsSpeaking(false);
+          player.onended = () => {
+            setIsSpeaking(false);
+            onFinished?.();
+          };
           player.onerror = () => {
             setIsSpeaking(false);
             setPendingVoiceReplay({ text: replyBn, audioBase64, mimeType });
+            onFinished?.();
           };
           await player.play();
           setIsSpeaking(true);
@@ -365,6 +423,7 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
         } catch {
           setIsSpeaking(false);
           setPendingVoiceReplay({ text: replyBn, audioBase64, mimeType });
+          onFinished?.();
           return;
         }
       }
@@ -372,10 +431,14 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
       const spoke = speakBengaliFallback(
         replyBn,
         () => setIsSpeaking(true),
-        () => setIsSpeaking(false)
+        () => {
+          setIsSpeaking(false);
+          onFinished?.();
+        }
       );
       if (!spoke) {
         setPendingVoiceReplay({ text: replyBn });
+        onFinished?.();
       }
     },
     [stopAllAudio]
@@ -637,15 +700,7 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
     setVoiceMode(null);
   };
 
-  const toggleVoice = () => {
-    if (isListening) {
-      stopVoiceCapture(false);
-      return;
-    }
-
-    stopAllAudio();
-    unlockAudioElement();
-    setPendingVoiceReplay(null);
+  const beginListeningNow = useCallback(() => {
     setVoiceError(null);
     setLiveTranscript('');
     if (!isInputOpen) setMessagesVisible(false);
@@ -725,6 +780,84 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
       preferMediaRecorderRef.current = true;
       startMediaRecorder();
     }
+  }, [handleSendText, isInputOpen, startMediaRecorder]);
+
+  const toggleVoice = async () => {
+    if (isListening) {
+      stopVoiceCapture(false);
+      return;
+    }
+
+    // If currently speaking the greeting/reply, tapping mic interrupts and starts listening immediately
+    if (isSpeaking) {
+      stopAllAudio();
+      beginListeningNow();
+      return;
+    }
+
+    stopAllAudio();
+    unlockAudioElement();
+    setPendingVoiceReplay(null);
+    setVoiceError(null);
+    setLiveTranscript('');
+    if (!isInputOpen) setMessagesVisible(false);
+
+    // First mic click in session: greet with Salam + Student's full name + "তুমি কেমন আছো?", then auto-listen!
+    if (!hasGreetedRef.current) {
+      hasGreetedRef.current = true;
+      const fallbackGreetText = studentNameBn
+        ? `আসসালামু আলাইকুম ${studentNameBn}, তুমি কেমন আছো?`
+        : 'আসসালামু আলাইকুম ছোট্ট বন্ধু, তুমি কেমন আছো?';
+
+      const cached = greetingCacheRef.current;
+      if (cached && cached.name === studentNameBn && cached.audioBase64) {
+        playVoiceReply(cached.text, cached.audioBase64, cached.mimeType, () => {
+          beginListeningNow();
+        });
+        return;
+      }
+
+      setIsLoading(true);
+      try {
+        const resp = await fetch('/api/kids-bondhu', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'greet',
+            studentNameBn,
+          }),
+        });
+        const json = (await resp.json()) as {
+          ok?: boolean;
+          replyBn?: string;
+          replyAudioBase64?: string;
+          replyAudioMimeType?: string;
+        };
+        setIsLoading(false);
+        if (json.ok && json.replyAudioBase64) {
+          greetingCacheRef.current = {
+            name: studentNameBn,
+            text: json.replyBn || fallbackGreetText,
+            audioBase64: json.replyAudioBase64,
+            mimeType: json.replyAudioMimeType || 'audio/wav',
+          };
+          playVoiceReply(
+            json.replyBn || fallbackGreetText,
+            json.replyAudioBase64,
+            json.replyAudioMimeType || 'audio/wav',
+            () => beginListeningNow()
+          );
+          return;
+        }
+      } catch {
+        setIsLoading(false);
+      }
+
+      playVoiceReply(fallbackGreetText, undefined, 'audio/wav', () => beginListeningNow());
+      return;
+    }
+
+    beginListeningNow();
   };
 
   // Strictly visible ONLY when Parent / Student is logged in
