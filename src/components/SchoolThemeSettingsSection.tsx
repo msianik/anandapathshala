@@ -15,6 +15,13 @@ import {
   setStoredPublicWebsiteTheme,
   PUBLIC_THEME_CHANGE_EVENT,
 } from '../utils/publicWebsiteTheme';
+import {
+  StudentPortalThemeId,
+  STUDENT_PORTAL_THEMES,
+  getStoredStudentPortalTheme,
+  setStoredStudentPortalTheme,
+  STUDENT_PORTAL_THEME_CHANGE_EVENT,
+} from '../utils/studentPortalTheme';
 import { cloudSavePublicWebsiteTheme } from '../lib/schoolCloudSync';
 import {
   Palette,
@@ -48,6 +55,9 @@ export const SchoolThemeSettingsSection: React.FC<SchoolThemeSettingsSectionProp
   const [publicTheme, setPublicTheme] = useState<PublicWebsiteThemeId>(() =>
     getStoredPublicWebsiteTheme()
   );
+  const [studentPortalTheme, setStudentPortalTheme] = useState<StudentPortalThemeId>(() =>
+    getStoredStudentPortalTheme()
+  );
 
   useEffect(() => {
     const handleSync = (e: any) => {
@@ -64,9 +74,25 @@ export const SchoolThemeSettingsSection: React.FC<SchoolThemeSettingsSectionProp
       const newTheme = e.detail?.theme || getStoredPublicWebsiteTheme();
       setPublicTheme(newTheme);
     };
+    const handleStudentPortalThemeSync = (e: any) => {
+      const newTheme = e.detail?.theme || getStoredStudentPortalTheme();
+      setStudentPortalTheme(newTheme);
+    };
     window.addEventListener(PUBLIC_THEME_CHANGE_EVENT, handlePublicThemeSync);
-    return () => window.removeEventListener(PUBLIC_THEME_CHANGE_EVENT, handlePublicThemeSync);
+    window.addEventListener(STUDENT_PORTAL_THEME_CHANGE_EVENT, handleStudentPortalThemeSync);
+    return () => {
+      window.removeEventListener(PUBLIC_THEME_CHANGE_EVENT, handlePublicThemeSync);
+      window.removeEventListener(STUDENT_PORTAL_THEME_CHANGE_EVENT, handleStudentPortalThemeSync);
+    };
   }, []);
+
+  const handleSelectStudentPortalTheme = (themeId: StudentPortalThemeId) => {
+    setStudentPortalTheme(themeId);
+    setStoredStudentPortalTheme(themeId);
+    const info = STUDENT_PORTAL_THEMES.find((t) => t.id === themeId);
+    setToastMessage(`✓ Student Portal থিম "${info?.nameBn || themeId}" সফলভাবে কার্যকর হয়েছে!`);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
 
   const handleSelectPublicTheme = (themeId: PublicWebsiteThemeId) => {
     setPublicTheme(themeId);
@@ -327,6 +353,88 @@ export const SchoolThemeSettingsSection: React.FC<SchoolThemeSettingsSectionProp
                     )}
                   </button>
                 </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* ========================================================================= */}
+      {/* 2. STUDENT PORTAL DASHBOARD THEME SELECTION (5 Themes)                   */}
+      {/* ========================================================================= */}
+      <div className="bg-slate-50 rounded-3xl p-5 sm:p-6 border border-slate-200 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 pb-4">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shadow-sm">
+              <Smartphone className="w-5 h-5" />
+            </div>
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                স্টুডেন্ট / প্যারেন্ট পোর্টাল UI
+              </span>
+              <h3 className="text-base sm:text-lg font-black text-slate-900 mt-0.5">
+                Student Portal ড্যাশবোর্ড থিম অপশন ({STUDENT_PORTAL_THEMES.length}টি থিম)
+              </h3>
+            </div>
+          </div>
+
+          <div className="px-3 py-1 rounded-full bg-white border border-emerald-200 text-xs font-bold text-emerald-800 self-start sm:self-auto">
+            সক্রিয়:{' '}
+            {STUDENT_PORTAL_THEMES.find((t) => t.id === studentPortalTheme)?.nameBn || 'ক্লাসিক'}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5">
+          {STUDENT_PORTAL_THEMES.map((t) => {
+            const isSelected = studentPortalTheme === t.id;
+            return (
+              <div
+                key={t.id}
+                onClick={() => handleSelectStudentPortalTheme(t.id)}
+                className={`rounded-2xl p-4 transition-all cursor-pointer border-2 flex flex-col justify-between space-y-3 ${
+                  isSelected
+                    ? 'bg-white border-emerald-500 shadow-md ring-2 ring-emerald-500/20'
+                    : 'bg-white hover:border-slate-300 border-slate-200'
+                }`}
+              >
+                <div className="space-y-2.5">
+                  <div className={`h-14 rounded-xl bg-gradient-to-r ${t.previewBg} p-2.5 flex items-center justify-between border border-black/5`}>
+                    <span className="text-xl bg-white/90 w-9 h-9 rounded-lg flex items-center justify-center shadow-2xs">
+                      {t.emoji}
+                    </span>
+                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-white/90 text-slate-800">
+                      {t.badgeBn}
+                    </span>
+                  </div>
+
+                  <div>
+                    <h4 className="text-sm font-black text-slate-900">{t.nameBn}</h4>
+                    <p className="text-[11px] font-semibold text-emerald-700 mt-0.5">{t.taglineBn}</p>
+                    <p className="text-xs text-slate-500 mt-1 leading-relaxed">{t.descriptionBn}</p>
+                  </div>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleSelectStudentPortalTheme(t.id);
+                  }}
+                  className={`w-full py-2 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 transition cursor-pointer ${
+                    isSelected
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-slate-100 hover:bg-slate-200 text-slate-800'
+                  }`}
+                >
+                  {isSelected ? (
+                    <>
+                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      <span>বর্তমানে সক্রিয়</span>
+                    </>
+                  ) : (
+                    <span>এই থিম চালু করুন</span>
+                  )}
+                </button>
               </div>
             );
           })}

@@ -1,0 +1,133 @@
+/**
+ * Student / Parent Portal Theme Selector & Persistence Manager
+ * Supports 5 distinct dashboard UI themes:
+ * - classic: Classic Anando Pathshala (original warm emerald-amber banner layout)
+ * - playful: Kids-Friendly Playful (Duolingo / ClassDojo tactile 3D style)
+ * - apple: Ultra-Clean Minimalist (Apple / Linear SaaS Bento look)
+ * - dark-glass: Dark Premium Glassmorphism (obsidian canvas + frosted glass cards)
+ * - illustrated: Colorful Illustrated School Portal (pastel cards + custom school SVGs)
+ */
+
+export type StudentPortalThemeId =
+  | 'classic'
+  | 'playful'
+  | 'apple'
+  | 'dark-glass'
+  | 'illustrated';
+
+export interface StudentPortalThemeInfo {
+  id: StudentPortalThemeId;
+  nameBn: string;
+  shortNameBn: string;
+  nameEn: string;
+  emoji: string;
+  badgeBn: string;
+  taglineBn: string;
+  descriptionBn: string;
+  previewBg: string;
+  previewAccent: string;
+}
+
+export const STUDENT_PORTAL_THEME_STORAGE_KEY = 'ananda_student_portal_theme_v1';
+export const STUDENT_PORTAL_THEME_CHANGE_EVENT = 'ananda_student_portal_theme_changed';
+
+export const STUDENT_PORTAL_THEMES: StudentPortalThemeInfo[] = [
+  {
+    id: 'classic',
+    nameBn: 'ক্লাসিক আনন্দ পাঠশালা',
+    shortNameBn: 'ক্লাসিক',
+    nameEn: 'Classic Portal',
+    emoji: '🏫',
+    badgeBn: 'ডিফল্ট থিম',
+    taglineBn: 'ঐতিহ্যবাহী পান্না সবুজ ও অম্বর ব্যানার লেআউট',
+    descriptionBn:
+      'আনন্দ পাঠশালার মূল পরিচিত ড্যাশবোর্ড—হিরো ব্যানার, লাইভ ক্লাস ও ৩-কার্ড সামারি।',
+    previewBg: 'from-emerald-900 via-slate-900 to-amber-900',
+    previewAccent: '#059669',
+  },
+  {
+    id: 'playful',
+    nameBn: 'প্লেফুল কিডস (Duolingo স্টাইল)',
+    shortNameBn: 'প্লেফুল',
+    nameEn: 'Playful Kids',
+    emoji: '🎮',
+    badgeBn: 'কিডস-ফ্রেন্ডলি',
+    taglineBn: '৩ডি ট্যাকটাইল বাটন, স্টার পয়েন্ট ও আনন্দময় রঙিন লুক',
+    descriptionBn:
+      'শিশু ও অভিভাবকদের জন্য Duolingo ও ClassDojo অনুপ্রাণিত প্রাণবন্ত ৩ডি বাটন, স্ট্রিক ও মজার ড্যাশবোর্ড।',
+    previewBg: 'from-[#58CC02] via-[#1CB0F6] to-[#FFC800]',
+    previewAccent: '#58CC02',
+  },
+  {
+    id: 'apple',
+    nameBn: 'আল্ট্রা-ক্লিন (Apple / Linear)',
+    shortNameBn: 'আল্ট্রা-ক্লিন',
+    nameEn: 'Ultra-Clean SaaS',
+    emoji: '✨',
+    badgeBn: 'মিনিমালিস্ট',
+    taglineBn: 'পরিচ্ছন্ন হোয়াইট ক্যানভাস, সূক্ষ্ম বর্ডার ও ক্লিন টাইপোগ্রাফি',
+    descriptionBn:
+      'Apple ও Linear স্টাইলের ঝকঝকে মিনিমালিস্ট বেন্টো লেআউট—কোনো বাড়তি রঙের জটিলতা ছাড়াই প্রিমিয়াম ফিনিশ।',
+    previewBg: 'from-slate-100 via-white to-slate-200',
+    previewAccent: '#1D1D1F',
+  },
+  {
+    id: 'dark-glass',
+    nameBn: 'ডার্ক প্রিমিয়াম গ্লাস',
+    shortNameBn: 'ডার্ক গ্লাস',
+    nameEn: 'Dark Glassmorphism',
+    emoji: '🌙',
+    badgeBn: 'ডার্ক মোড',
+    taglineBn: 'ডার্ক ব্যাকগ্রাউন্ডে ফ্রস্টেড গ্লাস কার্ড ও নিয়ন গ্লো',
+    descriptionBn:
+      'চোখের আরামদায়ক ডার্ক মোড, ট্রান্সলুসেন্ট গ্লাস কার্ড এবং এমারাল্ড-সায়ান সফট গ্লো এফেক্ট।',
+    previewBg: 'from-slate-950 via-emerald-950 to-cyan-950',
+    previewAccent: '#10b981',
+  },
+  {
+    id: 'illustrated',
+    nameBn: 'রঙিন ইলাস্ট্রেশন স্কুল পোর্টাল',
+    shortNameBn: 'ইলাস্ট্রেশন',
+    nameEn: 'Illustrated School',
+    emoji: '🎨',
+    badgeBn: 'প্যাস্টেল ও আর্ট',
+    taglineBn: 'সফট প্যাস্টেল কার্ড ও কাস্টম স্কুল ইলাস্ট্রেশন',
+    descriptionBn:
+      'উষ্ণ প্যাস্টেল রঙ, কাস্টম স্কুল বাস ও বই-খাতার ইলাস্ট্রেশনসহ আধুনিক কিন্ডারগার্টেন পোর্টাল।',
+    previewBg: 'from-emerald-200 via-sky-200 to-amber-200',
+    previewAccent: '#ec4899',
+  },
+];
+
+const VALID_THEME_IDS: StudentPortalThemeId[] = [
+  'classic',
+  'playful',
+  'apple',
+  'dark-glass',
+  'illustrated',
+];
+
+export function getStoredStudentPortalTheme(): StudentPortalThemeId {
+  if (typeof window === 'undefined' || !window.localStorage) {
+    return 'classic';
+  }
+  try {
+    const stored = localStorage.getItem(STUDENT_PORTAL_THEME_STORAGE_KEY) as StudentPortalThemeId | null;
+    if (stored && VALID_THEME_IDS.includes(stored)) {
+      return stored;
+    }
+  } catch {}
+  return 'classic';
+}
+
+export function setStoredStudentPortalTheme(theme: StudentPortalThemeId): void {
+  if (typeof window === 'undefined' || !window.localStorage) return;
+  try {
+    localStorage.setItem(STUDENT_PORTAL_THEME_STORAGE_KEY, theme);
+    window.dispatchEvent(
+      new CustomEvent(STUDENT_PORTAL_THEME_CHANGE_EVENT, {
+        detail: { theme },
+      })
+    );
+  } catch {}
+}

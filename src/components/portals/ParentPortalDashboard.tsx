@@ -93,7 +93,17 @@ import {
   LayoutGrid,
   ChevronDown,
   ChevronUp,
+  Users,
+  Palette,
 } from 'lucide-react';
+import {
+  StudentPortalThemeId,
+  STUDENT_PORTAL_THEMES,
+  getStoredStudentPortalTheme,
+  setStoredStudentPortalTheme,
+  STUDENT_PORTAL_THEME_CHANGE_EVENT,
+} from '../../utils/studentPortalTheme';
+import { StudentPortalThemeViews } from './StudentPortalThemeViews';
 
 interface ParentPortalDashboardProps {
   account: PortalAccount;
@@ -331,6 +341,29 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
 
   const [parentPickupNote, setParentPickupNote] = useState('');
   const [pickupSentBanner, setPickupSentBanner] = useState(false);
+
+  // Student Portal UI Theme State & Live Sync
+  const [portalTheme, setPortalTheme] = useState<StudentPortalThemeId>(() =>
+    getStoredStudentPortalTheme()
+  );
+
+  useEffect(() => {
+    const handlePortalThemeSync = (e: Event) => {
+      const next = (e as CustomEvent)?.detail?.theme || getStoredStudentPortalTheme();
+      setPortalTheme(next);
+    };
+    window.addEventListener(STUDENT_PORTAL_THEME_CHANGE_EVENT, handlePortalThemeSync);
+    window.addEventListener('storage', handlePortalThemeSync);
+    return () => {
+      window.removeEventListener(STUDENT_PORTAL_THEME_CHANGE_EVENT, handlePortalThemeSync);
+      window.removeEventListener('storage', handlePortalThemeSync);
+    };
+  }, []);
+
+  const handleSelectPortalTheme = (themeId: StudentPortalThemeId) => {
+    setPortalTheme(themeId);
+    setStoredStudentPortalTheme(themeId);
+  };
 
   // Child's Class Routine State & Live Sync
   const childClass = (myChild.className || 'Nursery') as SchoolClass;
@@ -617,8 +650,55 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
     setPickupSentBanner(true);
   };
 
+  const handleManualSync = () => {
+    setIsManualSyncing(true);
+    setSyncDoneFlash(false);
+    setFeeConfigSyncVer((v) => v + 1);
+    setAllRoutines(getClassRoutines());
+    setChildWeeklyProgress(getClassWeeklyProgress(childClass, 'nov-2026-w1'));
+    if (typeof window !== 'undefined') {
+      window.dispatchEvent(
+        new CustomEvent('ananda_trigger_biometric_sync', { detail: { timestamp: Date.now() } })
+      );
+    }
+    setTimeout(() => {
+      setIsManualSyncing(false);
+      setSyncDoneFlash(true);
+      setTimeout(() => setSyncDoneFlash(false), 3000);
+    }, 900);
+  };
+
   return (
     <div className="space-y-6">
+      {/* Compact Student Portal Theme Switcher Bar */}
+      <div className="bg-white/95 rounded-2xl border border-slate-200 px-3.5 py-2.5 shadow-2xs flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="flex items-center gap-2 text-xs font-bold text-slate-700 shrink-0">
+          <Palette className="w-4 h-4 text-emerald-600" />
+          <span>পোর্টাল থিম:</span>
+        </div>
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:pb-0">
+          {STUDENT_PORTAL_THEMES.map((t) => {
+            const isActive = portalTheme === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                onClick={() => handleSelectPortalTheme(t.id)}
+                title={t.taglineBn}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition whitespace-nowrap flex items-center gap-1.5 cursor-pointer ${
+                  isActive
+                    ? 'bg-emerald-700 text-white shadow-xs'
+                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+                }`}
+              >
+                <span>{t.emoji}</span>
+                <span>{t.shortNameBn}</span>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* Sibling Child Selector (যদি এই অভিভাবকের একাধিক সন্তান আনন্দ পাঠশালায় ভর্তি থাকে) */}
       {parentChildren.length > 1 && (
         <div className="bg-white p-3.5 rounded-2xl border border-amber-300 shadow-2xs flex items-center justify-between gap-3 flex-wrap">
@@ -651,6 +731,41 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
         </div>
       )}
 
+      {/* Render Selected Modern Portal Theme OR Classic Layout */}
+      {portalTheme !== 'classic' ? (
+        <StudentPortalThemeViews
+          theme={portalTheme}
+          myChild={myChild}
+          childGuardianName={childGuardianName}
+          childClass={childClass}
+          childClassTeacher={childClassTeacher}
+          childAttendanceStats={childAttendanceStats}
+          liveChildStatusInfo={liveChildStatusInfo}
+          schoolTimeInfo={schoolTimeInfo}
+          unpaidInvoice={unpaidInvoice}
+          allUnpaidChildInvoices={allUnpaidChildInvoices}
+          totalUnpaidAmount={totalUnpaidAmount}
+          daysUntilDue={daysUntilDue}
+          childTodayPeriods={childTodayPeriods}
+          todayDay={todayDay}
+          isFriday={isFriday}
+          childWeeklyProgress={childWeeklyProgress}
+          childDiaryPosts={childDiaryPosts}
+          childAssessment={childAssessment}
+          isManualSyncing={isManualSyncing}
+          syncDoneFlash={syncDoneFlash}
+          onManualSync={handleManualSync}
+          parentPickupNote={parentPickupNote}
+          setParentPickupNote={setParentPickupNote}
+          pickupSentBanner={pickupSentBanner}
+          setPickupSentBanner={setPickupSentBanner}
+          onParentArrivedAtGate={handleParentArrivedAtGate}
+          onNavigateTab={onNavigateTab}
+          onOpenWeeklyModal={() => setShowChildWeeklyModal(true)}
+          onSelectPeriod={(period) => setSelectedPeriodForDetail(period)}
+        />
+      ) : (
+        <>
       {/* Dedicated Parent & Child Family Banner (Warm Amber-Rose-Emerald Theme) - Placed at the very top */}
       <div className="rounded-3xl bg-gradient-to-br from-emerald-950 via-slate-900 to-amber-950 text-white p-5 sm:p-7 shadow-lg border border-emerald-800/60">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
@@ -858,7 +973,7 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
           <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-900 font-semibold flex items-center justify-between">
             <span className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              শ্রেণি শিক্ষিকা রোকেয়া পারভীনের কাছে আপনার জরুরি পিক-আপ রিকোয়েস্ট সফলভাবে পৌঁছেছে!
+              শ্রেণি শিক্ষিকা {childClassTeacher.nameBn}-এর কাছে আপনার জরুরি পিক-আপ রিকোয়েস্ট সফলভাবে পৌঁছেছে!
             </span>
             <button
               onClick={() => setPickupSentBanner(false)}
@@ -1510,6 +1625,8 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
           })()}
         </div>
       </div>
+        </>
+      )}
 
       {/* Selected Period Full Details Modal (ক্লিক করলে বিস্তারিত দেখা যাবে) */}
       {selectedPeriodForDetail && (
@@ -1903,7 +2020,8 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
         </div>
       )}
 
-      {/* 3-Card Summary for Parent: Today's Diary & Tiffin, Holistic Skill Card, and bKash Fee */}
+      {/* 3-Card Summary for Parent: Today's Diary & Tiffin, Holistic Skill Card, and bKash Fee (Classic Theme) */}
+      {portalTheme === 'classic' && (
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
         {/* Card 1: Today's Classroom Diary & Tiffin */}
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs flex flex-col justify-between space-y-4">
@@ -2031,7 +2149,7 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
                   className="flex items-center justify-between text-xs bg-slate-50 px-2.5 py-1.5 rounded-lg border border-slate-200/70"
                 >
                   <span className="font-semibold text-slate-800">
-                    {p.avatarIcon} {p.nameBn} ({p.relationBn})
+                    {p.avatarIcon} {p.nameBn} ({p.relationBn || (p as any).relationshipBn || 'অভিভাবক'})
                   </span>
                   <span className="text-[10px] text-emerald-700 font-bold">ভেরিফাইড ✓</span>
                 </div>
@@ -2048,6 +2166,7 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
           </button>
         </div>
       </div>
+      )}
     </div>
   );
 };
