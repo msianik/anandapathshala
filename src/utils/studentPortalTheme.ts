@@ -10,6 +10,9 @@
 
 export type StudentPortalThemeId =
   | 'classic'
+  | 'bento'
+  | 'smart-app'
+  | 'elegant-split'
   | 'playful'
   | 'apple'
   | 'dark-glass'
@@ -44,6 +47,45 @@ export const STUDENT_PORTAL_THEMES: StudentPortalThemeInfo[] = [
       'আনন্দ পাঠশালার মূল পরিচিত ড্যাশবোর্ড—হিরো ব্যানার, লাইভ ক্লাস ও ৩-কার্ড সামারি।',
     previewBg: 'from-emerald-900 via-slate-900 to-amber-900',
     previewAccent: '#059669',
+  },
+  {
+    id: 'bento',
+    nameBn: 'ক্লিন বেন্টো গ্রিড',
+    shortNameBn: 'বেন্টো গ্রিড',
+    nameEn: 'Clean Bento Grid',
+    emoji: '🧩',
+    badgeBn: 'মডার্ন বেন্টো',
+    taglineBn: 'হালকা ব্যাকগ্রাউন্ড, ৪টি KPI কার্ড ও কমপ্যাক্ট কুইক-মেনু',
+    descriptionBn:
+      'চোখের আরামদায়ক হালকা ব্যাকগ্রাউন্ড, পরিষ্কার ৪টি KPI স্ট্যাটস কার্ড, ৮-আইকন কুইক মেনু ও বেন্টো লেআউট।',
+    previewBg: 'from-slate-100 via-emerald-50 to-slate-200',
+    previewAccent: '#10b981',
+  },
+  {
+    id: 'smart-app',
+    nameBn: 'স্মার্ট অ্যাপ স্টাইল',
+    shortNameBn: 'স্মার্ট অ্যাপ',
+    nameEn: 'Smart App Style',
+    emoji: '📱',
+    badgeBn: 'মোবাইল-ফার্স্ট',
+    taglineBn: 'কার্ভড হেডার, ফ্লোটিং স্ট্যাটাস ও কালারফুল আইকন গ্রিড',
+    descriptionBn:
+      'আধুনিক মোবাইল অ্যাপ লুক—কার্ভড এমারাল্ড হেডার, ফ্লোটিং স্ট্যাটাস বার, কালারফুল শর্টকাট আইকন ও ১-ট্যাপ পিক-আপ।',
+    previewBg: 'from-emerald-600 via-teal-600 to-emerald-800',
+    previewAccent: '#0d9488',
+  },
+  {
+    id: 'elegant-split',
+    nameBn: 'এলিগ্যান্ট স্প্লিট পোর্টাল',
+    shortNameBn: 'এলিগ্যান্ট স্প্লিট',
+    nameEn: 'Elegant Split Portal',
+    emoji: '🏛️',
+    badgeBn: 'প্রিমিয়াম ব্র্যান্ড',
+    taglineBn: 'ডিপ গ্রিন + গোল্ড ব্র্যান্ডিং, ক্লাস টাইমলাইন ও ফি/পিক-আপ সাইডবার',
+    descriptionBn:
+      'ওয়ার্ম আইভরি ক্যানভাসে আনন্দ পাঠশালার ডিপ গ্রিন ও গোল্ড ব্র্যান্ডিং, বাম পাশে ক্লাস টাইমলাইন ও ডান পাশে ফি/পিক-আপ সাইডবার।',
+    previewBg: 'from-emerald-950 via-emerald-900 to-amber-700',
+    previewAccent: '#d97706',
   },
   {
     id: 'playful',
@@ -101,6 +143,9 @@ export const STUDENT_PORTAL_THEMES: StudentPortalThemeInfo[] = [
 
 const VALID_THEME_IDS: StudentPortalThemeId[] = [
   'classic',
+  'bento',
+  'smart-app',
+  'elegant-split',
   'playful',
   'apple',
   'dark-glass',

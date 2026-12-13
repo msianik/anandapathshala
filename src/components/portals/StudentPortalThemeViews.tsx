@@ -39,7 +39,14 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-export type ModernPortalThemeId = 'playful' | 'apple' | 'dark-glass' | 'illustrated';
+export type ModernPortalThemeId =
+  | 'bento'
+  | 'smart-app'
+  | 'elegant-split'
+  | 'playful'
+  | 'apple'
+  | 'dark-glass'
+  | 'illustrated';
 
 export interface StudentPortalThemeViewProps {
   theme: ModernPortalThemeId;
@@ -173,6 +180,712 @@ export const StudentPortalThemeViews: React.FC<StudentPortalThemeViewProps> = (p
     { id: 'chat', label: 'শিক্ষক চ্যাট', emoji: '💬', tab: 'chat' },
     { id: 'pickup', label: 'গেট-পাস', emoji: '🛡️', tab: 'pickup' },
   ];
+
+  // =========================================================================
+  // THEME A: CLEAN MODERN BENTO GRID
+  // =========================================================================
+  if (theme === 'bento') {
+    return (
+      <div className="rounded-3xl bg-slate-50 text-slate-900 p-4 sm:p-6 space-y-5 border border-slate-200/80">
+        {/* Clean White Profile Header */}
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5 min-w-0">
+            <div className="relative shrink-0">
+              <img
+                src={myChild.photoUrl || '/assets/fb/photo-3.jpg'}
+                alt={myChild.nameBn}
+                referrerPolicy="no-referrer"
+                className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl object-cover border border-emerald-200 shadow-xs"
+              />
+              <span className={`absolute -bottom-1 -right-1 w-4 h-4 rounded-full border-2 border-white ${liveChildStatusInfo.dotColor}`} />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-lg sm:text-xl font-black text-slate-900 truncate">{myChild.nameBn}</h2>
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+                  {liveChildStatusInfo.text}
+                </span>
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                {getSchoolClassNameBn(myChild.className)} · {myChild.section} · রোল: {myChild.rollNo} · ব্লাড গ্রুপ: {myChild.bloodGroup || 'N/A'} · অভিভাবক: {childGuardianName}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={onManualSync}
+              disabled={isManualSyncing}
+              className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition cursor-pointer flex items-center gap-1.5"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isManualSyncing ? 'animate-spin' : ''}`} />
+              <span>{isManualSyncing ? 'সিঙ্ক হচ্ছে...' : syncDoneFlash ? 'সিঙ্ক সম্পন্ন ✓' : 'অটো সিঙ্ক'}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowPickupForm((v) => !v)}
+              className="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition cursor-pointer"
+            >
+              🚗 গেটে আছি — পিক-আপ জানান
+            </button>
+          </div>
+        </div>
+
+        {/* Collapsible Gate Pickup Form */}
+        {(showPickupForm || pickupSentBanner) && (
+          <div className="bg-white rounded-2xl border border-rose-200 p-4 space-y-3 shadow-2xs">
+            {pickupSentBanner && (
+              <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-bold flex items-center justify-between">
+                <span>✓ শ্রেণি শিক্ষিকা {childClassTeacher.nameBn}-এর কাছে পিক-আপ বার্তা পৌঁছেছে!</span>
+                <button type="button" onClick={() => setPickupSentBanner(false)} className="underline cursor-pointer">
+                  ঠিক আছে
+                </button>
+              </div>
+            )}
+            <form onSubmit={onParentArrivedAtGate} className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={parentPickupNote}
+                onChange={(e) => setParentPickupNote(e.target.value)}
+                placeholder="শিক্ষকের জন্য বার্তা (ঐচ্ছিক)..."
+                className="flex-1 px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:bg-white"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"
+              >
+                শিক্ষককে জানান
+              </button>
+            </form>
+          </div>
+        )}
+
+        {/* 4 Clean KPI Cards */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs">
+            <div className="flex items-center justify-between text-xs text-slate-500">
+              <span>আজকের হাজিরা</span>
+              <span className="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center font-bold">✓</span>
+            </div>
+            <div className="text-lg font-black text-slate-900 mt-2">
+              {childAttendanceStats.recentCheckIn || 'অপেক্ষমাণ'}
+            </div>
+            <div className="text-xs text-emerald-600 font-semibold mt-0.5">
+              মাসিক উপস্থিতি {toBengaliNumber(childAttendanceStats.presentRate)}%
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onOpenWeeklyModal}
+            className="bg-white hover:border-indigo-300 rounded-2xl border border-slate-200/80 p-4 shadow-2xs text-left cursor-pointer transition"
+          >
+            <div className="flex items-center justify-between text-xs text-slate-500">
+              <span>বর্তমান ক্লাস</span>
+              <span className="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold">⏰</span>
+            </div>
+            <div className="text-lg font-black text-slate-900 mt-2 truncate">{activePeriodLabel}</div>
+            <div className="text-xs text-indigo-600 font-semibold mt-0.5 truncate">{activePeriodSub}</div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateTab('homework')}
+            className="bg-white hover:border-amber-300 rounded-2xl border border-slate-200/80 p-4 shadow-2xs text-left cursor-pointer transition"
+          >
+            <div className="flex items-center justify-between text-xs text-slate-500">
+              <span>আজকের হোমওয়ার্ক</span>
+              <span className="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center font-bold">📚</span>
+            </div>
+            <div className="text-lg font-black text-slate-900 mt-2">
+              {toBengaliNumber(homeworkPeriods.length)}টি বিষয়
+            </div>
+            <div className="text-xs text-amber-600 font-semibold mt-0.5">
+              সাপ্তাহিক অগ্রগতি {toBengaliNumber(childWeeklyProgress.completionPercentage)}%
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => onNavigateTab('fees')}
+            className="bg-white hover:border-rose-300 rounded-2xl border border-rose-200 p-4 shadow-2xs text-left cursor-pointer transition"
+          >
+            <div className="flex items-center justify-between text-xs text-slate-500">
+              <span>মাসিক ফি</span>
+              <span className="w-7 h-7 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center font-bold">৳</span>
+            </div>
+            <div className={`text-lg font-black mt-2 ${unpaidInvoice ? 'text-rose-600' : 'text-emerald-600'}`}>
+              {unpaidInvoice ? dueAmountFormatted : 'পরিশোধিত ✓'}
+            </div>
+            <div className="text-xs text-rose-600 font-bold mt-0.5 underline">
+              {unpaidInvoice ? 'বিকাশ পরিশোধ →' : 'রসিদ দেখুন →'}
+            </div>
+          </button>
+        </div>
+
+        {/* Compact Quick Menu Grid */}
+        <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-2xs">
+          <div className="text-xs font-bold text-slate-500 mb-2.5 px-1">কুইক মেনু</div>
+          <div className="grid grid-cols-4 sm:grid-cols-8 gap-2 text-center">
+            {quickNavItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onNavigateTab(item.tab)}
+                className="p-2.5 rounded-xl bg-slate-50 hover:bg-emerald-50 border border-slate-100 hover:border-emerald-200 cursor-pointer transition"
+              >
+                <div className="text-lg">{item.emoji}</div>
+                <div className="text-[11px] font-bold text-slate-700 mt-1 truncate">{item.label}</div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Bento Main Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="text-sm font-black text-slate-900">
+                  আজকের ক্লাস রুটিন ({getDayNameBn(todayDay)})
+                </h3>
+                <p className="text-xs text-slate-500">যেকোনো পিরিয়ডে ক্লিক করে পাঠ পরিকল্পনা দেখুন</p>
+              </div>
+              <button
+                type="button"
+                onClick={onOpenWeeklyModal}
+                className="text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 px-3 py-1.5 rounded-lg border border-emerald-200 cursor-pointer shrink-0"
+              >
+                সাপ্তাহিক রুটিন
+              </button>
+            </div>
+
+            {childTodayPeriods.length === 0 ? (
+              <div className="p-5 rounded-xl bg-slate-50 border border-dashed border-slate-200 text-center text-xs text-slate-500 font-bold">
+                {isFriday ? '🕌 আজ শুক্রবার সাপ্তাহিক ছুটি।' : 'আজ কোনো ক্লাস নির্ধারিত নেই।'}
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                {childTodayPeriods.map((period) => {
+                  const status = getPeriodLiveStatus(period);
+                  const isLive = status === 'ongoing';
+                  return (
+                    <button
+                      key={period.id}
+                      type="button"
+                      onClick={() => onSelectPeriod(period)}
+                      className={`p-3 rounded-xl border text-left transition cursor-pointer ${
+                        period.isBreak
+                          ? 'bg-amber-50 border-amber-200'
+                          : isLive
+                          ? 'bg-emerald-50 border-2 border-emerald-400'
+                          : 'bg-slate-50 hover:bg-slate-100 border-slate-200'
+                      }`}
+                    >
+                      <div className="flex justify-between text-[11px]">
+                        <span className="font-bold text-slate-500">
+                          {period.isBreak ? '☕ বিরতি' : `পিরিয়ড ${toBengaliNumber(period.periodNo)}`}
+                        </span>
+                        <span
+                          className={
+                            isLive
+                              ? 'px-1.5 rounded bg-emerald-600 text-white font-bold text-[10px]'
+                              : 'text-slate-400'
+                          }
+                        >
+                          {isLive ? '● লাইভ' : status === 'completed' ? '✓ শেষ' : 'আসন্ন'}
+                        </span>
+                      </div>
+                      <div className="font-bold text-xs sm:text-sm text-slate-900 mt-1 truncate">
+                        {period.isBreak ? 'টিফিন ও খেলাধুলা' : period.subject}
+                      </div>
+                      <div className="text-[11px] text-slate-500 mt-1 truncate">
+                        {period.startTime} - {period.endTime}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-2xs flex flex-col justify-between space-y-3">
+            <div className="space-y-2.5">
+              <span className="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-700">
+                আজকের ডায়েরি ও টিফিন
+              </span>
+              <h4 className="text-sm font-black text-slate-900">
+                {latestDiary ? latestDiary.titleBn : 'দৈনিক শ্রেণি ডায়েরি'}
+              </h4>
+              <p className="text-xs text-slate-600 leading-relaxed line-clamp-2">
+                {latestDiary?.descriptionBn || 'আজকের ক্লাসের ছবি, শিক্ষকের নোট ও টিফিনের তথ্য দেখুন।'}
+              </p>
+              {latestDiary?.snackDetail && (
+                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold">
+                  🍎 টিফিন: {latestDiary.snackDetail.itemBn} ✓
+                </div>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={() => onNavigateTab('diary')}
+              className="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold cursor-pointer"
+            >
+              সব ডায়েরি ও ছবি দেখুন →
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // THEME B: MOBILE-FIRST SMART APP STYLE
+  // =========================================================================
+  if (theme === 'smart-app') {
+    const appColorTiles = [
+      { ...quickNavItems[0], bg: 'bg-emerald-100 text-emerald-700' },
+      { id: 'routine', label: 'রুটিন', emoji: '📅', tab: '__weekly__', bg: 'bg-indigo-100 text-indigo-700' },
+      { ...quickNavItems[1], bg: 'bg-amber-100 text-amber-700' },
+      { ...quickNavItems[2], bg: 'bg-rose-100 text-rose-700' },
+      { ...quickNavItems[3], bg: 'bg-purple-100 text-purple-700' },
+      { ...quickNavItems[4], bg: 'bg-sky-100 text-sky-700' },
+      { ...quickNavItems[6], bg: 'bg-teal-100 text-teal-700' },
+      { ...quickNavItems[7], bg: 'bg-orange-100 text-orange-700' },
+    ];
+
+    return (
+      <div className="rounded-3xl bg-slate-100 text-slate-900 overflow-hidden pb-6 border border-slate-200/80 shadow-xs">
+        {/* Curved Emerald App Header */}
+        <div className="bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-800 text-white px-5 pt-6 pb-16 rounded-b-[2rem] shadow-md">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <img
+                src={myChild.photoUrl || '/assets/fb/photo-3.jpg'}
+                alt={myChild.nameBn}
+                referrerPolicy="no-referrer"
+                className="w-14 h-14 rounded-full object-cover border-2 border-amber-300 bg-white shrink-0"
+              />
+              <div className="min-w-0">
+                <div className="text-xs text-emerald-100">স্বাগতম, অভিভাবক ({childGuardianName})</div>
+                <h2 className="text-lg sm:text-xl font-black truncate">
+                  {myChild.nameBn} · {getSchoolClassNameBn(myChild.className)} (রোল {myChild.rollNo})
+                </h2>
+              </div>
+            </div>
+            <div className="flex items-center gap-2 shrink-0">
+              <span className="px-3 py-1.5 rounded-full bg-white/15 border border-white/25 text-xs font-bold">
+                {liveChildStatusInfo.biometricBadge}
+              </span>
+              <button
+                type="button"
+                onClick={onManualSync}
+                disabled={isManualSyncing}
+                className="p-2 rounded-full bg-white/15 hover:bg-white/25 border border-white/25 text-white cursor-pointer"
+                title="অটো সিঙ্ক"
+              >
+                <RefreshCw className={`w-4 h-4 ${isManualSyncing ? 'animate-spin' : ''}`} />
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Floating Status Strip + App Content */}
+        <div className="px-4 sm:px-6 -mt-10 space-y-4">
+          <div className="bg-white rounded-2xl shadow-md border border-slate-200/70 p-4 grid grid-cols-3 divide-x divide-slate-100 text-center">
+            <div className="px-2">
+              <div className="text-xs text-slate-500">প্রবেশ</div>
+              <div className="text-sm sm:text-base font-black text-emerald-700 mt-0.5">
+                {childAttendanceStats.recentCheckIn || 'অপেক্ষমাণ'}
+              </div>
+            </div>
+            <div className="px-2">
+              <div className="text-xs text-slate-500">প্রস্থান</div>
+              <div className="text-sm sm:text-base font-black text-slate-700 mt-0.5">
+                {childAttendanceStats.checkOutTime || (schoolTimeInfo.isSchoolEnded ? 'ছুটি সম্পন্ন' : 'ক্লাস চলছে')}
+              </div>
+            </div>
+            <button type="button" onClick={() => onNavigateTab('fees')} className="px-2 cursor-pointer">
+              <div className="text-xs text-slate-500">বকেয়া ফি</div>
+              <div className={`text-sm sm:text-base font-black mt-0.5 ${unpaidInvoice ? 'text-rose-600' : 'text-emerald-600'}`}>
+                {unpaidInvoice ? dueAmountFormatted : 'পরিশোধিত ✓'}
+              </div>
+            </button>
+          </div>
+
+          {/* Colorful App-Style Quick Action Grid */}
+          <div className="bg-white rounded-2xl p-4 shadow-2xs border border-slate-200/70">
+            <div className="grid grid-cols-4 gap-3 text-center">
+              {appColorTiles.map((tile) => (
+                <button
+                  key={tile.id}
+                  type="button"
+                  onClick={() => (tile.tab === '__weekly__' ? onOpenWeeklyModal() : onNavigateTab(tile.tab))}
+                  className="flex flex-col items-center gap-1.5 cursor-pointer group"
+                >
+                  <div className={`w-12 h-12 rounded-2xl ${tile.bg} flex items-center justify-center text-xl shadow-2xs group-hover:scale-105 transition`}>
+                    {tile.emoji}
+                  </div>
+                  <span className="text-xs font-bold text-slate-700">{tile.label}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* 1-Tap Urgent Pickup Pill Banner */}
+          <div className="bg-gradient-to-r from-rose-500 to-amber-500 text-white rounded-2xl p-4 shadow-sm space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <span className="text-2xl">🚗</span>
+                <div>
+                  <div className="text-sm font-black">স্কুল গেটে পৌঁছেছেন?</div>
+                  <div className="text-xs text-white/90">
+                    এক ক্লিকে শ্রেণি শিক্ষিকা {childClassTeacher.nameBn}-কে পিক-আপ নোটিফিকেশন পাঠান
+                  </div>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowPickupForm((v) => !v)}
+                className="px-4 py-2 rounded-xl bg-white text-rose-600 font-black text-xs shadow-xs cursor-pointer shrink-0"
+              >
+                আমি গেটে আছি →
+              </button>
+            </div>
+
+            {(showPickupForm || pickupSentBanner) && (
+              <div className="pt-2 border-t border-white/25 space-y-2">
+                {pickupSentBanner && (
+                  <div className="p-2.5 rounded-xl bg-white/95 text-emerald-800 text-xs font-bold flex items-center justify-between">
+                    <span>✓ পিক-আপ রিকোয়েস্ট সফলভাবে পৌঁছেছে!</span>
+                    <button type="button" onClick={() => setPickupSentBanner(false)} className="underline cursor-pointer">
+                      ঠিক আছে
+                    </button>
+                  </div>
+                )}
+                <form onSubmit={onParentArrivedAtGate} className="flex flex-col sm:flex-row gap-2">
+                  <input
+                    type="text"
+                    value={parentPickupNote}
+                    onChange={(e) => setParentPickupNote(e.target.value)}
+                    placeholder="সংক্ষিপ্ত বার্তা (ঐচ্ছিক)..."
+                    className="flex-1 px-3.5 py-2 text-xs rounded-xl bg-white/95 text-slate-900 placeholder:text-slate-500 focus:outline-none"
+                  />
+                  <button
+                    type="submit"
+                    className="px-4 py-2 rounded-xl bg-slate-950 text-white font-bold text-xs cursor-pointer"
+                  >
+                    পাঠান
+                  </button>
+                </form>
+              </div>
+            )}
+          </div>
+
+          {/* Live Class + Homework 2-Card Row */}
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-2xs space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-black text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full">
+                  🟢 {ongoing ? 'এখন চলছে' : 'আজকের ক্লাস'}
+                </span>
+                <span className="text-xs font-mono text-slate-500">{getDayNameBn(todayDay)}</span>
+              </div>
+              <div>
+                <h3 className="text-base font-black text-slate-900">{activePeriodLabel}</h3>
+                <p className="text-xs text-slate-500 mt-0.5">{activePeriodSub}</p>
+              </div>
+              <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">
+                <span className="text-slate-500">
+                  মোট পিরিয়ড: {toBengaliNumber(childTodayPeriods.length)}টি
+                </span>
+                <button
+                  type="button"
+                  onClick={onOpenWeeklyModal}
+                  className="font-bold text-indigo-600 hover:underline cursor-pointer"
+                >
+                  সব পিরিয়ড দেখুন →
+                </button>
+              </div>
+            </div>
+
+            <div className="bg-white rounded-2xl p-4 border border-slate-200/70 shadow-2xs space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-black text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full">
+                  📚 আজকের হোমওয়ার্ক
+                </span>
+                <span className="text-xs font-bold text-emerald-700">
+                  সাপ্তাহিক {toBengaliNumber(childWeeklyProgress.completionPercentage)}% সম্পন্ন
+                </span>
+              </div>
+              {homeworkPeriods.length === 0 ? (
+                <p className="text-xs text-slate-500">আজ আলাদা কোনো বাড়ির কাজ দেওয়া হয়নি।</p>
+              ) : (
+                <div className="space-y-2 text-xs">
+                  {homeworkPeriods.slice(0, 2).map((hw) => {
+                    const rec = getStudentHomeworkRecordForDate(myChild.id, undefined, hw.subjectBn || hw.subject);
+                    return (
+                      <div key={hw.id} className="p-2.5 rounded-xl bg-slate-50 flex items-center justify-between gap-2">
+                        <span className="font-bold text-slate-800 truncate">
+                          {hw.subjectBn || hw.subject} — {hw.homeworkAssignmentBn || hw.homeworkOrActivityBn}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full font-bold shrink-0 ${
+                            rec?.status === 'submitted'
+                              ? 'bg-emerald-100 text-emerald-700'
+                              : 'bg-amber-200 text-amber-900'
+                          }`}
+                        >
+                          {rec?.status === 'submitted' ? 'জমা ✓' : 'বাকি'}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  // =========================================================================
+  // THEME C: ELEGANT SPLIT PORTAL (DEEP GREEN + GOLD BRANDING)
+  // =========================================================================
+  if (theme === 'elegant-split') {
+    return (
+      <div className="rounded-3xl bg-[#FAF8F5] text-slate-900 p-4 sm:p-6 border border-stone-200/90">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          {/* Left Main Column (8 cols) */}
+          <div className="lg:col-span-8 space-y-5">
+            {/* Warm Emerald + Gold Signature Header */}
+            <div className="rounded-3xl bg-gradient-to-br from-emerald-950 via-emerald-900 to-teal-950 text-white p-5 sm:p-6 shadow-md border border-amber-400/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-center gap-4 min-w-0">
+                <img
+                  src={myChild.photoUrl || '/assets/fb/photo-3.jpg'}
+                  alt={myChild.nameBn}
+                  referrerPolicy="no-referrer"
+                  className="w-16 h-16 rounded-2xl object-cover border-2 border-amber-300 bg-white p-0.5 shrink-0"
+                />
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-amber-300 tracking-wide">
+                    আনন্দ পাঠশালা · স্টুডেন্ট পোর্টাল
+                  </span>
+                  <h2 className="text-xl sm:text-2xl font-black mt-0.5 truncate">{myChild.nameBn}</h2>
+                  <p className="text-xs text-emerald-100/90 mt-1">
+                    {getSchoolClassNameBn(myChild.className)} ({myChild.section}) · রোল {myChild.rollNo} · ব্লাড গ্রুপ {myChild.bloodGroup || 'N/A'}
+                  </p>
+                </div>
+              </div>
+
+              <div className="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl px-4 py-3 text-xs space-y-1 shrink-0">
+                <div className="text-amber-300 font-bold">{liveChildStatusInfo.biometricBadge}</div>
+                <div className="text-white font-semibold">
+                  প্রবেশ: {childAttendanceStats.recentCheckIn || 'অপেক্ষমাণ'}
+                </div>
+                <div className="text-emerald-200">শিক্ষিকা: {childClassTeacher.nameBn}</div>
+              </div>
+            </div>
+
+            {/* Timeline Style Today's Schedule */}
+            <div className="bg-white rounded-3xl border border-stone-200 p-5 shadow-2xs space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-sm sm:text-base font-black text-slate-900">📖 আজকের ক্লাস টাইমলাইন</h3>
+                <button
+                  type="button"
+                  onClick={onOpenWeeklyModal}
+                  className="text-xs font-semibold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 px-3 py-1 rounded-full cursor-pointer"
+                >
+                  {getDayNameBn(todayDay)} · {toBengaliNumber(childTodayPeriods.length)}টি পিরিয়ড
+                </button>
+              </div>
+
+              {childTodayPeriods.length === 0 ? (
+                <div className="p-6 rounded-2xl bg-stone-50 border border-dashed border-stone-200 text-center text-xs font-bold text-slate-500">
+                  {isFriday ? '🕌 আজ শুক্রবার — সাপ্তাহিক ছুটি।' : 'আজ কোনো ক্লাস নির্ধারিত নেই।'}
+                </div>
+              ) : (
+                <div className="space-y-2.5">
+                  {childTodayPeriods.map((period) => {
+                    const status = getPeriodLiveStatus(period);
+                    const isLive = status === 'ongoing';
+                    return (
+                      <button
+                        key={period.id}
+                        type="button"
+                        onClick={() => onSelectPeriod(period)}
+                        className={`w-full flex items-center gap-3 p-3.5 rounded-2xl border text-left transition cursor-pointer ${
+                          period.isBreak
+                            ? 'bg-amber-50/70 border-amber-200'
+                            : isLive
+                            ? 'bg-emerald-50/80 border-2 border-emerald-500'
+                            : 'bg-stone-50 hover:bg-stone-100 border-stone-200/80'
+                        }`}
+                      >
+                        <div className={`w-20 text-xs font-mono font-bold shrink-0 ${isLive ? 'text-emerald-800' : 'text-slate-500'}`}>
+                          {period.startTime}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <div className="text-sm font-black text-slate-900 truncate">
+                            {period.isBreak ? '☕ টিফিন ও স্বাস্থ্যকর নাস্তা বিরতি' : period.subject}
+                          </div>
+                          <div className="text-xs text-slate-500 truncate">
+                            {period.isBreak
+                              ? `${period.startTime} - ${period.endTime}`
+                              : `${period.teacherNameBn} · রুম ${period.room}`}
+                          </div>
+                        </div>
+                        <span
+                          className={`text-xs font-bold shrink-0 ${
+                            isLive
+                              ? 'px-2.5 py-1 rounded-full bg-emerald-600 text-white'
+                              : status === 'completed'
+                              ? 'text-slate-400'
+                              : 'text-amber-700'
+                          }`}
+                        >
+                          {isLive ? 'চলমান' : status === 'completed' ? '✓ শেষ' : 'আসন্ন'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+
+            {/* Homework & Skill Row */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="bg-white rounded-3xl border border-stone-200 p-5 shadow-2xs space-y-2.5">
+                <div className="text-xs font-black text-amber-800">
+                  📚 বাড়ির কাজ ({toBengaliNumber(homeworkPeriods.length)}টি)
+                </div>
+                <div className="text-sm font-bold text-slate-900">
+                  {childWeeklyProgress.weekLabelBn}
+                </div>
+                <p className="text-xs text-slate-600 line-clamp-2">
+                  {childWeeklyProgress.teacherSummaryNoteBn}
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('homework')}
+                  className="pt-1 text-xs font-bold text-emerald-700 hover:underline cursor-pointer"
+                >
+                  বিস্তারিত চেকলিস্ট →
+                </button>
+              </div>
+
+              <div className="bg-white rounded-3xl border border-stone-200 p-5 shadow-2xs space-y-2.5">
+                <div className="text-xs font-black text-emerald-800">🌟 হোলিস্টিক স্কিল ব্যাজ</div>
+                <div className="text-sm font-bold text-slate-900">
+                  {childAssessment?.overallBadgeBn || 'নক্ষত্র প্রতিভা (Star Explorer)'}
+                </div>
+                <p className="text-xs text-slate-600">
+                  সাপ্তাহিক অগ্রগতি {toBengaliNumber(childWeeklyProgress.completionPercentage)}% · উপস্থিতি {toBengaliNumber(childAttendanceStats.presentRate)}%
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onNavigateTab('skills')}
+                  className="pt-1 text-xs font-bold text-emerald-700 hover:underline cursor-pointer"
+                >
+                  রিপোর্ট কার্ড দেখুন →
+                </button>
+              </div>
+            </div>
+          </div>
+
+          {/* Right Sidebar (4 cols) */}
+          <div className="lg:col-span-4 space-y-4">
+            {/* Fee Alert Card */}
+            <div className="bg-white rounded-3xl border border-rose-200 p-5 shadow-2xs space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-black text-rose-700 bg-rose-50 px-2.5 py-1 rounded-full">
+                  💳 ফি নোটিফিকেশন
+                </span>
+                <span className="text-xs font-bold text-rose-600">
+                  {unpaidInvoice ? 'বকেয়া' : 'পরিশোধিত'}
+                </span>
+              </div>
+              <div>
+                <div className="text-xs text-slate-500">
+                  {unpaidInvoice ? `${unpaidInvoice.monthBn}-এর বিল` : 'সকল বিল পরিশোধিত'}
+                </div>
+                <div className="text-2xl font-black text-slate-900 mt-0.5">
+                  {unpaidInvoice ? dueAmountFormatted : '৳ ০'}
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => onNavigateTab('fees')}
+                className="w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 font-black text-xs cursor-pointer shadow-xs"
+              >
+                {unpaidInvoice ? 'বিকাশ দিয়ে পরিশোধ করুন →' : 'ফি ও রসিদ দেখুন →'}
+              </button>
+            </div>
+
+            {/* Gate Pickup Card */}
+            <div className="bg-white rounded-3xl border border-amber-200 p-5 shadow-2xs space-y-3">
+              <div className="text-sm font-black text-slate-900">🚗 মেইন গেট পিক-আপ</div>
+              <p className="text-xs text-slate-600">
+                গেটে পৌঁছে শ্রেণি শিক্ষিকা {childClassTeacher.nameBn}-কে তাৎক্ষণিক বার্তা পাঠান।
+              </p>
+              {pickupSentBanner && (
+                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-bold flex items-center justify-between">
+                  <span>✓ বার্তা পৌঁছেছে!</span>
+                  <button type="button" onClick={() => setPickupSentBanner(false)} className="underline cursor-pointer">
+                    ঠিক আছে
+                  </button>
+                </div>
+              )}
+              <form onSubmit={onParentArrivedAtGate} className="space-y-2">
+                <input
+                  type="text"
+                  value={parentPickupNote}
+                  onChange={(e) => setParentPickupNote(e.target.value)}
+                  placeholder="সংক্ষিপ্ত বার্তা (ঐচ্ছিক)..."
+                  className="w-full px-3 py-2 text-xs bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:bg-white"
+                />
+                <button
+                  type="submit"
+                  className="w-full py-2.5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-xs cursor-pointer"
+                >
+                  শিক্ষককে পিক-আপ জানান
+                </button>
+              </form>
+            </div>
+
+            {/* Quick Links List */}
+            <div className="bg-white rounded-3xl border border-stone-200 p-5 shadow-2xs space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-black text-slate-500 uppercase">দ্রুত অ্যাক্সেস</span>
+                <button
+                  type="button"
+                  onClick={onManualSync}
+                  disabled={isManualSyncing}
+                  className="text-xs font-bold text-emerald-700 hover:underline cursor-pointer"
+                >
+                  {isManualSyncing ? 'সিঙ্ক...' : '🔄 সিঙ্ক'}
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 text-xs font-bold">
+                {quickNavItems.slice(0, 6).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => onNavigateTab(item.tab)}
+                    className="p-2.5 rounded-xl bg-stone-50 hover:bg-emerald-50 text-slate-800 text-left cursor-pointer truncate"
+                  >
+                    {item.emoji} {item.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   // =========================================================================
   // THEME 1: PLAYFUL KIDS (DUOLINGO / CLASSDOJO STYLE)
