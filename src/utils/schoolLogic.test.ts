@@ -249,33 +249,33 @@ test('createAdmissionFcmPayload and createUrgentPickupFcmPayload build valid FCM
 
 test('authenticateAndDetectRole automatically selects principal, teacher, or parent role from credentials', () => {
   // 1. Principal auto-detection (Shafee Abdullah — Principal & Admin)
-  const principalRes = authenticateAndDetectRole('principal@anandapathshala.edu.bd', '123456');
+  const principalRes = authenticateAndDetectRole('principal@anandapathshala.edu.bd', 'Ananda123#');
   assert.equal(principalRes.success, true);
   assert.equal(principalRes.account?.role, 'admin');
   assert.equal(principalRes.account?.nameBn, 'শাফী আব্দুল্লাহ');
 
-  const shafeeRes = authenticateAndDetectRole('shafee', '123456');
+  const shafeeRes = authenticateAndDetectRole('shafee', 'Ananda123#');
   assert.equal(shafeeRes.success, true);
   assert.equal(shafeeRes.account?.role, 'admin');
 
   // 2. Head Teacher / Teacher auto-detection (Fatema Akter & Mahmuda Haque)
-  const teacherRes = authenticateAndDetectRole('০১৭১৫-১১২২৩৩', '123456');
+  const teacherRes = authenticateAndDetectRole('০১৭১৫-১১২২৩৩', 'Ananda123#');
   assert.equal(teacherRes.success, true);
   assert.equal(teacherRes.account?.role, 'teacher');
   assert.equal(teacherRes.account?.nameBn, 'ফাতেমা আক্তার');
 
-  const fatemaRes = authenticateAndDetectRole('fatema', '123456');
+  const fatemaRes = authenticateAndDetectRole('fatema', 'Ananda123#');
   assert.equal(fatemaRes.success, true);
   assert.equal(fatemaRes.account?.role, 'teacher');
 
   // 3. Parent auto-detection by email or phone
-  const parentRes = authenticateAndDetectRole('parent@anandapathshala.edu.bd', '123456');
+  const parentRes = authenticateAndDetectRole('parent@anandapathshala.edu.bd', 'Ananda123#');
   assert.equal(parentRes.success, true);
   assert.equal(parentRes.account?.role, 'parent');
   assert.equal(parentRes.account?.studentId, 'std-1');
 
   // 4. Unknown credential returns error
-  const unknownRes = authenticateAndDetectRole('stranger@unknown.com', '123456');
+  const unknownRes = authenticateAndDetectRole('stranger@unknown.com', 'Ananda123#');
   assert.equal(unknownRes.success, false);
 });
 
@@ -540,7 +540,7 @@ test('Super Admin User Management: create, access toggle, update, and delete acc
     role: 'parent',
     phone: '01711002233',
     username: 'parent_std100',
-    passwordHint: '123456',
+    passwordHint: 'Ananda123#',
     studentId: 'std-0',
     assignedClass: 'HateKhori',
   });

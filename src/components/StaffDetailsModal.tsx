@@ -345,7 +345,7 @@ export const StaffDetailsModal: React.FC<StaffDetailsModalProps> = ({
               <div className="bg-white p-3 rounded-xl border border-indigo-100">
                 <span className="text-[10px] font-bold text-slate-500 uppercase block">পাসওয়ার্ড হিন্ট</span>
                 <span className="font-mono font-black text-slate-900 text-sm mt-0.5 block">
-                  {staff.password || '123456'}
+                  {staff.password || 'Ananda123#'}
                 </span>
               </div>
 

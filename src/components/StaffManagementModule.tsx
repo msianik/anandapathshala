@@ -711,7 +711,7 @@ export const StaffManagementModule: React.FC<StaffManagementModuleProps> = ({
         email: updatedStaff.email || `${teacherUsername}@anandapathshala.edu.bd`,
         phone: normalizeIdentifier(updatedStaff.phone || '01914057511'),
         username: teacherUsername,
-        passwordHint: updatedStaff.password || '123456',
+        passwordHint: updatedStaff.password || 'Ananda123#',
         avatarUrl: updatedStaff.photoUrl || '/assets/biddalay/fatema_akter.jpg',
         assignedClass: updatedStaff.assignedClass,
       });
@@ -789,7 +789,7 @@ export const StaffManagementModule: React.FC<StaffManagementModuleProps> = ({
       nationalId: newStaff.nationalId || '',
       addressBn: newStaff.addressBn || 'কুষ্টিয়া সদর, কুষ্টিয়া',
       username: generatedUsername,
-      password: newStaff.password || '123456',
+      password: newStaff.password || 'Ananda123#',
       portalRole: newStaff.portalRole || (newStaff.staffCategory === 'support_staff' ? 'gate_security' : 'teacher'),
       biometricEnrollId: enrollId,
       biometricSynced: true,
@@ -811,7 +811,7 @@ export const StaffManagementModule: React.FC<StaffManagementModuleProps> = ({
         portalNameBn: getPortalNameForRoleBn(member.portalRole || 'teacher'),
         phone: normalizeIdentifier(member.phone || '01914057511'),
         username: member.username || generatedUsername,
-        passwordHint: member.password || '123456',
+        passwordHint: member.password || 'Ananda123#',
         avatarUrl: member.photoUrl,
         assignedClass: member.assignedClass,
       });
@@ -3087,7 +3087,7 @@ export const StaffManagementModule: React.FC<StaffManagementModuleProps> = ({
                     <label className="text-[10px] font-bold text-slate-600 block mb-1">পাসওয়ার্ড (Password)</label>
                     <input
                       type="text"
-                      placeholder="e.g. 123456"
+                      placeholder="e.g. Ananda123#"
                       value={newStaff.password || ''}
                       onChange={(e) => setNewStaff({ ...newStaff, password: e.target.value })}
                       className="w-full px-2.5 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs font-mono font-bold"
@@ -3744,7 +3744,7 @@ export const StaffManagementModule: React.FC<StaffManagementModuleProps> = ({
                     <label className="text-[10px] font-bold text-slate-600 block mb-1">পাসওয়ার্ড (Password)</label>
                     <input
                       type="text"
-                      value={editingStaff.password || '123456'}
+                      value={editingStaff.password || 'Ananda123#'}
                       onChange={(e) => setEditingStaff({ ...editingStaff, password: e.target.value })}
                       className="w-full px-2.5 py-1.5 bg-white border border-indigo-200 rounded-lg text-xs font-mono font-bold"
                     />

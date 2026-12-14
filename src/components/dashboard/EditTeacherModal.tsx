@@ -42,7 +42,7 @@ export const EditTeacherModal: React.FC<EditTeacherModalProps> = ({
   const [teacherFormPortalRole, setTeacherFormPortalRole] =
     useState<PortalAccountRole>('teacher');
   const [teacherFormUsername, setTeacherFormUsername] = useState('');
-  const [teacherFormPassword, setTeacherFormPassword] = useState('123456');
+  const [teacherFormPassword, setTeacherFormPassword] = useState('Ananda123#');
   const [teacherFormPhone, setTeacherFormPhone] = useState('');
   const [teacherFormEmail, setTeacherFormEmail] = useState('');
   const [teacherFormAssignedClass, setTeacherFormAssignedClass] =
@@ -71,7 +71,7 @@ export const EditTeacherModal: React.FC<EditTeacherModalProps> = ({
         setTeacherFormUsername(`teacher${teachersCount + 1}`);
         setTeacherFormAssignedClass('');
       }
-      setTeacherFormPassword('123456');
+      setTeacherFormPassword('Ananda123#');
       setTeacherFormPhone('');
       setTeacherFormEmail('');
     } else if (teacher) {
@@ -102,7 +102,7 @@ export const EditTeacherModal: React.FC<EditTeacherModalProps> = ({
           teacher.nameEn.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) ||
           teacher.id
       );
-      setTeacherFormPassword(teacher.password || '123456');
+      setTeacherFormPassword(teacher.password || 'Ananda123#');
       setTeacherFormPhone(teacher.phone || '01914057511');
       setTeacherFormEmail(
         teacher.email || `${teacher.username || teacher.id}@anandapathshala.edu.bd`
@@ -133,7 +133,7 @@ export const EditTeacherModal: React.FC<EditTeacherModalProps> = ({
       teacherFormUsername.trim() ||
       teacherFormNameEn.trim().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) ||
       `staff_${Date.now().toString().slice(-4)}`;
-    const cleanPassword = teacherFormPassword.trim() || '123456';
+    const cleanPassword = teacherFormPassword.trim() || 'Ananda123#';
     const assignedRole: PortalAccountRole = teacherFormPortalRole || 'teacher';
 
     const teacherData = {
@@ -382,7 +382,7 @@ export const EditTeacherModal: React.FC<EditTeacherModalProps> = ({
                   required
                   value={teacherFormPassword}
                   onChange={(e) => setTeacherFormPassword(e.target.value)}
-                  placeholder="যেমন: 123456"
+                  placeholder="যেমন: Ananda123#"
                   className="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl font-mono font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500"
                 />
               </div>

@@ -224,7 +224,7 @@ export const StudentDirectoryModule: React.FC<StudentDirectoryModuleProps> = ({
     guardianRelationBn: 'পিতা',
     currentStatus: 'in_class' as 'in_class' | 'picked_up' | 'absent',
     username: '',
-    password: '123456',
+    password: 'Ananda123#',
     portalRole: 'parent' as PortalAccountRole,
   });
 
@@ -428,7 +428,7 @@ export const StudentDirectoryModule: React.FC<StudentDirectoryModuleProps> = ({
       guardianRelationBn: 'পিতা',
       currentStatus: 'in_class',
       username: defaultUser,
-      password: '123456',
+      password: 'Ananda123#',
       portalRole: 'parent',
     });
     setUploadedPhotoName('');
@@ -500,7 +500,7 @@ export const StudentDirectoryModule: React.FC<StudentDirectoryModuleProps> = ({
         student.username ||
         student.nameEn.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) ||
         student.id,
-      password: student.password || '123456',
+      password: student.password || 'Ananda123#',
       portalRole: student.portalRole || 'parent',
     });
   };
@@ -535,7 +535,7 @@ export const StudentDirectoryModule: React.FC<StudentDirectoryModuleProps> = ({
       formData.username.trim() ||
       formData.rollNo.trim() ||
       `std${Date.now().toString().slice(-4)}`;
-    const cleanPassword = formData.password.trim() || '123456';
+    const cleanPassword = formData.password.trim() || 'Ananda123#';
     const assignedRole: PortalAccountRole = formData.portalRole || 'parent';
 
     const randomColor = AVATAR_COLORS[Math.floor(Math.random() * AVATAR_COLORS.length)];
@@ -681,7 +681,7 @@ export const StudentDirectoryModule: React.FC<StudentDirectoryModuleProps> = ({
       formData.rollNo.trim() ||
       editingStudent.username ||
       editingStudent.id;
-    const cleanPassword = formData.password.trim() || editingStudent.password || '123456';
+    const cleanPassword = formData.password.trim() || editingStudent.password || 'Ananda123#';
     const assignedRole: PortalAccountRole = formData.portalRole || editingStudent.portalRole || 'parent';
 
     const updatedPickups = [...editingStudent.authorizedPickups];
@@ -1442,7 +1442,7 @@ export const StudentDirectoryModule: React.FC<StudentDirectoryModuleProps> = ({
                       type="button"
                       onClick={() => {
                         showToast(
-                          `🔐 "${std.nameBn}" এর লগইন তথ্য — ইউজার আইডি: ${std.username || std.rollNo} | পাসওয়ার্ড: ${std.password || '123456'} | রোল: ${getPortalRoleLabelBn(std.portalRole || 'parent')}`
+                          `🔐 "${std.nameBn}" এর লগইন তথ্য — ইউজার আইডি: ${std.username || std.rollNo} | পাসওয়ার্ড: ${std.password || 'Ananda123#'} | রোল: ${getPortalRoleLabelBn(std.portalRole || 'parent')}`
                         );
                       }}
                       className="px-2 py-1 rounded-md bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-[11px] flex items-center gap-1 transition cursor-pointer border border-slate-200 shadow-2xs"
@@ -2184,7 +2184,7 @@ export const StudentDirectoryModule: React.FC<StudentDirectoryModuleProps> = ({
                       required
                       value={formData.password}
                       onChange={(e) => setFormData({ ...formData, password: e.target.value })}
-                      placeholder="123456"
+                      placeholder="Ananda123#"
                       className="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl font-mono font-bold text-slate-900"
                     />
                   </div>

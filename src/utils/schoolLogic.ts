@@ -53,6 +53,8 @@ export const ALL_PORTAL_MODULE_IDS = [
   'inventory',
 ];
 
+export const DEFAULT_PORTAL_PASSWORD = 'Ananda123#';
+
 /**
  * Pre-configured school accounts for automatic role detection on login
  * Super Admin: Mostofa Al Mamun (Director & Secretary)
@@ -69,7 +71,7 @@ export const PORTAL_ACCOUNTS: PortalAccount[] = [
     email: 'msianik.bd@gmail.com',
     phone: '01914057511',
     username: 'anik',
-    passwordHint: '123456',
+    passwordHint: 'Ananda123#',
     avatarUrl: '/assets/fb/msi_anik.webp',
     directorId: 'dir-5',
   },
@@ -83,7 +85,7 @@ export const PORTAL_ACCOUNTS: PortalAccount[] = [
     email: 'mostofa.mamun@anandapathshala.edu.bd',
     phone: '01788990011',
     username: 'mamun',
-    passwordHint: '123456',
+    passwordHint: 'Ananda123#',
     avatarUrl: '/assets/biddalay/mostofa_mamun.jpg',
     directorId: 'dir-3',
   },
@@ -97,7 +99,7 @@ export const PORTAL_ACCOUNTS: PortalAccount[] = [
     email: 'al.noman@anandapathshala.edu.bd',
     phone: '01633455667',
     username: 'noman',
-    passwordHint: '123456',
+    passwordHint: 'Ananda123#',
     avatarUrl: '/assets/fb/al_noman.jpg',
     directorId: 'dir-4',
   },
@@ -111,7 +113,7 @@ export const PORTAL_ACCOUNTS: PortalAccount[] = [
     email: 'ali.adnan@anandapathshala.edu.bd',
     phone: '01711223344',
     username: 'adnan',
-    passwordHint: '123456',
+    passwordHint: 'Ananda123#',
     avatarUrl: '/assets/fb/ali_adnan.jpg',
     directorId: 'dir-1',
   },
@@ -125,7 +127,7 @@ export const PORTAL_ACCOUNTS: PortalAccount[] = [
     email: 'summy.akter@anandapathshala.edu.bd',
     phone: '01822334556',
     username: 'summy',
-    passwordHint: '123456',
+    passwordHint: 'Ananda123#',
     avatarUrl: '/assets/fb/summy_akter.jpg',
     directorId: 'dir-2',
   },
@@ -139,7 +141,7 @@ export const PORTAL_ACCOUNTS: PortalAccount[] = [
     email: 'principal@anandapathshala.edu.bd',
     phone: '01914057512',
     username: 'principal',
-    passwordHint: '123456',
+    passwordHint: 'Ananda123#',
     avatarUrl: '/assets/biddalay/shafee_abdullah.jpg',
     assignedClass: 'Class-1',
   },
@@ -153,7 +155,7 @@ export const PORTAL_ACCOUNTS: PortalAccount[] = [
     email: 'teacher@anandapathshala.edu.bd',
     phone: '01715112233',
     username: 'teacher',
-    passwordHint: '123456',
+    passwordHint: 'Ananda123#',
     avatarUrl: '/assets/biddalay/fatema_akter.jpg',
     assignedClass: 'Nursery',
   },
@@ -167,7 +169,7 @@ export const PORTAL_ACCOUNTS: PortalAccount[] = [
     email: 'parent@anandapathshala.edu.bd',
     phone: '01711223399',
     username: 'parent',
-    passwordHint: '123456',
+    passwordHint: 'Ananda123#',
     avatarUrl: '/assets/biddalay/student_hasin.jpg',
     studentId: 'std-1',
   },
@@ -181,7 +183,7 @@ export const PORTAL_ACCOUNTS: PortalAccount[] = [
     email: 'accounts@anandapathshala.edu.bd',
     phone: '01719887766',
     username: 'accountant',
-    passwordHint: '123456',
+    passwordHint: 'Ananda123#',
     avatarUrl: '/assets/fb/photo-4.jpg',
   },
   {
@@ -194,7 +196,7 @@ export const PORTAL_ACCOUNTS: PortalAccount[] = [
     email: 'gate@anandapathshala.edu.bd',
     phone: '01819001122',
     username: 'gate',
-    passwordHint: '123456',
+    passwordHint: 'Ananda123#',
     avatarUrl: '/assets/fb/logo.jpg',
   },
 ];
@@ -601,7 +603,7 @@ export function getAllPortalAccounts(): PortalAccount[] {
       email: dir.email || `${username}@anandapathshala.edu.bd`,
       phone: cleanPhone,
       username,
-      passwordHint: dir.password || existingEntry?.passwordHint || '123456',
+      passwordHint: (dir.password === '123456' ? DEFAULT_PORTAL_PASSWORD : dir.password) || (existingEntry?.passwordHint === '123456' ? DEFAULT_PORTAL_PASSWORD : existingEntry?.passwordHint) || DEFAULT_PORTAL_PASSWORD,
       avatarUrl: dir.photoUrl || existingEntry?.avatarUrl || '/assets/fb/logo.jpg',
       directorId: dir.id,
     });
@@ -671,7 +673,7 @@ export function getAllPortalAccounts(): PortalAccount[] {
       email: tch.email || existingEntry?.email || `${username}@anandapathshala.edu.bd`,
       phone: cleanPhone || existingEntry?.phone || '01914057511',
       username,
-      passwordHint: tch.password || existingEntry?.passwordHint || '123456',
+      passwordHint: (tch.password === '123456' ? DEFAULT_PORTAL_PASSWORD : tch.password) || (existingEntry?.passwordHint === '123456' ? DEFAULT_PORTAL_PASSWORD : existingEntry?.passwordHint) || DEFAULT_PORTAL_PASSWORD,
       avatarUrl: tch.photoUrl || existingEntry?.avatarUrl || '/assets/fb/logo.jpg',
       assignedClass: tch.assignedClass || existingEntry?.assignedClass || 'Nursery',
     });
@@ -723,7 +725,7 @@ export function getAllPortalAccounts(): PortalAccount[] {
       email: std.email || existingEntry?.email || `${username}@anandapathshala.edu.bd`,
       phone: cleanPhone,
       username,
-      passwordHint: std.password || existingEntry?.passwordHint || '123456',
+      passwordHint: (std.password === '123456' ? DEFAULT_PORTAL_PASSWORD : std.password) || (existingEntry?.passwordHint === '123456' ? DEFAULT_PORTAL_PASSWORD : existingEntry?.passwordHint) || DEFAULT_PORTAL_PASSWORD,
       avatarUrl: effectivePhoto,
       studentId: std.id,
       assignedClass: std.className,
@@ -758,8 +760,15 @@ export function getAllPortalAccounts(): PortalAccount[] {
               hasDirtyCustom = true;
               continue;
             }
-            cleanedCustom.push(customAcc);
-            accountMap.set(customAcc.id, customAcc);
+            const migratedAcc =
+              customAcc.passwordHint === '123456'
+                ? { ...customAcc, passwordHint: DEFAULT_PORTAL_PASSWORD }
+                : customAcc;
+            if (migratedAcc !== customAcc) {
+              hasDirtyCustom = true;
+            }
+            cleanedCustom.push(migratedAcc);
+            accountMap.set(migratedAcc.id, migratedAcc);
           }
           if (hasDirtyCustom) {
             localStorage.setItem(PORTAL_ACCOUNTS_STORAGE_KEY, JSON.stringify(cleanedCustom));
@@ -991,7 +1000,7 @@ export function createPortalUserAccount(data: {
     email: data.email?.trim() || `${cleanUsername}@anandapathshala.edu.bd`,
     phone: cleanPhone,
     username: cleanUsername,
-    passwordHint: data.passwordHint?.trim() || '123456',
+    passwordHint: data.passwordHint?.trim() || DEFAULT_PORTAL_PASSWORD,
     avatarUrl: data.avatarUrl || '/assets/fb/logo.jpg',
     assignedClass: data.assignedClass,
     studentId: data.studentId,
@@ -1342,30 +1351,38 @@ export function resetPortalAccountCredentials(
       }
     } catch {}
 
-    // 3. Sync with Students storage if applicable
-    try {
-      const rawStd = localStorage.getItem('ananda_students_v1');
-      if (rawStd) {
-        const students: Student[] = JSON.parse(rawStd);
-        if (Array.isArray(students)) {
-          let changed = false;
-          const nextStudents = students.map((s) => {
-            if (
-              s.id === target.studentId ||
-              `acc-std-${s.id}` === target.id ||
-              s.username === target.username
-            ) {
-              changed = true;
-              return { ...s, password: cleanPassword, username: cleanUsername };
+    // 3. Sync with Students storage across all active keys if applicable
+    const studentKeys = ['ananda_students_v2', 'ananda_students_year_2026', 'ananda_students_v1'];
+    let anyStudentChanged = false;
+    for (const sKey of studentKeys) {
+      try {
+        const rawStd = localStorage.getItem(sKey);
+        if (rawStd) {
+          const students: Student[] = JSON.parse(rawStd);
+          if (Array.isArray(students)) {
+            let changed = false;
+            const nextStudents = students.map((s) => {
+              if (
+                s.id === target.studentId ||
+                `acc-std-${s.id}` === target.id ||
+                s.username === target.username
+              ) {
+                changed = true;
+                return { ...s, password: cleanPassword, username: cleanUsername };
+              }
+              return s;
+            });
+            if (changed) {
+              localStorage.setItem(sKey, JSON.stringify(nextStudents));
+              anyStudentChanged = true;
             }
-            return s;
-          });
-          if (changed) {
-            localStorage.setItem('ananda_students_v1', JSON.stringify(nextStudents));
           }
         }
-      }
-    } catch {}
+      } catch {}
+    }
+    if (anyStudentChanged) {
+      window.dispatchEvent(new CustomEvent('ananda-students-updated'));
+    }
   }
 
   return updatedAccount;
@@ -1572,7 +1589,7 @@ export function authenticateAndDetectRole(
   if (password.trim().length > 0 && password.trim().length < 3) {
     return {
       success: false,
-      errorBn: 'অনুগ্রহ করে সঠিক পাসওয়ার্ড প্রদান করুন (ডেমো পাসওয়ার্ড: 123456)।',
+      errorBn: `অনুগ্রহ করে সঠিক পাসওয়ার্ড প্রদান করুন (ডিফল্ট পাসওয়ার্ড: ${DEFAULT_PORTAL_PASSWORD})।`,
     };
   }
   return {

@@ -196,7 +196,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       return;
     }
 
-    const expectedPassword = account.passwordHint || '123456';
+    const expectedPassword = account.passwordHint || 'Ananda123#';
     if (cleanPass !== expectedPassword) {
       setLoginState('idle');
       setErrorBn('পাসওয়ার্ডটি সঠিক নয়। অনুগ্রহ করে সঠিক পাসওয়ার্ড দিন।');

@@ -35,6 +35,8 @@ import {
   GraduationCap,
   Camera,
   Fingerprint,
+  UserCircle2,
+  KeyRound,
 } from 'lucide-react';
 import {
   PRESET_SCHOOL_THEMES,
@@ -72,6 +74,7 @@ interface TopNavigationProps {
   onSelectRole: (role: UserRole) => void;
   unreadAlertsCount: number;
   onOpenNotifications: () => void;
+  onOpenProfile?: () => void;
   onOpenMobileModal?: () => void;
   isMobilePreview?: boolean;
   onLogout: () => void;
@@ -124,6 +127,7 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
   onSelectRole,
   unreadAlertsCount,
   onOpenNotifications,
+  onOpenProfile,
   onOpenMobileModal = () => {},
   isMobilePreview = false,
   onLogout,
@@ -277,9 +281,15 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
                 {portalLabelBn}
               </span>
               {loggedInAccount && (
-                <span className="text-amber-200 text-[10px] sm:text-[11px] font-semibold truncate">
-                  · {loggedInAccount.nameBn} <span className="hidden sm:inline">({loggedInAccount.roleTitleBn})</span>
-                </span>
+                <button
+                  type="button"
+                  onClick={() => onOpenProfile?.()}
+                  className="inline-flex items-center gap-1 text-amber-200 hover:text-white text-[10px] sm:text-[11px] font-semibold truncate cursor-pointer hover:underline transition"
+                  title="আমার প্রোফাইল ও পাসওয়ার্ড পরিবর্তন"
+                >
+                  <span>· {loggedInAccount.nameBn}</span>
+                  <span className="hidden sm:inline">({loggedInAccount.roleTitleBn === 'student' ? 'শিক্ষার্থী' : loggedInAccount.roleTitleBn})</span>
+                </button>
               )}
               {(isSuperAdmin || isAdmin || isPrincipal || isDirector) && (
                 <AcademicYearSelector variant="compact" />
@@ -506,6 +516,31 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
 
           {/* Right Header Controls with Safe Left Boundary */}
           <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pl-3 lg:pr-1 lg:pl-5 border-l border-slate-200/80">
+            {/* User Profile & Password Button (All Portals) */}
+            {loggedInAccount && onOpenProfile && (
+              <button
+                type="button"
+                onClick={onOpenProfile}
+                aria-label="আমার প্রোফাইল"
+                className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-xl flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-950 transition-all shadow-2xs shrink-0 cursor-pointer"
+                title="আমার প্রোফাইল দেখুন ও পাসওয়ার্ড পরিবর্তন করুন"
+              >
+                {loggedInAccount.avatarUrl ? (
+                  <img
+                    src={loggedInAccount.avatarUrl}
+                    alt={loggedInAccount.nameBn}
+                    referrerPolicy="no-referrer"
+                    className="w-5 h-5 sm:w-6 sm:h-6 rounded-lg object-cover border border-emerald-300 shrink-0 bg-white"
+                  />
+                ) : (
+                  <UserCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                )}
+                <span className="hidden xl:inline text-[11px] font-black max-w-[90px] truncate">
+                  প্রোফাইল
+                </span>
+              </button>
+            )}
+
             {/* School Theme Toggle */}
             <button
               type="button"
@@ -627,12 +662,34 @@ export const TopNavigation: React.FC<TopNavigationProps> = ({
               </div>
 
               {loggedInAccount && (
-                <div className="bg-black/25 rounded-xl p-2.5 border border-white/15 text-xs">
-                  <div className="font-bold text-white truncate">{loggedInAccount.nameBn}</div>
-                  <div className="text-[10px] text-amber-200 truncate">
-                    {loggedInAccount.roleTitleBn}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsSideMenuOpen(false);
+                    onOpenProfile?.();
+                  }}
+                  className="w-full text-left bg-black/25 hover:bg-black/35 rounded-xl p-2.5 border border-white/15 text-xs transition cursor-pointer flex items-center justify-between gap-2"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <img
+                      src={loggedInAccount.avatarUrl || logoUrl}
+                      alt={loggedInAccount.nameBn}
+                      referrerPolicy="no-referrer"
+                      className="w-9 h-9 rounded-xl object-cover border border-amber-300/70 shrink-0 bg-white"
+                    />
+                    <div className="min-w-0">
+                      <div className="font-bold text-white truncate">{loggedInAccount.nameBn}</div>
+                      <div className="text-[10px] text-amber-200 truncate">
+                        {loggedInAccount.roleTitleBn === 'student' ? 'শিক্ষার্থী / অভিভাবক' : loggedInAccount.roleTitleBn}
+                      </div>
+                      <div className="text-[9.5px] text-emerald-200 font-bold flex items-center gap-1 mt-0.5">
+                        <KeyRound className="w-2.5 h-2.5" />
+                        <span>প্রোফাইল ও পাসওয়ার্ড পরিবর্তন</span>
+                      </div>
+                    </div>
                   </div>
-                </div>
+                  <ChevronRight className="w-4 h-4 text-amber-200 shrink-0" />
+                </button>
               )}
             </div>
 

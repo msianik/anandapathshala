@@ -115,6 +115,7 @@ const ParentAiBondhu = lazy(() => import('./components/ParentAiBondhu').then(m =
 import { ModuleSubNavPills } from './components/ModuleSubNavPills';
 import { FcmNotificationCenter } from './components/FcmNotificationCenter';
 import { LoginModal } from './components/LoginModal';
+import { UserProfileModal } from './components/UserProfileModal';
 import {
   MobileAppModal,
   MobileBottomNav,
@@ -274,6 +275,7 @@ export default function App() {
   });
   const [isMobileModalOpen, setIsMobileModalOpen] = useState<boolean>(false);
   const [isMobilePreview, setIsMobilePreview] = useState<boolean>(false);
+  const [isProfileModalOpen, setIsProfileModalOpen] = useState<boolean>(false);
 
   // Public Website Active Theme ('theme1' | 'theme2')
   const [publicTheme, setPublicTheme] = useState<PublicWebsiteThemeId>(() =>
@@ -1495,6 +1497,17 @@ export default function App() {
         />
       )}
 
+      {/* Universal User Profile & Password Change Modal (All Portals) */}
+      <UserProfileModal
+        isOpen={isProfileModalOpen}
+        onClose={() => setIsProfileModalOpen(false)}
+        account={loggedInAccount}
+        students={students}
+        logoUrl={logoUrl}
+        onAccountUpdated={(updated) => setLoggedInAccount(updated)}
+        onLogout={handleLogout}
+      />
+
       {/* PWA Mobile App Install & Preview Modal */}
       <MobileAppModal
         isOpen={isMobileModalOpen}
@@ -1648,6 +1661,7 @@ export default function App() {
               onSelectRole={handleRoleChange}
               unreadAlertsCount={unreadAlertsCount}
               onOpenNotifications={() => setIsNotifOpen(true)}
+              onOpenProfile={() => setIsProfileModalOpen(true)}
               onOpenMobileModal={() => setIsMobileModalOpen(true)}
               isMobilePreview={isMobilePreview}
               onLogout={handleLogout}

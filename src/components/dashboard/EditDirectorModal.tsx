@@ -44,7 +44,7 @@ export const EditDirectorModal: React.FC<EditDirectorModalProps> = ({
   const [directorFormIsManagingDirector, setDirectorFormIsManagingDirector] =
     useState(false);
   const [directorFormUsername, setDirectorFormUsername] = useState('');
-  const [directorFormPassword, setDirectorFormPassword] = useState('123456');
+  const [directorFormPassword, setDirectorFormPassword] = useState('Ananda123#');
   const [directorFormPortalRole, setDirectorFormPortalRole] =
     useState<PortalAccountRole>('director');
 
@@ -68,7 +68,7 @@ export const EditDirectorModal: React.FC<EditDirectorModalProps> = ({
       setDirectorFormIsChairman(false);
       setDirectorFormIsManagingDirector(false);
       setDirectorFormUsername(`director${directorsCount + 1}`);
-      setDirectorFormPassword('123456');
+      setDirectorFormPassword('Ananda123#');
       setDirectorFormPortalRole('director');
     } else if (director) {
       setDirectorFormNameBn(director.nameBn);
@@ -93,7 +93,7 @@ export const EditDirectorModal: React.FC<EditDirectorModalProps> = ({
           director.nameEn.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) ||
           director.id
       );
-      setDirectorFormPassword(director.password || '123456');
+      setDirectorFormPassword(director.password || 'Ananda123#');
       setDirectorFormPortalRole(
         director.isManagingDirector
           ? 'super_admin'
@@ -124,7 +124,7 @@ export const EditDirectorModal: React.FC<EditDirectorModalProps> = ({
       directorFormUsername.trim() ||
       directorFormNameEn.trim().toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) ||
       `dir_${Date.now().toString().slice(-4)}`;
-    const cleanPassword = directorFormPassword.trim() || '123456';
+    const cleanPassword = directorFormPassword.trim() || 'Ananda123#';
     const assignedRole: PortalAccountRole =
       directorFormPortalRole || (directorFormIsManagingDirector ? 'super_admin' : 'director');
 
@@ -492,7 +492,7 @@ export const EditDirectorModal: React.FC<EditDirectorModalProps> = ({
                   required
                   value={directorFormPassword}
                   onChange={(e) => setDirectorFormPassword(e.target.value)}
-                  placeholder="যেমন: 123456"
+                  placeholder="যেমন: Ananda123#"
                   className="w-full px-3 py-2 bg-white border border-emerald-300 rounded-xl font-mono font-bold text-slate-900 focus:ring-2 focus:ring-emerald-500"
                 />
               </div>

@@ -558,7 +558,7 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
     isNew: boolean
   ) => {
     const cleanUsername = directorData.username || `dir_${Date.now().toString().slice(-4)}`;
-    const cleanPassword = directorData.password || '123456';
+    const cleanPassword = directorData.password || 'Ananda123#';
     const assignedRole: PortalAccountRole = directorData.portalRole || 'director';
 
     if (!isNew && editingDirector) {
