@@ -1,15 +1,23 @@
 name: Zlink Biometric Attendance Cloud Sync
 
 on:
-  # প্রতিদিন সকাল ৭:০০ টা থেকে বিকেল ৫:০০ টা (বাংলাদেশ সময়) প্রতি ১৫ মিনিট পর পর চলবে
+  # রবি-বৃহস্পতি সকাল ৮:০০ টা থেকে দুপুর ২:৪৫ টা (বাংলাদেশ সময়, UTC+6) প্রতি ১৫ মিনিটে চলবে
+  # শুক্র ও শনিবার বিকেল ৫:০০ টা (বাংলাদেশ সময়) উইকেন্ড সিঙ্ক চলবে
   schedule:
-    - cron: '*/15 1-13 * * *'
+    - cron: '*/15 2-8 * * 0-4'
+    - cron: '0 11 * * 5,6'
   # GitHub Actions ট্যাব থেকে ইচ্ছে হলে যেকোনো সময় ১-ক্লিক করেও চালানো যাবে
   workflow_dispatch:
+    inputs:
+      send_ntfy_report:
+        description: 'সিঙ্ক শেষে ফোনে ntfy রিপোর্ট পাঠাবেন?'
+        required: false
+        default: 'true'
+        type: boolean
 
 jobs:
   sync_attendance:
-    name: Fetch Zlink Punches & Sync to Firestore
+    name: Fetch Zlink Punches, Sync to Firestore & Notify
     runs-on: ubuntu-latest
     timeout-minutes: 10
 
@@ -27,11 +35,13 @@ jobs:
           pip install playwright
           playwright install --with-deps chromium
 
-      - name: Run Zlink Attendance Scraper (Cloud Mode)
+      - name: Run Zero-Token Biometric Cloud Watchdog
         env:
           ZLINK_USERNAME: ${{ secrets.ZLINK_USERNAME || 'msianik.bd@gmail.com' }}
           ZLINK_PASSWORD: ${{ secrets.ZLINK_PASSWORD || 'Azrin@2103' }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC || 'ananda-pathshala-6a485ba9a4fa' }}
           HEADLESS: 'true'
           SYNC_ONCE: 'true'
+          FORCE_NTFY_REPORT: ${{ github.event_name == 'workflow_dispatch' && inputs.send_ntfy_report || 'false' }}
         run: |
-          python scripts/zlink_automation_scraper.py --once
+          python scripts/biometric_cloud_watchdog.py
