@@ -28,7 +28,9 @@ import {
   Calendar,
   BadgeCheck,
   Shield,
-  User
+  User,
+  Camera,
+  X
 } from 'lucide-react';
 
 interface PickupModuleProps {
@@ -69,6 +71,11 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
   const [isScanningQr, setIsScanningQr] = useState(false);
   const [isAddingPerson, setIsAddingPerson] = useState(false);
   const [urgentNoteBn, setUrgentNoteBn] = useState('');
+  const [pickupSenderType, setPickupSenderType] = useState<'guardian' | 'driver'>('guardian');
+  const [driverNameBn, setDriverNameBn] = useState('');
+  const [driverPhone, setDriverPhone] = useState('');
+  const [driverPhotoDataUrl, setDriverPhotoDataUrl] = useState<string | null>(null);
+  const [urgentAlertSuccess, setUrgentAlertSuccess] = useState<string | null>(null);
   const [showQrModal, setShowQrModal] = useState(false);
 
   // New pickup form state
@@ -238,15 +245,76 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
     }, 1200);
   };
 
+  const handleDriverPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setDriverPhotoDataUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
   const handleDispatchUrgentPickupFcm = () => {
     if (!currentStudent) return;
+    if (pickupSenderType === 'driver' && !driverNameBn.trim()) {
+      alert('অনুগ্রহ করে ড্রাইভার বা প্রতিনিধির নাম লিখুন।');
+      return;
+    }
+
     const person =
       currentStudent.authorizedPickups.find((p) => p.id === selectedPersonId) ||
       currentStudent.authorizedPickups[0];
-    const guardianName = person ? person.nameBn : currentStudent.fatherNameBn;
-    const relation = person ? person.relationBn : 'অভিভাবক';
-    onSendUrgentPickupAlert(currentStudent, guardianName, relation, urgentNoteBn);
+    const guardianName =
+      pickupSenderType === 'driver'
+        ? `${driverNameBn.trim()}${driverPhone.trim() ? ` (${driverPhone.trim()})` : ''}`
+        : person
+        ? person.nameBn
+        : currentStudent.fatherNameBn;
+    const relation =
+      pickupSenderType === 'driver'
+        ? 'ড্রাইভার / প্রতিনিধি'
+        : person
+        ? person.relationBn
+        : 'অভিভাবক';
+
+    const photoFlag = pickupSenderType === 'driver' && driverPhotoDataUrl ? ' [ছবিসহ ভেরিফাইড]' : '';
+    const fullNote = `${urgentNoteBn.trim()}${photoFlag}`.trim();
+
+    if (pickupSenderType === 'driver') {
+      try {
+        const existing = JSON.parse(localStorage.getItem('ap_urgent_driver_pickup_requests') || '[]');
+        existing.unshift({
+          id: `drv-${Date.now()}`,
+          studentId: currentStudent.id,
+          studentNameBn: currentStudent.nameBn,
+          driverNameBn: driverNameBn.trim(),
+          driverPhone: driverPhone.trim(),
+          photoUrl: driverPhotoDataUrl,
+          noteBn: urgentNoteBn.trim(),
+          createdAt: new Date().toISOString(),
+        });
+        localStorage.setItem('ap_urgent_driver_pickup_requests', JSON.stringify(existing.slice(0, 20)));
+      } catch {
+        // ignore storage quota errors
+      }
+    }
+
+    onSendUrgentPickupAlert(currentStudent, guardianName, relation, fullNote);
+    setUrgentAlertSuccess(
+      pickupSenderType === 'driver'
+        ? `ড্রাইভার / প্রতিনিধি (${driverNameBn.trim()})-এর${driverPhotoDataUrl ? ' ছবিসহ' : ''} জরুরি পিকআপ অ্যালার্ট শ্রেণি শিক্ষক ও গেট সিকিউরিটির কাছে পাঠানো হয়েছে!`
+        : 'আপনার জরুরি পিকআপ অ্যালার্ট শ্রেণি শিক্ষক ও গেট সিকিউরিটির কাছে পাঠানো হয়েছে!'
+    );
     setUrgentNoteBn('');
+    if (pickupSenderType === 'driver') {
+      setDriverNameBn('');
+      setDriverPhone('');
+      setDriverPhotoDataUrl(null);
+    }
+    setTimeout(() => setUrgentAlertSuccess(null), 6000);
   };
 
   const handleAuthorizeRelease = () => {
@@ -761,23 +829,106 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
                   </span>
                 </div>
 
+                <div className="flex items-center gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setPickupSenderType('guardian')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      pickupSenderType === 'guardian'
+                        ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                        : 'bg-rose-50/50 text-rose-800 border-rose-200 hover:bg-rose-100'
+                    }`}
+                  >
+                    অভিভাবক নিজে
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPickupSenderType('driver')}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                      pickupSenderType === 'driver'
+                        ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                        : 'bg-rose-50/50 text-rose-800 border-rose-200 hover:bg-rose-100'
+                    }`}
+                  >
+                    🚗 ড্রাইভার / প্রতিনিধি পাঠাচ্ছেন (ছবিসহ)
+                  </button>
+                </div>
+
+                {pickupSenderType === 'driver' && (
+                  <div className="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200 space-y-3">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                      <input
+                        type="text"
+                        value={driverNameBn}
+                        onChange={(e) => setDriverNameBn(e.target.value)}
+                        placeholder="ড্রাইভার / প্রতিনিধির নাম *"
+                        className="px-3 py-2 text-xs bg-white border border-rose-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 text-slate-800"
+                      />
+                      <input
+                        type="text"
+                        value={driverPhone}
+                        onChange={(e) => setDriverPhone(e.target.value)}
+                        placeholder="মোবাইল নম্বর (যেমন: ০১৭XX-XXXXXX)"
+                        className="px-3 py-2 text-xs bg-white border border-rose-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 text-slate-800 font-mono"
+                      />
+                    </div>
+                    <div className="flex items-center gap-3 flex-wrap">
+                      <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-rose-300 text-rose-800 text-xs font-bold cursor-pointer hover:bg-rose-100/60 transition">
+                        <Camera className="w-4 h-4 text-rose-600" />
+                        <span>{driverPhotoDataUrl ? 'ছবি পরিবর্তন করুন' : 'ড্রাইভারের ছবি আপলোড করুন'}</span>
+                        <input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleDriverPhotoChange}
+                          className="hidden"
+                        />
+                      </label>
+                      {driverPhotoDataUrl && (
+                        <div className="flex items-center gap-2 bg-white px-2.5 py-1 rounded-xl border border-emerald-200">
+                          <img
+                            src={driverPhotoDataUrl}
+                            alt="ড্রাইভারের ছবি"
+                            className="w-8 h-8 rounded-lg object-cover border border-emerald-300"
+                          />
+                          <span className="text-[11px] font-bold text-emerald-700">ছবি সংযুক্ত ✓</span>
+                          <button
+                            type="button"
+                            onClick={() => setDriverPhotoDataUrl(null)}
+                            className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                            title="ছবি সরান"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
                 <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1">
                   <input
                     type="text"
                     value={urgentNoteBn}
                     onChange={(e) => setUrgentNoteBn(e.target.value)}
-                    placeholder="যেমন: গেট ১-এ দাঁড়িয়ে আছি, বৃষ্টি শুরু হচ্ছে..."
+                    placeholder="যেমন: জরুরি কাজে নির্ধারিত সময়ের আগে গেট ১-এ এসেছি..."
                     className="flex-1 px-3.5 py-2.5 text-xs bg-rose-50/40 border border-rose-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 text-slate-800 placeholder-slate-400"
                   />
                   <button
                     type="button"
                     onClick={handleDispatchUrgentPickupFcm}
-                    className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2 whitespace-nowrap active:scale-98"
+                    className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2 whitespace-nowrap active:scale-98 cursor-pointer"
                   >
                     <BellRing className="w-4 h-4" />
-                    <span>শিক্ষককে জরুরি FCM অ্যালার্ট পাঠান</span>
+                    <span>শিক্ষক ও গেট সিকিউরিটিকে জরুরি অ্যালার্ট পাঠান</span>
                   </button>
                 </div>
+
+                {urgentAlertSuccess && (
+                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    <span>{urgentAlertSuccess}</span>
+                  </div>
+                )}
               </div>
 
               {/* Digital Gate Pass Instructions & Security Framework */}
