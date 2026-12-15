@@ -14,6 +14,11 @@ __pycache__/
 *.apk
 promo-videos/
 antigravity-llm-proxy/
+.aistudio/
+.antigravity/
+dev-dist/
+yarn.lock
+DRAFT_firestore.rules
 
 
 
