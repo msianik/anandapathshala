@@ -17,7 +17,7 @@ import {
   MANAGEMENT_COMMITTEE,
   BEST_STUDENTS_BIDDALAY,
 } from '../data/mockData';
-import { sanitizeDirectorsList } from '../utils/schoolLogic';
+import { sanitizeDirectorsList } from '../utils/publicHelpers';
 import { NoticeBoard } from './NoticeBoard';
 import { PhotoGallery } from './PhotoGallery';
 import { AdmissionAgeCalculator } from './AdmissionAgeCalculator';

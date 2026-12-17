@@ -18,7 +18,7 @@ import {
   BEST_STUDENTS_BIDDALAY,
   INITIAL_SCHOOL_NOTICES,
 } from '../data/mockData';
-import { ALL_SCHOOL_CLASSES, sanitizeDirectorsList } from '../utils/schoolLogic';
+import { ALL_SCHOOL_CLASSES, sanitizeDirectorsList } from '../utils/publicHelpers';
 import {
   Sparkles,
   ShieldCheck,
@@ -60,7 +60,6 @@ import { ParentTestimonials } from './ParentTestimonials';
 import { PhotoGallery } from './PhotoGallery';
 import { resolveTeacherPhotoUrl } from './OfficialTeacherIdCard';
 const OnlineAdmissionModule = lazy(() => import('./OnlineAdmissionModule').then(m => ({ default: m.OnlineAdmissionModule })));
-import { submitNewAdmissionApplication } from '../utils/admissionLogic';
 
 interface PublicWebsiteProps {
   onEnterPortal: (tab?: string) => void;
@@ -370,24 +369,26 @@ export const PublicWebsite: React.FC<PublicWebsiteProps> = ({
       status: 'pending',
     };
 
-    submitNewAdmissionApplication({
-      studentNameBn: applicantNameBn.trim(),
-      studentNameEn: applicantNameEn.trim() || applicantNameBn.trim(),
-      dateOfBirth: dob,
-      gender,
-      bloodGroup: bloodGroup.trim() || undefined,
-      applyingClass,
-      preferredShift,
-      fatherNameBn: fatherNameBn.trim(),
-      fatherPhone: guardianPhone.trim(),
-      fatherOccupation: '',
-      motherNameBn: motherNameBn.trim(),
-      motherPhone: guardianPhone.trim(),
-      motherOccupation: '',
-      presentAddressBn: addressBn.trim(),
-      previousSchoolBn: previousSchoolBn.trim() || undefined,
-      emergencyContact: guardianPhone.trim(),
-    });
+    void import('../utils/admissionLogic').then(({ submitNewAdmissionApplication }) =>
+      submitNewAdmissionApplication({
+        studentNameBn: applicantNameBn.trim(),
+        studentNameEn: applicantNameEn.trim() || applicantNameBn.trim(),
+        dateOfBirth: dob,
+        gender,
+        bloodGroup: bloodGroup.trim() || undefined,
+        applyingClass,
+        preferredShift,
+        fatherNameBn: fatherNameBn.trim(),
+        fatherPhone: guardianPhone.trim(),
+        fatherOccupation: '',
+        motherNameBn: motherNameBn.trim(),
+        motherPhone: guardianPhone.trim(),
+        motherOccupation: '',
+        presentAddressBn: addressBn.trim(),
+        previousSchoolBn: previousSchoolBn.trim() || undefined,
+        emergencyContact: guardianPhone.trim(),
+      })
+    );
 
     onAddAdmission(newApp);
     setSubmittedApp(newApp);

@@ -218,7 +218,7 @@ class DashboardErrorBoundary extends React.Component<DashboardErrorBoundaryProps
   }
 }
 
-export default function App() {
+export default function App({ initialOpenLogin = false }: { initialOpenLogin?: boolean } = {}) {
   // Default view is the Public Website open to everyone; logging in automatically selects role & opens that role's portal.
   // Session is stored in sessionStorage ONLY so closing/exiting the app automatically ends the login session.
   const [loggedInAccount, setLoggedInAccount] = useState<PortalAccount | null>(() => {
@@ -265,6 +265,7 @@ export default function App() {
     }
   }, [currentTab]);
   const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(() => {
+    if (initialOpenLogin) return true;
     try {
       if (typeof window !== 'undefined') {
         const path = window.location.pathname.toLowerCase();

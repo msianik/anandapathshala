@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client';
-import App from './App.tsx';
+import { PublicEntryShell } from './components/PublicEntryShell';
 import './index.css';
 import { initSchoolTheme } from './utils/themeManager';
 import { initSelfHealingListeners } from './utils/selfHealingAgent';
@@ -13,6 +13,6 @@ initSchoolTheme();
 
 createRoot(document.getElementById('root')!).render(
   <GlobalErrorBoundary>
-    <App />
+    <PublicEntryShell />
   </GlobalErrorBoundary>
 );

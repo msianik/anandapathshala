@@ -1,5 +1,4 @@
 import { CURRENT_APP_VERSION } from '../components/AppUpdateChecker';
-import { getAuthorizedJsonHeaders } from '../lib/firebase';
 
 const HEAL_ATTEMPT_KEY = 'ap_self_heal_last_attempt';
 const HEAL_COUNT_KEY = 'ap_self_heal_count';
@@ -201,9 +200,14 @@ export async function reportErrorToAgent(
   };
 
   try {
+    let headers: Record<string, string> = { 'Content-Type': 'application/json' };
+    try {
+      const { getAuthorizedJsonHeaders } = await import('../lib/firebase');
+      headers = await getAuthorizedJsonHeaders();
+    } catch {}
     await fetch('/api/error-agent', {
       method: 'POST',
-      headers: await getAuthorizedJsonHeaders(),
+      headers,
       body: JSON.stringify(payload),
       keepalive: true,
     });
