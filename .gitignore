@@ -19,6 +19,7 @@ antigravity-llm-proxy/
 dev-dist/
 yarn.lock
 DRAFT_firestore.rules
+.firebase/
 
 
 

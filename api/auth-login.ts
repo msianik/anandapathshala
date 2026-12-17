@@ -2,6 +2,7 @@ import crypto from 'crypto';
 import { initializeApp, cert, applicationDefault, getApps, App } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 import { getFirestore } from 'firebase-admin/firestore';
+import { applyApiCors } from './_security';
 
 declare const process: {
   env: Record<string, string | undefined>;
@@ -176,36 +177,16 @@ function sanitizeAccountForClient(acc: StoredPortalAccount): Omit<StoredPortalAc
   return safe;
 }
 
-function setCorsHeaders(req: VercelReq, res: VercelRes): void {
-  const origin = typeof req.headers?.origin === 'string' ? req.headers.origin : '';
-  const appUrl = (process.env.APP_URL || '').replace(/\/$/, '');
-  const isAllowedOrigin =
-    !origin ||
-    origin === appUrl ||
-    origin.endsWith('.web.app') ||
-    origin.endsWith('.firebaseapp.com') ||
-    origin.endsWith('.run.app') ||
-    origin.endsWith('.vercel.app') ||
-    origin.endsWith('.netlify.app') ||
-    origin.startsWith('http://localhost:') ||
-    origin.startsWith('http://127.0.0.1:') ||
-    origin.startsWith('capacitor://') ||
-    origin.startsWith('https://localhost');
-
-  if (isAllowedOrigin && origin) {
-    res.setHeader('Access-Control-Allow-Origin', origin);
-    res.setHeader('Vary', 'Origin');
-  }
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.setHeader('Cache-Control', 'no-store');
-}
-
 export default async function handler(req: VercelReq, res: VercelRes): Promise<void> {
-  setCorsHeaders(req, res);
+  const originAllowed = applyApiCors(req, res);
 
   if (req.method === 'OPTIONS') {
-    res.status(204).end();
+    res.status(originAllowed ? 204 : 403).end();
+    return;
+  }
+
+  if (!originAllowed) {
+    res.status(403).json({ ok: false, errorBn: 'এই ডোমেইন থেকে অনুরোধ অনুমোদিত নয়।' });
     return;
   }
 

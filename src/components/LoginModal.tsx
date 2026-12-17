@@ -4,6 +4,7 @@ import {
   detectAccountFromIdentifier,
 } from '../utils/schoolLogic';
 import {
+  auth,
   portalGoogleSignIn,
   firebaseCustomTokenSignIn,
   firebaseEmailSignIn,
@@ -119,12 +120,18 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
   if (!isOpen) return null;
 
-  // Direct Biometric Login Handler
+  // Direct Biometric Login Handler (Requires an active verified Firebase Auth session)
   const handleBiometricLogin = async () => {
     setErrorBn(null);
     setIsBiometricAuthenticating(true);
 
     try {
+      if (!auth.currentUser) {
+        setErrorBn('নিরাপত্তার স্বার্থে প্রথমে পাসওয়ার্ড অথবা Google দিয়ে একবার লগইন করুন।');
+        setIsBiometricAuthenticating(false);
+        return;
+      }
+
       const cred = await verifyBiometricAuth();
       if (!cred) {
         setErrorBn('বায়োমেট্রিক তথ্য যাচাই করা যায়নি। অনুগ্রহ করে ইউজার আইডি ও পাসওয়ার্ড দিয়ে লগইন করুন।');

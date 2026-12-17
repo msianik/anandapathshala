@@ -255,7 +255,7 @@ export function enrollStudentFromAdmission(app: AdmissionApplication): Student |
       avatarColor: 'bg-emerald-100 text-emerald-800 border border-emerald-300',
       photoUrl: app.photoUrl || undefined,
       username: cleanUsername,
-      password: 'Ananda123#',
+      password: '',
       portalRole: 'parent',
       biometricEnrollId: nextStudentId,
       biometricSynced: true,
@@ -294,13 +294,24 @@ export function enrollStudentFromAdmission(app: AdmissionApplication): Student |
       );
     } catch {}
 
+    const generateTempPassword = (): string => {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$';
+      const bytes = new Uint8Array(10);
+      if (typeof window !== 'undefined' && window.crypto?.getRandomValues) {
+        window.crypto.getRandomValues(bytes);
+      } else {
+        for (let i = 0; i < bytes.length; i++) bytes[i] = Math.floor(Math.random() * 256);
+      }
+      return Array.from(bytes, (b) => chars[b % chars.length]).join('');
+    };
+
     upsertPortalAccount({
       id: `acc-std-${newId}`,
       studentId: newId,
       username: cleanUsername,
       phone: normalizeIdentifier(newStudent.emergencyPhone) || '01914057511',
       email: newStudent.email || `${cleanUsername}@anandapathshala.edu.bd`,
-      passwordHint: 'Ananda123#',
+      passwordHint: generateTempPassword(),
       role: 'parent',
       nameBn: `${newStudent.fatherNameBn || newStudent.nameBn} (${newStudent.nameBn}-এর অভিভাবক)`,
       nameEn: newStudent.nameEn,

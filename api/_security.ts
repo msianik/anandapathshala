@@ -41,22 +41,28 @@ export function getClientIp(req: VercelReqLike): string {
   return 'unknown';
 }
 
+const EXACT_ALLOWED_ORIGINS = new Set<string>([
+  'https://anandapathshala.web.app',
+  'https://anandapathshala.firebaseapp.com',
+  'https://ananda-pathshala-api-597589396096.asia-south1.run.app',
+  'https://gen-lang-client-0036381817.web.app',
+  'https://gen-lang-client-0036381817.firebaseapp.com',
+  'http://localhost:3000',
+  'http://localhost:5173',
+  'http://127.0.0.1:3000',
+  'http://127.0.0.1:5173',
+  'capacitor://localhost',
+  'https://localhost',
+]);
+
 export function applyApiCors(req: VercelReqLike, res: VercelResLike): boolean {
-  const origin = typeof req.headers?.origin === 'string' ? req.headers.origin : '';
+  const origin = typeof req.headers?.origin === 'string' ? req.headers.origin.replace(/\/$/, '') : '';
   const appUrl = (process.env.APP_URL || '').replace(/\/$/, '');
 
   const isAllowedOrigin =
     !origin ||
-    (appUrl.length > 0 && origin === appUrl) ||
-    origin.endsWith('.web.app') ||
-    origin.endsWith('.firebaseapp.com') ||
-    origin.endsWith('.run.app') ||
-    origin.endsWith('.vercel.app') ||
-    origin.endsWith('.netlify.app') ||
-    origin.startsWith('http://localhost:') ||
-    origin.startsWith('http://127.0.0.1:') ||
-    origin.startsWith('capacitor://') ||
-    origin.startsWith('https://localhost');
+    EXACT_ALLOWED_ORIGINS.has(origin) ||
+    (appUrl.length > 0 && origin === appUrl);
 
   if (isAllowedOrigin && origin) {
     res.setHeader('Access-Control-Allow-Origin', origin);
