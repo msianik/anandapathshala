@@ -290,8 +290,12 @@ function initMobileResumeRecovery(): void {
   });
 
   // 3. Track background duration & Service Worker controller changes
+  // Only reload when an EXISTING service worker is replaced by a newer version —
+  // NEVER reload on the first-ever visit when controller was initially null.
   if ('serviceWorker' in navigator) {
+    const hadInitialController = Boolean(navigator.serviceWorker.controller);
     navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadInitialController) return;
       if (document.visibilityState === 'hidden') {
         swControllerChangedWhileHidden = true;
         return;
