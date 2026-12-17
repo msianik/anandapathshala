@@ -3,7 +3,7 @@ import {
   SCHOOL_PROFILE,
   PRINCIPAL_AND_DIRECTOR_PROFILES,
   INITIAL_SCHOOL_NOTICES,
-  FACEBOOK_GALLERY_ITEMS,
+  INITIAL_FB_GALLERY,
 } from '../data/mockData';
 import {
   SchoolProfile,
@@ -127,7 +127,7 @@ export const PublicEntryShell: React.FC = () => {
     readLocalJson<SchoolNotice[]>('ananda_school_notices_v1', INITIAL_SCHOOL_NOTICES)
   );
   const [fbGallery] = useState<FacebookGalleryItem[]>(() =>
-    readLocalJson<FacebookGalleryItem[]>('ananda_fb_gallery_v1', FACEBOOK_GALLERY_ITEMS)
+    readLocalJson<FacebookGalleryItem[]>('ananda_fb_gallery_v1', INITIAL_FB_GALLERY)
   );
   const [leadershipProfiles] = useState<LeadershipProfiles>(() =>
     readLocalJson<LeadershipProfiles>(
