@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
+import { getAuthorizedJsonHeaders } from '../lib/firebase';
 import {
   Sparkles,
   Mic,
@@ -215,7 +216,7 @@ export const PortalAiAgent: React.FC<PortalAiAgentProps> = ({
         try {
           const ttsResp = await fetch('/api/portal-agent', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: await getAuthorizedJsonHeaders(),
             body: JSON.stringify({ action: 'tts', textBn: replyBn }),
           });
           const ttsJson = (await ttsResp.json()) as {

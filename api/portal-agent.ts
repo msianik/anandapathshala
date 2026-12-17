@@ -1,4 +1,9 @@
 import { GoogleGenAI } from '@google/genai';
+import {
+  applyApiCors,
+  checkApiRateLimit,
+  verifyFirebaseBearerToken,
+} from './_security';
 
 declare const process: {
   env: Record<string, string | undefined>;
@@ -211,17 +216,32 @@ ${allowedWriteTools.join('\n')}`;
 }
 
 export default async function handler(req: VercelReq, res: VercelRes): Promise<void> {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  const originAllowed = applyApiCors(req, res);
 
   if (req.method === 'OPTIONS') {
-    res.status(204).end();
+    res.status(originAllowed ? 204 : 403).end();
+    return;
+  }
+
+  if (!originAllowed) {
+    res.status(403).json({ ok: false, error: 'Origin not allowed.' });
     return;
   }
 
   if (req.method !== 'POST') {
     res.status(405).json({ ok: false, error: 'Method Not Allowed. Use POST.' });
+    return;
+  }
+
+  const rate = checkApiRateLimit(req, 'portal-agent', 40, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    res.status(429).json({ ok: false, error: 'Too many requests. Please try again later.' });
+    return;
+  }
+
+  const authCheck = await verifyFirebaseBearerToken(req);
+  if (authCheck.configured && !authCheck.caller) {
+    res.status(401).json({ ok: false, error: 'Authentication required.' });
     return;
   }
 
@@ -265,7 +285,8 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
   const prompt = (body.prompt || '').trim();
   const audioBase64 = (body.audioBase64 || '').trim();
   const rawMime = (body.audioMimeType || 'audio/webm').split(';')[0].trim() || 'audio/webm';
-  const userRole = body.userRole || '';
+  // Prefer verified Firebase Custom Claim role over client-supplied userRole
+  const userRole = authCheck.caller?.role || body.userRole || '';
 
   if (!prompt && !audioBase64) {
     res.status(400).json({ ok: false, error: 'Missing prompt or audio.' });

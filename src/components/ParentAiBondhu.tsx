@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
+import { getAuthorizedJsonHeaders } from '../lib/firebase';
 import {
   Sparkles,
   Mic,
@@ -142,14 +143,17 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
     if (greetingCacheRef.current?.name === studentNameBn) return;
 
     let cancelled = false;
-    fetch('/api/kids-bondhu', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'greet',
-        studentNameBn,
-      }),
-    })
+    getAuthorizedJsonHeaders()
+      .then((headers) =>
+        fetch('/api/kids-bondhu', {
+          method: 'POST',
+          headers,
+          body: JSON.stringify({
+            action: 'greet',
+            studentNameBn,
+          }),
+        })
+      )
       .then((r) => r.json())
       .then((json: { ok?: boolean; replyBn?: string; replyAudioBase64?: string; replyAudioMimeType?: string }) => {
         if (!cancelled && json?.ok && json.replyAudioBase64) {
@@ -415,7 +419,7 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
         try {
           const ttsResp = await fetch('/api/kids-bondhu', {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: await getAuthorizedJsonHeaders(),
             body: JSON.stringify({ action: 'tts', textBn: replyBn }),
           });
           const ttsJson = (await ttsResp.json()) as {
@@ -494,7 +498,7 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
       try {
         const resp = await fetch('/api/kids-bondhu', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: await getAuthorizedJsonHeaders(),
           body: JSON.stringify({
             prompt,
             wantVoiceAudio: viaVoice || voiceReplyEnabled,
@@ -569,7 +573,7 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
         const historyPayload = messages.slice(-6).map((m) => ({ role: m.role, text: m.text }));
         const resp = await fetch('/api/kids-bondhu', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: await getAuthorizedJsonHeaders(),
           body: JSON.stringify({
             audioBase64: base64,
             audioMimeType: mimeType,
@@ -855,7 +859,7 @@ export const ParentAiBondhu: React.FC<ParentAiBondhuProps> = ({
       try {
         const resp = await fetch('/api/kids-bondhu', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: await getAuthorizedJsonHeaders(),
           body: JSON.stringify({
             action: 'greet',
             studentNameBn,

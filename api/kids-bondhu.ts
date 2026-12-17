@@ -1,4 +1,9 @@
 import { GoogleGenAI } from '@google/genai';
+import {
+  applyApiCors,
+  checkApiRateLimit,
+  verifyFirebaseBearerToken,
+} from './_security';
 
 declare const process: {
   env: Record<string, string | undefined>;
@@ -132,17 +137,32 @@ async function generateKidsBengaliTts(
 }
 
 export default async function handler(req: VercelReq, res: VercelRes): Promise<void> {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  const originAllowed = applyApiCors(req, res);
 
   if (req.method === 'OPTIONS') {
-    res.status(204).end();
+    res.status(originAllowed ? 204 : 403).end();
+    return;
+  }
+
+  if (!originAllowed) {
+    res.status(403).json({ ok: false, error: 'Origin not allowed.' });
     return;
   }
 
   if (req.method !== 'POST') {
     res.status(405).json({ ok: false, error: 'Method Not Allowed. Use POST.' });
+    return;
+  }
+
+  const rate = checkApiRateLimit(req, 'kids-bondhu', 40, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    res.status(429).json({ ok: false, errorBn: 'অনেক বেশি অনুরোধ পাঠানো হয়েছে, একটু পর আবার চেষ্টা করো!' });
+    return;
+  }
+
+  const authCheck = await verifyFirebaseBearerToken(req);
+  if (authCheck.configured && !authCheck.caller) {
+    res.status(401).json({ ok: false, errorBn: 'এই ফিচারটি ব্যবহার করতে পোর্টালে লগইন করুন।' });
     return;
   }
 

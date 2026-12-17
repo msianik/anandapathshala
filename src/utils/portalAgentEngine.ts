@@ -1,3 +1,4 @@
+import { getAuthorizedJsonHeaders } from '../lib/firebase';
 import {
   ActivityPost,
   AttendanceRecord,
@@ -758,7 +759,7 @@ export async function runPortalAgentCommand(
 
     const response = await fetch('/api/portal-agent', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await getAuthorizedJsonHeaders(),
       signal: controller.signal,
       body: JSON.stringify({
         prompt,
@@ -834,7 +835,7 @@ export async function runPortalAgentAudioCommand(
 
     const response = await fetch('/api/portal-agent', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: await getAuthorizedJsonHeaders(),
       signal: controller.signal,
       body: JSON.stringify({
         audioBase64,

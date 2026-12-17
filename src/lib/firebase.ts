@@ -1,4 +1,5 @@
 import { initializeApp } from 'firebase/app';
+import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 import {
   getAuth,
   signInWithPopup,
@@ -39,6 +40,25 @@ import {
 const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app, firebaseConfig.firestoreDatabaseId);
 export const auth = getAuth(app);
+
+// Optional Firebase App Check (auto-activates when reCAPTCHA v3 site key is configured)
+if (typeof window !== 'undefined') {
+  const recaptchaSiteKey =
+    (import.meta as unknown as { env?: Record<string, string | undefined> }).env
+      ?.VITE_FIREBASE_APPCHECK_SITE_KEY ||
+    firebaseConfig.recaptchaSiteKey ||
+    '';
+  if (recaptchaSiteKey.trim().length > 10) {
+    try {
+      initializeAppCheck(app, {
+        provider: new ReCaptchaV3Provider(recaptchaSiteKey.trim()),
+        isTokenAutoRefreshEnabled: true,
+      });
+    } catch (err) {
+      console.warn('[AppCheck] Initialization skipped:', err);
+    }
+  }
+}
 
 // Firebase Cloud Messaging (FCM) instance & state
 let messagingInstance: Messaging | null = null;
@@ -378,6 +398,18 @@ export const getFirebaseIdToken = async (forceRefresh = false): Promise<string |
   } catch {
     return null;
   }
+};
+
+/**
+ * Returns JSON headers enriched with `Authorization: Bearer <Firebase ID Token>` when signed in.
+ */
+export const getAuthorizedJsonHeaders = async (): Promise<Record<string, string>> => {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  const token = await getFirebaseIdToken();
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+  }
+  return headers;
 };
 
 // Volumetric & regex boundary helpers synchronized with firebase-blueprint.json

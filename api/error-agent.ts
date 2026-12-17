@@ -1,4 +1,9 @@
 import { GoogleGenAI } from '@google/genai';
+import {
+  applyApiCors,
+  checkApiRateLimit,
+  verifyFirebaseBearerToken,
+} from './_security';
 
 declare const process: {
   env: Record<string, string | undefined>;
@@ -287,17 +292,26 @@ async function sendWebhookAlert(
 }
 
 export default async function handler(req: VercelReq, res: VercelRes): Promise<void> {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  const originAllowed = applyApiCors(req, res);
 
   if (req.method === 'OPTIONS') {
-    res.status(204).end();
+    res.status(originAllowed ? 204 : 403).end();
+    return;
+  }
+
+  if (!originAllowed) {
+    res.status(403).json({ ok: false, error: 'Origin not allowed.' });
     return;
   }
 
   if (req.method !== 'POST') {
     res.status(405).json({ ok: false, error: 'Method Not Allowed. Use POST.' });
+    return;
+  }
+
+  const rate = checkApiRateLimit(req, 'error-agent', 10, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    res.status(429).json({ ok: false, error: 'Rate limit exceeded.' });
     return;
   }
 
@@ -309,6 +323,14 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
   if (!body.message) {
     res.status(400).json({ ok: false, error: 'Missing error message.' });
     return;
+  }
+
+  if (body.type === 'manual_test') {
+    const authCheck = await verifyFirebaseBearerToken(req);
+    if (authCheck.configured && (!authCheck.caller || !authCheck.caller.isAdmin)) {
+      res.status(403).json({ ok: false, error: 'Admin authentication required for manual test alerts.' });
+      return;
+    }
   }
 
   const fingerprint = `${body.type || 'err'}|${body.message.slice(0, 140)}|${body.pathname || '/'}`;
