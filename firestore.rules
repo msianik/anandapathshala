@@ -27,11 +27,142 @@ service cloud.firestore {
       return isSignedIn() && request.auth.token.email_verified == true;
     }
 
+    function isBootstrapAdmin() {
+      return isSignedIn() &&
+        ('email_verified' in request.auth.token) &&
+        request.auth.token.email_verified == true &&
+        ('email' in request.auth.token) &&
+        request.auth.token.email == 'msianik.bd@gmail.com';
+    }
+
+    function hasRole(role) {
+      return isSignedIn() &&
+        ('role' in request.auth.token) &&
+        request.auth.token.role == role;
+    }
+
+    function hasAnyRole(roles) {
+      return isSignedIn() &&
+        ('role' in request.auth.token) &&
+        request.auth.token.role in roles;
+    }
+
     function isAdmin() {
-      return isVerifiedUser() && (
-        request.auth.token.email == 'msianik.bd@gmail.com' ||
+      return isSignedIn() && (
+        isBootstrapAdmin() ||
+        hasAnyRole(['super_admin', 'admin', 'principal', 'director']) ||
         exists(/databases/$(database)/documents/admins/$(request.auth.uid))
       );
+    }
+
+    function isSuperAdmin() {
+      return isSignedIn() && (
+        isBootstrapAdmin() ||
+        hasRole('super_admin')
+      );
+    }
+
+    function isStaff() {
+      return isAdmin() || hasAnyRole(['teacher', 'accountant', 'gate_security']);
+    }
+
+    function isTeacherOrAdmin() {
+      return isAdmin() || hasRole('teacher');
+    }
+
+    function isAccountantOrAdmin() {
+      return isAdmin() || hasRole('accountant');
+    }
+
+    function isParent() {
+      return hasRole('parent');
+    }
+
+    // Portal Data Document Categorization & Payload Helpers
+    function isPublicPortalDoc(docId) {
+      return docId in [
+        'school_profile',
+        'school_notices',
+        'school_theme',
+        'cultural_gallery',
+        'academic_events',
+        'cultural_themes',
+        'tiffin_menu'
+      ];
+    }
+
+    function isAdminPortalDoc(docId) {
+      return docId in [
+        'portal_accounts',
+        'director_permissions',
+        'role_policy',
+        'directors',
+        'school_assets',
+        'biometric_users',
+        'admission_applications'
+      ];
+    }
+
+    function isFinancePortalDoc(docId) {
+      return docId in [
+        'invoices',
+        'fee_configs'
+      ];
+    }
+
+    function isAcademicPortalDoc(docId) {
+      return docId in [
+        'students',
+        'attendance',
+        'routines',
+        'weekly_progress',
+        'exam_results',
+        'exam_terms',
+        'exam_schedules',
+        'health_profiles',
+        'homework_checklist',
+        'cultural_badges'
+      ];
+    }
+
+    function isStaffPortalDoc(docId) {
+      return docId in [
+        'teachers',
+        'staff_attendance',
+        'biometric_logs',
+        'staff_leaves',
+        'staff_chat',
+        'staff_channels'
+      ];
+    }
+
+    function isValidPortalDataPayload(data) {
+      return data.keys().size() <= 10;
+    }
+
+    // Validation Blueprint: PublicAdmission
+    function isValidPublicAdmission(data) {
+      return data.keys().hasAll([
+        'studentNameBn',
+        'guardianNameBn',
+        'guardianPhone',
+        'className',
+        'createdAt'
+      ]) &&
+      data.keys().size() <= 20 &&
+      data.studentNameBn is string &&
+      data.studentNameBn.size() >= 1 &&
+      data.studentNameBn.size() <= 120 &&
+      data.guardianNameBn is string &&
+      data.guardianNameBn.size() >= 1 &&
+      data.guardianNameBn.size() <= 120 &&
+      data.guardianPhone is string &&
+      data.guardianPhone.size() >= 6 &&
+      data.guardianPhone.size() <= 25 &&
+      data.className is string &&
+      data.className.size() >= 1 &&
+      data.className.size() <= 64 &&
+      (data.createdAt is timestamp || (data.createdAt is string && data.createdAt.size() >= 1 && data.createdAt.size() <= 64));
     }
 
     // Validation Blueprint: DiaryPost
@@ -290,10 +421,41 @@ service cloud.firestore {
       allow delete: if isVerifiedUser() && isValidId(notificationId) && (existing().authorUid == request.auth.uid || isAdmin());
     }
 
+    // Collection: /admins/{uid}
+    // Managed exclusively via Firebase Admin SDK / Firebase Console
+    match /admins/{uid} {
+      allow get: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow list, write: if false;
+    }
+
     // Collection: /portal_data/{docId}
-    // Core synchronization channel for school datasets (students, invoices, attendance, notices, assets)
+    // Strict per-document RBAC for school datasets; unlisted docIds default-deny
     match /portal_data/{docId} {
-      allow read, write: if true;
+      allow list: if false;
+      allow delete: if false;
+
+      allow get: if
+        isPublicPortalDoc(docId) ||
+        (isAdminPortalDoc(docId) && isAdmin()) ||
+        (isFinancePortalDoc(docId) && (isAccountantOrAdmin() || isParent())) ||
+        (isAcademicPortalDoc(docId) && (isStaff() || isParent())) ||
+        (isStaffPortalDoc(docId) && isStaff()) ||
+        (docId == 'direct_chat' && (isStaff() || isParent()));
+
+      allow create, update: if isValidPortalDataPayload(incoming()) && (
+        ((isPublicPortalDoc(docId) || isAdminPortalDoc(docId)) && isAdmin()) ||
+        (isFinancePortalDoc(docId) && isAccountantOrAdmin()) ||
+        (isAcademicPortalDoc(docId) && isTeacherOrAdmin()) ||
+        (isStaffPortalDoc(docId) && isStaff()) ||
+        (docId == 'direct_chat' && (isStaff() || isParent()))
+      );
+    }
+
+    // Collection: /public_admissions/{applicationId}
+    // Create-only intake for unauthenticated online admission submissions; admin-only review
+    match /public_admissions/{applicationId} {
+      allow create: if isValidId(applicationId) && isValidPublicAdmission(incoming());
+      allow get, list, update, delete: if isAdmin();
     }
   }
 }

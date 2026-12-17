@@ -22,8 +22,8 @@
  * 7. Master One-Click Sync function: `syncAllPortalDataToCloud()`
  */
 
-import { doc, getDoc, setDoc, onSnapshot, Unsubscribe } from 'firebase/firestore';
-import { db } from './firebase';
+import { doc, getDoc, setDoc, onSnapshot as firestoreOnSnapshot, Unsubscribe } from 'firebase/firestore';
+import { db, auth } from './firebase';
 import {
   Student,
   FeeInvoice,
@@ -210,7 +210,6 @@ export function enrichStudentsWithPortalAccounts(students: Student[]): Student[]
         email: matchingAcc.email || std.email,
         photoUrl: effectivePhoto || std.photoUrl,
         username: matchingAcc.username || std.username,
-        password: matchingAcc.passwordHint || std.password,
         portalRole: matchingAcc.role || std.portalRole,
       };
     });
@@ -252,7 +251,6 @@ export function enrichTeachersWithPortalAccounts(teachers: TeacherMember[]): Tea
         email: acc.email || tch.email,
         photoUrl: resolvedPhotoUrl,
         username: acc.username || tch.username,
-        password: acc.passwordHint || tch.password,
         portalRole: acc.role || tch.portalRole,
       };
     });
@@ -1365,6 +1363,52 @@ export async function cloudPullLatestAttendanceAndRoutines(): Promise<{
  * Initializes continuous two-way real-time Firestore listeners for all school datasets.
  * Includes conflict resolution so newer local edits are never wiped by older cloud data.
  */
+export interface CloudSyncAuthOptions {
+  includePrivateData?: boolean;
+  userRole?: string;
+}
+
+const PUBLIC_PORTAL_DOCS = new Set([
+  'school_profile',
+  'school_notices',
+  'school_theme',
+  'cultural_gallery',
+  'academic_events',
+  'cultural_themes',
+  'tiffin_menu',
+]);
+
+const ADMIN_ONLY_PORTAL_DOCS = new Set([
+  'portal_accounts',
+  'director_permissions',
+  'role_policy',
+  'directors',
+  'school_assets',
+  'biometric_users',
+  'admission_applications',
+]);
+
+const STAFF_ONLY_PORTAL_DOCS = new Set([
+  'teachers',
+  'staff_attendance',
+  'biometric_logs',
+  'staff_leaves',
+  'staff_chat',
+  'staff_channels',
+]);
+
+function canSubscribePortalDoc(docId: string | undefined, options?: CloudSyncAuthOptions): boolean {
+  if (!docId) return false;
+  if (PUBLIC_PORTAL_DOCS.has(docId)) return true;
+  if (!options?.includePrivateData || !auth.currentUser) return false;
+  const role = options?.userRole || '';
+  const isAdmin = ['super_admin', 'admin', 'principal', 'director'].includes(role);
+  const isStaff = isAdmin || ['teacher', 'accountant', 'gate_security'].includes(role);
+  if (ADMIN_ONLY_PORTAL_DOCS.has(docId)) return isAdmin;
+  if (STAFF_ONLY_PORTAL_DOCS.has(docId)) return isStaff;
+  return true;
+}
+
 export function subscribeToSchoolCloud(
   listeners: CloudSyncListeners,
   initialDefaults: {
@@ -1375,9 +1419,24 @@ export function subscribeToSchoolCloud(
     notices: SchoolNotice[];
     assets: SchoolAssetItem[];
     profile: SchoolProfile;
-  }
+  },
+  authOptions?: CloudSyncAuthOptions
 ): () => void {
   const unsubscribers: Unsubscribe[] = [];
+
+  // Role-gated wrapper around Firestore onSnapshot:
+  // Public visitors ONLY subscribe to public read-only docs; private docs attach ONLY after Firebase Auth.
+  const onSnapshot = (
+    docRef: any,
+    onNext: (snap: any) => void,
+    onError?: (err: any) => void
+  ): Unsubscribe => {
+    const docId = typeof docRef?.id === 'string' ? docRef.id : undefined;
+    if (!canSubscribePortalDoc(docId, authOptions)) {
+      return () => {};
+    }
+    return firestoreOnSnapshot(docRef, onNext, onError);
+  };
 
   const updateStatus = (connected: boolean) => {
     if (listeners.onStatusChange) {

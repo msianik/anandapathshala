@@ -129,6 +129,7 @@ import {
 import { Monitor, Smartphone } from 'lucide-react';
 import {
   initAuth,
+  logout,
   initFcmMessaging,
   requestFcmPermissionAndToken,
   triggerBrowserDesktopNotification,
@@ -612,12 +613,14 @@ export default function App() {
   });
 
   // Real-time Cloud Synchronization State & Listener
+  const [firebaseAuthReadyUid, setFirebaseAuthReadyUid] = useState<string | null>(null);
   const [cloudSyncInfo, setCloudSyncInfo] = useState<{ isConnected: boolean; lastSyncTime: string }>({
     isConnected: true,
     lastSyncTime: 'সংযুক্ত',
   });
 
   useEffect(() => {
+    const isAuthenticatedPortalSession = Boolean(loggedInAccount && firebaseAuthReadyUid);
     const unsubscribe = subscribeToSchoolCloud(
       {
         onStudentsChange: (cloudStudents) => {
@@ -634,7 +637,9 @@ export default function App() {
             setAttendanceRecords(cloudAttendance);
           } else {
             setAttendanceRecords(REAL_DEVICE_STUDENT_ATTENDANCE);
-            cloudSaveAttendance(REAL_DEVICE_STUDENT_ATTENDANCE);
+            if (isAuthenticatedPortalSession) {
+              cloudSaveAttendance(REAL_DEVICE_STUDENT_ATTENDANCE);
+            }
           }
         },
         onNoticesChange: (cloudNotices) => {
@@ -674,11 +679,15 @@ export default function App() {
         notices: INITIAL_SCHOOL_NOTICES,
         assets: INITIAL_SCHOOL_ASSETS,
         profile: SCHOOL_PROFILE,
+      },
+      {
+        includePrivateData: isAuthenticatedPortalSession,
+        userRole: loggedInAccount?.role,
       }
     );
 
     return () => unsubscribe();
-  }, []);
+  }, [loggedInAccount?.id, loggedInAccount?.role, firebaseAuthReadyUid]);
 
   // Automatically sync students into biometric attendance machine on mount
   useEffect(() => {
@@ -806,6 +815,7 @@ export default function App() {
     let unsubNotifications: (() => void) | null = null;
     const unsubAuth = initAuth(
       (user) => {
+        setFirebaseAuthReadyUid(user.uid);
         if (unsubNotifications) unsubNotifications();
         unsubNotifications = subscribeUserNotifications(user.uid, (cloudItems) => {
           setFcmNotifications((prev) => {
@@ -818,6 +828,7 @@ export default function App() {
         });
       },
       () => {
+        setFirebaseAuthReadyUid(null);
         if (unsubNotifications) {
           unsubNotifications();
           unsubNotifications = null;
@@ -1121,6 +1132,12 @@ export default function App() {
   };
 
   const handleLogout = () => {
+    try {
+      sessionStorage.removeItem('ananda_session_account_v1');
+      sessionStorage.removeItem('ananda_session_tab_v1');
+    } catch {}
+    logout().catch(() => {});
+    setFirebaseAuthReadyUid(null);
     setLoggedInAccount(null);
     setCurrentRole('public');
     setCurrentTab('public');

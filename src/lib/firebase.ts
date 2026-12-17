@@ -2,6 +2,9 @@ import { initializeApp } from 'firebase/app';
 import {
   getAuth,
   signInWithPopup,
+  signInWithCustomToken,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
   GoogleAuthProvider,
   onAuthStateChanged,
   User,
@@ -198,6 +201,10 @@ export const SCOPES = [
 const provider = new GoogleAuthProvider();
 SCOPES.forEach((scope) => provider.addScope(scope));
 
+// Least-privilege Google Auth provider for standard Portal Login (email + profile only, no Drive/Calendar scopes)
+const portalGoogleProvider = new GoogleAuthProvider();
+portalGoogleProvider.setCustomParameters({ prompt: 'select_account' });
+
 // In-memory access token cache (never stored in localStorage/sessionStorage)
 let isSigningIn = false;
 let cachedAccessToken: string | null = null;
@@ -309,6 +316,68 @@ export const getAccessToken = async (): Promise<string | null> => {
 export const logout = async () => {
   await auth.signOut();
   cachedAccessToken = null;
+};
+
+/**
+ * Portal Google Sign-In (Least-Privilege: profile + email only).
+ * Used for Super Admin / Staff login without requesting Google Drive/Calendar permissions.
+ */
+export const portalGoogleSignIn = async (): Promise<{ user: User; idToken: string }> => {
+  isSigningIn = true;
+  try {
+    const result = await signInWithPopup(auth, portalGoogleProvider);
+    const idToken = await result.user.getIdToken(true);
+    return { user: result.user, idToken };
+  } finally {
+    isSigningIn = false;
+  }
+};
+
+/**
+ * Sign in to Firebase Auth using a server-minted Custom Token (with verified role Custom Claims).
+ */
+export const firebaseCustomTokenSignIn = async (customToken: string): Promise<User> => {
+  isSigningIn = true;
+  try {
+    const result = await signInWithCustomToken(auth, customToken);
+    // Force refresh to ensure Custom Claims (role, accountId, isAdmin) are active immediately
+    await result.user.getIdToken(true);
+    return result.user;
+  } finally {
+    isSigningIn = false;
+  }
+};
+
+/**
+ * Direct Firebase Email/Password sign-in.
+ */
+export const firebaseEmailSignIn = async (email: string, password: string): Promise<User> => {
+  isSigningIn = true;
+  try {
+    const result = await signInWithEmailAndPassword(auth, email, password);
+    return result.user;
+  } finally {
+    isSigningIn = false;
+  }
+};
+
+/**
+ * Send a real Firebase Password Reset email (replaces insecure client-side OTP).
+ */
+export const firebaseSendPasswordReset = async (email: string): Promise<void> => {
+  await sendPasswordResetEmail(auth, email.trim());
+};
+
+/**
+ * Retrieve the current user's verified Firebase ID token for authenticated API calls.
+ */
+export const getFirebaseIdToken = async (forceRefresh = false): Promise<string | null> => {
+  if (!auth.currentUser) return null;
+  try {
+    return await auth.currentUser.getIdToken(forceRefresh);
+  } catch {
+    return null;
+  }
 };
 
 // Volumetric & regex boundary helpers synchronized with firebase-blueprint.json

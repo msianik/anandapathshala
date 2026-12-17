@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { PortalAccount } from '../types/school';
 import {
-  getAllPortalAccounts,
   detectAccountFromIdentifier,
-  findAccountByEmailOrPhone,
-  resetPortalAccountCredentials,
 } from '../utils/schoolLogic';
+import {
+  portalGoogleSignIn,
+  firebaseCustomTokenSignIn,
+  firebaseEmailSignIn,
+  firebaseSendPasswordReset,
+} from '../lib/firebase';
 import {
   getStoredBiometricCredential,
   registerBiometricCredential,
@@ -60,19 +63,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [loginState, setLoginState] = useState<'idle' | 'authenticating' | 'success'>('idle');
   const [authenticatedAccount, setAuthenticatedAccount] = useState<PortalAccount | null>(null);
 
-  // Forgot Password Flow State
+  // Forgot Password Flow State (Secure Server/Firebase Email Reset Only — No Client-Side OTP)
   const [isForgotMode, setIsForgotMode] = useState(false);
-  const [forgotStep, setForgotStep] = useState<'verify' | 'reset' | 'success'>('verify');
+  const [forgotStep, setForgotStep] = useState<'verify' | 'sent'>('verify');
   const [recoveryIdentifier, setRecoveryIdentifier] = useState('');
-  const [recoveryMethod, setRecoveryMethod] = useState<'email' | 'phone'>('phone');
-  const [verifiedAccount, setVerifiedAccount] = useState<PortalAccount | null>(null);
-  const [generatedOtp, setGeneratedOtp] = useState('');
-  const [otpInput, setOtpInput] = useState('');
-  const [newUserId, setNewUserId] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmNewPassword, setConfirmNewPassword] = useState('');
-  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [forgotSubmitting, setForgotSubmitting] = useState(false);
   const [forgotErrorBn, setForgotErrorBn] = useState<string | null>(null);
+  const [isGoogleAuthenticating, setIsGoogleAuthenticating] = useState(false);
 
   // Biometric / Fingerprint Authentication State (default OFF if already registered to avoid repeated prompts)
   const [storedBiometricCred, setStoredBiometricCred] = useState<StoredBiometricCredential | null>(() =>
@@ -95,6 +92,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       setForgotStep('verify');
       setForgotErrorBn(null);
       setIsBiometricAuthenticating(false);
+      setIsGoogleAuthenticating(false);
     } else {
       const cred = getStoredBiometricCredential();
       setStoredBiometricCred(cred);
@@ -161,6 +159,91 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     }
   };
 
+  const handleGooglePortalLogin = async () => {
+    setErrorBn(null);
+    setIsGoogleAuthenticating(true);
+    setLoginState('authenticating');
+
+    try {
+      const { user, idToken } = await portalGoogleSignIn();
+      const email = (user.email || '').toLowerCase();
+
+      // Verify Google ID Token with backend & sync Firebase Custom Claims (role/isAdmin)
+      let verifiedAccount: PortalAccount | null = null;
+      try {
+        const resp = await fetch('/api/auth-login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode: 'google', idToken }),
+        });
+        const data = await resp.json();
+        if (resp.ok && data?.ok && data?.account) {
+          // Refresh Firebase ID Token so newly-set Custom Claims are active immediately
+          await user.getIdToken(true);
+          verifiedAccount = data.account as PortalAccount;
+        } else if (resp.status === 503 && data?.code === 'AUTH_BACKEND_NOT_CONFIGURED') {
+          // Bootstrap fallback for verified Super Admin email before Admin SDK env is set
+          if (user.emailVerified && email === 'msianik.bd@gmail.com') {
+            verifiedAccount = detectAccountFromIdentifier(email) || {
+              id: 'acc-super-admin',
+              nameBn: 'এম এস আই অনিক',
+              nameEn: 'MSI Anik',
+              role: 'super_admin',
+              roleTitleBn: 'সুপার অ্যাডমিন · সম্মানিত পরিচালক ও আইটি হেড',
+              portalNameBn: 'সুপার অ্যাডমিন ও কেন্দ্রীয় নিয়ন্ত্রণ পোর্টাল',
+              email,
+              phone: '01914057511',
+              username: 'anik',
+              passwordHint: '',
+            };
+          } else {
+            throw new Error(data?.errorBn || 'সার্ভারে Firebase Admin কনফিগার করা হয়নি।');
+          }
+        } else {
+          throw new Error(data?.errorBn || 'এই Google অ্যাকাউন্টটি পোর্টালে অনুমোদিত নয়।');
+        }
+      } catch (apiErr) {
+        if (user.emailVerified && email === 'msianik.bd@gmail.com') {
+          verifiedAccount = detectAccountFromIdentifier(email) || {
+            id: 'acc-super-admin',
+            nameBn: 'এম এস আই অনিক',
+            nameEn: 'MSI Anik',
+            role: 'super_admin',
+            roleTitleBn: 'সুপার অ্যাডমিন · সম্মানিত পরিচালক ও আইটি হেড',
+            portalNameBn: 'সুপার অ্যাডমিন ও কেন্দ্রীয় নিয়ন্ত্রণ পোর্টাল',
+            email,
+            phone: '01914057511',
+            username: 'anik',
+            passwordHint: '',
+          };
+        } else {
+          throw apiErr;
+        }
+      }
+
+      if (!verifiedAccount) {
+        throw new Error('অ্যাকাউন্ট যাচাই করা যায়নি।');
+      }
+
+      setAuthenticatedAccount(verifiedAccount);
+      setLoginState('success');
+      setTimeout(() => {
+        onLoginSuccess(verifiedAccount!);
+        setLoginState('idle');
+        setIsGoogleAuthenticating(false);
+      }, 900);
+    } catch (err) {
+      console.error('Google portal login error:', err);
+      setLoginState('idle');
+      setIsGoogleAuthenticating(false);
+      setErrorBn(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Google দিয়ে লগইন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।'
+      );
+    }
+  };
+
   const handleFormSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorBn(null);
@@ -180,52 +263,89 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     // Start verification animation
     setLoginState('authenticating');
 
-    // Slight delay for smooth visual feedback
-    await new Promise((resolve) => setTimeout(resolve, 600));
+    try {
+      const resp = await fetch('/api/auth-login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          mode: 'credentials',
+          identifier: cleanId,
+          password: cleanPass,
+        }),
+      });
 
-    const account = detectAccountFromIdentifier(cleanId);
-    if (!account) {
+      const data = await resp.json().catch(() => ({}));
+
+      let account: PortalAccount | null = null;
+
+      if (resp.ok && data?.ok && data?.customToken && data?.account) {
+        // Exchange server-minted Custom Token for a real Firebase Auth session (with Custom Claims)
+        await firebaseCustomTokenSignIn(data.customToken);
+        account = data.account as PortalAccount;
+      } else if (
+        (resp.status === 503 || resp.status === 404) &&
+        cleanId.includes('@')
+      ) {
+        // Direct Firebase Email/Password Auth fallback when /api/auth-login is not configured
+        const fbUser = await firebaseEmailSignIn(cleanId, cleanPass);
+        account = detectAccountFromIdentifier(fbUser.email || cleanId) || {
+          id: fbUser.uid,
+          nameBn: fbUser.displayName || fbUser.email || cleanId,
+          nameEn: fbUser.displayName || cleanId,
+          role: (fbUser.email || '').toLowerCase() === 'msianik.bd@gmail.com' ? 'super_admin' : 'teacher',
+          roleTitleBn: 'পোর্টাল ইউজার',
+          portalNameBn: 'আনন্দ পাঠশালা পোর্টাল',
+          email: fbUser.email || cleanId,
+          phone: '',
+          username: cleanId,
+          passwordHint: '',
+        };
+      } else {
+        setLoginState('idle');
+        setErrorBn(data?.errorBn || 'ইউজার আইডি অথবা পাসওয়ার্ড সঠিক নয়।');
+        return;
+      }
+
+      if (!account) {
+        setLoginState('idle');
+        setErrorBn('অ্যাকাউন্ট যাচাই করা যায়নি।');
+        return;
+      }
+
+      if (account.isAccessDisabled) {
+        setLoginState('idle');
+        setErrorBn('🚫 আপনার অ্যাকাউন্টটির অ্যাক্সেস বর্তমানে সুপার অ্যাডমিন কর্তৃক স্থগিত (Blocked) রয়েছে।');
+        return;
+      }
+
+      // Register biometric credential ONLY ONCE (never nag again once saved/prompted)
+      const accountId = account.username || account.phone || String(account.id);
+      if (enableBiometricOnLogin && !isBiometricAlreadyRegistered(accountId)) {
+        const roleLabel =
+          account.role === 'super_admin'
+            ? 'সুপার অ্যাডমিন'
+            : account.role === 'principal'
+            ? 'প্রধান শিক্ষক / পরিচালক'
+            : account.role === 'teacher'
+            ? 'শিক্ষক'
+            : 'অভিভাবক';
+        void registerBiometricCredential(accountId, account.nameBn || account.username, roleLabel);
+      }
+
+      // Success animation phase
+      setAuthenticatedAccount(account);
+      setLoginState('success');
+
+      // Smooth transition into dashboard
+      setTimeout(() => {
+        onLoginSuccess(account!);
+        setLoginState('idle');
+      }, 900);
+    } catch (err) {
+      console.error('Login error:', err);
       setLoginState('idle');
-      setErrorBn('প্রদত্ত ইউজার নেম, ইমেইল বা মোবাইল নম্বরে কোনো অ্যাকাউন্ট পাওয়া যায়নি।');
-      return;
+      setErrorBn('লগইন যাচাই করা যায়নি। অনুগ্রহ করে সঠিক ইমেইল/পাসওয়ার্ড দিন অথবা Google দিয়ে লগইন করুন।');
     }
-
-    if (account.isAccessDisabled) {
-      setLoginState('idle');
-      setErrorBn('🚫 আপনার অ্যাকাউন্টটির অ্যাক্সেস বর্তমানে সুপার অ্যাডমিন কর্তৃক স্থগিত (Blocked) রয়েছে।');
-      return;
-    }
-
-    const expectedPassword = account.passwordHint || 'Ananda123#';
-    if (cleanPass !== expectedPassword) {
-      setLoginState('idle');
-      setErrorBn('পাসওয়ার্ডটি সঠিক নয়। অনুগ্রহ করে সঠিক পাসওয়ার্ড দিন।');
-      return;
-    }
-
-    // Register biometric credential ONLY ONCE (never nag again once saved/prompted)
-    const accountId = account.username || account.phone || String(account.id);
-    if (enableBiometricOnLogin && !isBiometricAlreadyRegistered(accountId)) {
-      const roleLabel =
-        account.role === 'super_admin'
-          ? 'সুপার অ্যাডমিন'
-          : account.role === 'principal'
-          ? 'প্রধান শিক্ষক / পরিচালক'
-          : account.role === 'teacher'
-          ? 'শিক্ষক'
-          : 'অভিভাবক';
-      void registerBiometricCredential(accountId, account.nameBn || account.username, roleLabel);
-    }
-
-    // Success animation phase
-    setAuthenticatedAccount(account);
-    setLoginState('success');
-
-    // Smooth transition into dashboard
-    setTimeout(() => {
-      onLoginSuccess(account);
-      setLoginState('idle');
-    }, 1100);
   };
 
   const openForgotPasswordFlow = () => {
@@ -233,12 +353,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     setForgotStep('verify');
     setForgotErrorBn(null);
     setResetNoticeBn(null);
-    const initial = identifier.trim();
-    setRecoveryIdentifier(initial);
-    setRecoveryMethod(initial.includes('@') ? 'email' : 'phone');
-    setOtpInput('');
-    setNewPassword('');
-    setConfirmNewPassword('');
+    setRecoveryIdentifier(identifier.trim().includes('@') ? identifier.trim() : '');
   };
 
   const closeForgotPasswordFlow = () => {
@@ -247,87 +362,25 @@ export const LoginModal: React.FC<LoginModalProps> = ({
     setForgotErrorBn(null);
   };
 
-  const handleSendVerificationCode = (e: React.FormEvent) => {
+  const handleSendPasswordResetEmail = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!recoveryIdentifier.trim()) {
-      setForgotErrorBn('অনুগ্রহ করে আপনার নিবন্ধিত ইমেইল এড্রেস অথবা মোবাইল নম্বর প্রদান করুন।');
+    const email = recoveryIdentifier.trim();
+    if (!email || !email.includes('@')) {
+      setForgotErrorBn('অনুগ্রহ করে আপনার নিবন্ধিত ইমেইল এড্রেস লিখুন। মোবাইল-ভিত্তিক অ্যাকাউন্টের পাসওয়ার্ড রিসেটের জন্য স্কুল অফিসে যোগাযোগ করুন।');
       return;
     }
 
-    const found = findAccountByEmailOrPhone(recoveryIdentifier);
-    if (!found) {
-      setForgotErrorBn(
-        'প্রদত্ত ইমেইল বা মোবাইল নম্বরের সাথে কোনো নিবন্ধিত পোর্টাল অ্যাকাউন্ট পাওয়া যায়নি।'
-      );
-      return;
-    }
-
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    setVerifiedAccount(found);
-    setGeneratedOtp(code);
-    setOtpInput(code);
-    setNewUserId(found.username);
-    setNewPassword('');
-    setConfirmNewPassword('');
+    setForgotSubmitting(true);
     setForgotErrorBn(null);
-    setForgotStep('reset');
-  };
-
-  const handleResendOtp = () => {
-    const code = String(Math.floor(100000 + Math.random() * 900000));
-    setGeneratedOtp(code);
-    setOtpInput(code);
-    setForgotErrorBn(null);
-  };
-
-  const handleResetPasswordSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!verifiedAccount) return;
-
-    if (otpInput.trim() !== generatedOtp) {
-      setForgotErrorBn(`ভেরিফিকেশন কোড সঠিক নয়। সঠিক কোড লিখুন।`);
-      return;
+    try {
+      await firebaseSendPasswordReset(email);
+      setForgotStep('sent');
+    } catch (err) {
+      console.error('Password reset error:', err);
+      setForgotErrorBn('পাসওয়ার্ড রিসেট ইমেইল পাঠানো যায়নি। ইমেইলটি Firebase Auth-এ নিবন্ধিত আছে কিনা যাচাই করুন অথবা সুপার অ্যাডমিনের সাথে যোগাযোগ করুন।');
+    } finally {
+      setForgotSubmitting(false);
     }
-
-    if (!newPassword || newPassword.trim().length < 4) {
-      setForgotErrorBn('নতুন পাসওয়ার্ড কমপক্ষে ৪ অক্ষরের হতে হবে।');
-      return;
-    }
-
-    if (newPassword.trim() !== confirmNewPassword.trim()) {
-      setForgotErrorBn('নতুন পাসওয়ার্ড এবং নিশ্চিতকরণ পাসওয়ার্ড মেলেনি।');
-      return;
-    }
-
-    const updated = resetPortalAccountCredentials(
-      verifiedAccount.id,
-      newPassword.trim(),
-      newUserId.trim() || verifiedAccount.username
-    );
-
-    if (!updated) {
-      setForgotErrorBn('পাসওয়ার্ড আপডেট করতে সমস্যা হয়েছে। আবার চেষ্টা করুন।');
-      return;
-    }
-
-    setVerifiedAccount(updated);
-    setIdentifier(updated.username);
-    setPassword(newPassword.trim());
-    setErrorBn(null);
-    setForgotErrorBn(null);
-    setResetNoticeBn(
-      `${updated.nameBn}-এর পাসওয়ার্ড সফলভাবে পরিবর্তিত হয়েছে। নতুন পাসওয়ার্ড দিয়ে লগইন করুন।`
-    );
-    setForgotStep('success');
-  };
-
-  const handleQuickLoginAfterReset = (account: PortalAccount) => {
-    setAuthenticatedAccount(account);
-    setLoginState('success');
-    setTimeout(() => {
-      onLoginSuccess(account);
-      setLoginState('idle');
-    }, 1000);
   };
 
   const modalContent = (
@@ -460,208 +513,70 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               )}
 
               {forgotStep === 'verify' && (
-                <form onSubmit={handleSendVerificationCode} className="space-y-4">
-                  <div className="flex items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRecoveryMethod('phone');
-                        setForgotErrorBn(null);
-                      }}
-                      className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                        recoveryMethod === 'phone'
-                          ? 'bg-emerald-800 text-white border-emerald-800 shadow-xs'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                      }`}
-                    >
-                      <Phone className="w-3.5 h-3.5" />
-                      <span>মোবাইল নম্বর</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRecoveryMethod('email');
-                        setForgotErrorBn(null);
-                      }}
-                      className={`flex-1 py-2 px-3 rounded-xl text-xs font-bold border flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                        recoveryMethod === 'email'
-                          ? 'bg-emerald-800 text-white border-emerald-800 shadow-xs'
-                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                      }`}
-                    >
-                      <Mail className="w-3.5 h-3.5" />
-                      <span>ইমেইল এড্রেস</span>
-                    </button>
-                  </div>
-
+                <form onSubmit={handleSendPasswordResetEmail} className="space-y-4">
                   <div>
                     <label className="text-xs font-bold text-slate-800 block mb-1.5">
-                      {recoveryMethod === 'phone'
-                        ? 'আপনার নিবন্ধিত মোবাইল নম্বর লিখুন:'
-                        : 'আপনার নিবন্ধিত ইমেইল এড্রেস লিখুন:'}
+                      আপনার নিবন্ধিত ইমেইল এড্রেস লিখুন:
                     </label>
                     <div className="relative">
-                      {recoveryMethod === 'phone' ? (
-                        <Phone className="w-4 h-4 text-amber-600 absolute left-3.5 top-3" />
-                      ) : (
-                        <Mail className="w-4 h-4 text-emerald-600 absolute left-3.5 top-3" />
-                      )}
+                      <Mail className="w-4 h-4 text-emerald-600 absolute left-3.5 top-3" />
                       <input
-                        type="text"
+                        type="email"
+                        required
                         value={recoveryIdentifier}
                         onChange={(e) => {
                           setRecoveryIdentifier(e.target.value);
                           setForgotErrorBn(null);
                         }}
-                        placeholder={
-                          recoveryMethod === 'phone'
-                            ? 'যেমন: 01788990011'
-                            : 'যেমন: name@anandapathshala.edu.bd'
-                        }
+                        placeholder="যেমন: name@anandapathshala.edu.bd"
                         className="w-full pl-10 pr-3 py-2.5 text-base sm:text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600 font-medium text-slate-900"
                       />
                     </div>
+                    <p className="text-[11px] text-slate-600 mt-2">
+                      নিরাপত্তার স্বার্থে পাসওয়ার্ড রিসেট লিংক শুধুমাত্র আপনার ভেরিফাইড ইমেইলে পাঠানো হবে। মোবাইল-ভিত্তিক অ্যাকাউন্টের জন্য স্কুল অফিস/সুপার অ্যাডমিনের সাথে যোগাযোগ করুন।
+                    </p>
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full py-2.5 text-xs font-black text-white bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-800 hover:to-teal-900 rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                    disabled={forgotSubmitting}
+                    className="w-full py-2.5 text-xs font-black text-white bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-800 hover:to-teal-900 rounded-xl shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-70"
                   >
-                    <Send className="w-3.5 h-3.5" />
-                    <span>ভেরিফিকেশন কোড পাঠান</span>
+                    {forgotSubmitting ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                        <span>পাঠানো হচ্ছে...</span>
+                      </>
+                    ) : (
+                      <>
+                        <Send className="w-3.5 h-3.5" />
+                        <span>পাসওয়ার্ড রিসেট লিংক পাঠান</span>
+                      </>
+                    )}
                   </button>
                 </form>
               )}
 
-              {forgotStep === 'reset' && verifiedAccount && (
-                <form onSubmit={handleResetPasswordSubmit} className="space-y-3.5">
-                  <div className="p-3 rounded-xl bg-white border border-emerald-300 space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-black text-slate-900">
-                        {verifiedAccount.nameBn} ({verifiedAccount.roleTitleBn})
-                      </span>
-                      <button
-                        type="button"
-                        onClick={handleResendOtp}
-                        className="text-[11px] font-bold text-amber-800 hover:underline cursor-pointer"
-                      >
-                        পুনরায় কোড পাঠান
-                      </button>
-                    </div>
-                    <p className="text-[11px] text-slate-600">
-                      ভেরিফিকেশন কোড: <strong className="font-mono text-emerald-800">{generatedOtp}</strong>
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-700 block mb-1">
-                      ভেরিফিকেশন কোড (OTP):
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={otpInput}
-                      onChange={(e) => {
-                        setOtpInput(e.target.value);
-                        setForgotErrorBn(null);
-                      }}
-                      placeholder="৬ সংখ্যার কোড"
-                      className="w-full px-3 py-2 text-base sm:text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600 font-mono font-bold text-slate-900"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-700 block mb-1">
-                      নতুন পাসওয়ার্ড:
-                    </label>
-                    <div className="relative">
-                      <KeyRound className="w-3.5 h-3.5 text-emerald-700 absolute left-3 top-2.5" />
-                      <input
-                        type={showNewPassword ? 'text' : 'password'}
-                        required
-                        value={newPassword}
-                        onChange={(e) => {
-                          setNewPassword(e.target.value);
-                          setForgotErrorBn(null);
-                        }}
-                        placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৪ অক্ষর)"
-                        className="w-full pl-8 pr-8 py-2 text-base sm:text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600 font-mono font-bold text-slate-900"
-                      />
-                      <button
-                        type="button"
-                        onClick={() => setShowNewPassword(!showNewPassword)}
-                        className="absolute right-2.5 top-2 text-slate-400 hover:text-slate-700 cursor-pointer"
-                      >
-                        {showNewPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                      </button>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="text-[11px] font-bold text-slate-700 block mb-1">
-                      পুনরায় নতুন পাসওয়ার্ড লিখুন:
-                    </label>
-                    <input
-                      type={showNewPassword ? 'text' : 'password'}
-                      required
-                      value={confirmNewPassword}
-                      onChange={(e) => {
-                        setConfirmNewPassword(e.target.value);
-                        setForgotErrorBn(null);
-                      }}
-                      placeholder="পাসওয়ার্ড নিশ্চিত করুন"
-                      className="w-full px-3 py-2 text-base sm:text-xs bg-white border border-slate-300 rounded-xl focus:outline-none focus:border-emerald-600 font-mono font-bold text-slate-900"
-                    />
-                  </div>
-
-                  <div className="flex items-center justify-between gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => setForgotStep('verify')}
-                      className="px-3.5 py-2 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 rounded-xl border border-slate-300 cursor-pointer"
-                    >
-                      পূর্ববর্তী
-                    </button>
-                    <button
-                      type="submit"
-                      className="px-5 py-2.5 text-xs font-black text-white bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-800 hover:to-teal-900 rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <CheckCircle2 className="w-4 h-4" />
-                      <span>পাসওয়ার্ড সংরক্ষণ করুন</span>
-                    </button>
-                  </div>
-                </form>
-              )}
-
-              {forgotStep === 'success' && verifiedAccount && (
+              {forgotStep === 'sent' && (
                 <div className="p-4 rounded-2xl bg-white border border-emerald-400 space-y-3">
                   <div className="flex items-center gap-3">
                     <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
                     <div>
                       <h4 className="text-sm font-black text-slate-900">
-                        পাসওয়ার্ড সফলভাবে সংরক্ষিত হয়েছে!
+                        রিসেট লিংক পাঠানো হয়েছে!
                       </h4>
                       <p className="text-xs text-slate-600">
-                        এখন সরাসরি আপনার অ্যাকাউন্টে প্রবেশ করতে পারেন।
+                        আপনার ইমেইল ইনবক্স (এবং স্প্যাম ফোল্ডার) চেক করে নিরাপদে নতুন পাসওয়ার্ড সেট করুন।
                       </p>
                     </div>
                   </div>
-
-                  <div className="flex items-center justify-end gap-2 pt-1">
+                  <div className="flex justify-end pt-1">
                     <button
                       type="button"
                       onClick={closeForgotPasswordFlow}
-                      className="px-4 py-2 text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors cursor-pointer"
+                      className="px-4 py-2 text-xs font-bold text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl transition-colors cursor-pointer"
                     >
                       লগইন ফর্মে ফিরুন
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleQuickLoginAfterReset(verifiedAccount)}
-                      className="px-5 py-2 text-xs font-black text-white bg-gradient-to-r from-emerald-700 to-teal-800 hover:from-emerald-800 hover:to-teal-900 rounded-xl shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <span>সরাসরি প্রবেশ করুন</span>
-                      <ArrowRight className="w-4 h-4" />
                     </button>
                   </div>
                 </div>
@@ -802,7 +717,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 disabled={loginState === 'authenticating'}
                 className="w-full mt-2 py-3 px-4 text-xs font-black text-white bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 hover:from-emerald-800 hover:to-teal-900 active:scale-[0.99] rounded-xl shadow-md hover:shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-80"
               >
-                {loginState === 'authenticating' ? (
+                {loginState === 'authenticating' && !isGoogleAuthenticating ? (
                   <>
                     <Loader2 className="w-4 h-4 animate-spin text-white" />
                     <span>যাচাই করা হচ্ছে...</span>
@@ -811,6 +726,35 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   <>
                     <span>লগইন করুন</span>
                     <ArrowRight className="w-4 h-4" />
+                  </>
+                )}
+              </button>
+
+              {/* Secure Firebase Google Sign-In for Admin / Staff */}
+              <div className="relative py-1">
+                <div className="absolute inset-0 flex items-center">
+                  <div className="w-full border-t border-slate-200" />
+                </div>
+                <div className="relative flex justify-center text-[11px]">
+                  <span className="bg-white px-2.5 text-slate-400 font-semibold">অথবা নিরাপদ Google লগইন</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                disabled={loginState === 'authenticating' || isGoogleAuthenticating}
+                onClick={handleGooglePortalLogin}
+                className="w-full py-2.5 px-4 text-xs font-bold text-slate-800 bg-white hover:bg-slate-50 active:scale-[0.99] border border-slate-300 rounded-xl shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-70"
+              >
+                {isGoogleAuthenticating ? (
+                  <>
+                    <Loader2 className="w-4 h-4 animate-spin text-emerald-700" />
+                    <span>Google যাচাই হচ্ছে...</span>
+                  </>
+                ) : (
+                  <>
+                    <ShieldCheck className="w-4 h-4 text-emerald-700" />
+                    <span>Google দিয়ে লগইন করুন (অ্যাডমিন / শিক্ষক)</span>
                   </>
                 )}
               </button>
