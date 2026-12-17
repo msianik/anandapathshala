@@ -1,0 +1,14 @@
+{
+  "projects": {
+    "default": "gen-lang-client-0036381817"
+  },
+  "targets": {
+    "gen-lang-client-0036381817": {
+      "hosting": {
+        "anandapathshala": [
+          "anandapathshala"
+        ]
+      }
+    }
+  }
+}

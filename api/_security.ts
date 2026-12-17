@@ -1,4 +1,4 @@
-import { initializeApp, cert, getApps, App } from 'firebase-admin/app';
+import { initializeApp, cert, applicationDefault, getApps, App } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
 
 declare const process: {
@@ -48,6 +48,9 @@ export function applyApiCors(req: VercelReqLike, res: VercelResLike): boolean {
   const isAllowedOrigin =
     !origin ||
     (appUrl.length > 0 && origin === appUrl) ||
+    origin.endsWith('.web.app') ||
+    origin.endsWith('.firebaseapp.com') ||
+    origin.endsWith('.run.app') ||
     origin.endsWith('.vercel.app') ||
     origin.endsWith('.netlify.app') ||
     origin.startsWith('http://localhost:') ||
@@ -120,6 +123,18 @@ export function getSharedAdminApp(): App | null {
       credential: cert({ projectId, clientEmail, privateKey }),
       projectId,
     });
+  }
+
+  // Native Google Cloud Run / GCP Application Default Credentials (no static key needed!)
+  if (process.env.K_SERVICE || process.env.GOOGLE_CLOUD_PROJECT || process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+    try {
+      return initializeApp({
+        credential: applicationDefault(),
+        projectId: process.env.GOOGLE_CLOUD_PROJECT || process.env.FIREBASE_PROJECT_ID || 'gen-lang-client-0036381817',
+      });
+    } catch (err) {
+      console.error('[_security] Failed to initialize with Google Cloud ADC:', err);
+    }
   }
 
   return null;

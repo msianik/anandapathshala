@@ -7,6 +7,8 @@
     "dev": "vite --port=3000 --host",
     "build": "vite build",
     "preview": "vite preview",
+    "start:server": "tsx server.ts",
+    "deploy:firebase": "vite build && npx -y firebase-tools@latest deploy --only hosting,firestore:rules",
     "deploy:netlify": "bun scripts/deploy-netlify.ts",
     "cap:sync": "vite build && cap sync ios",
     "cap:open": "cap open ios",
