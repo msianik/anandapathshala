@@ -78,6 +78,13 @@ import {
   PUBLIC_WEBSITE_THEME_STORAGE_KEY,
   PUBLIC_THEME_CHANGE_EVENT,
 } from '../utils/publicWebsiteTheme';
+import {
+  MonthlyGateArchiveStore,
+  buildMonthlyArchiveFromBiometricLogs,
+  getStoredMonthlyGateArchive,
+  mergeMonthlyGateArchives,
+  saveMonthlyGateArchive,
+} from '../utils/monthlyGateArchive';
 
 const COLLECTION_NAME = 'portal_data';
 const TIMESTAMP_PREFIX = 'ananda_sync_time_';
@@ -528,12 +535,16 @@ export async function cloudSaveBiometricLogs(logs: BiometricPunchLog[]): Promise
     try {
       const bioDocRef = doc(db, COLLECTION_NAME, 'biometric_logs');
       let existingItems: any[] = [];
+      let existingCloudArchive: MonthlyGateArchiveStore | null = null;
       try {
         const snap = await getDoc(bioDocRef);
         if (snap.exists()) {
           const data = snap.data();
           if (Array.isArray(data?.items)) {
             existingItems = data.items;
+          }
+          if (data?.monthlyArchive && typeof data.monthlyArchive === 'object') {
+            existingCloudArchive = data.monthlyArchive as MonthlyGateArchiveStore;
           }
         }
       } catch {
@@ -573,19 +584,30 @@ export async function cloudSaveBiometricLogs(logs: BiometricPunchLog[]): Promise
         }
       }
 
-      // Guard against stale browser clients overwriting newer cloud logs with zero new punches
-      if (existingItems.length > 0 && addedNewCount === 0) {
-        return true;
-      }
-
       const mergedSorted = Array.from(mergedMap.values()).sort(
         (a, b) => Number(b?.timestamp || 0) - Number(a?.timestamp || 0)
       );
-      // Keep up to 500 historical logs safely below Firestore's 1MB document limit
+
+      // Build & merge persistent month-by-month gate entry/exit archive across all historical punches
+      const localArchive = getStoredMonthlyGateArchive();
+      const baseArchive = mergeMonthlyGateArchives(existingCloudArchive, localArchive);
+      const updatedMonthlyArchive = sanitizeForFirestore(
+        buildMonthlyArchiveFromBiometricLogs(mergedSorted as BiometricPunchLog[], baseArchive)
+      );
+      saveMonthlyGateArchive(updatedMonthlyArchive);
+
+      // Guard against stale browser clients overwriting newer cloud logs with zero new punches
+      // (Still allow write if cloud does not yet have the monthlyArchive field)
+      if (existingItems.length > 0 && addedNewCount === 0 && existingCloudArchive) {
+        return true;
+      }
+
+      // Keep up to 500 recent raw logs safely below Firestore's 1MB limit; full monthly history stays in monthlyArchive
       const itemsToSave = mergedSorted.length > 500 ? mergedSorted.slice(0, 500) : mergedSorted;
 
       await setDoc(bioDocRef, {
         items: itemsToSave,
+        monthlyArchive: updatedMonthlyArchive,
         updatedAt: isoTime,
         updatedAtMs: now,
         count: itemsToSave.length,
@@ -1315,13 +1337,26 @@ export async function cloudPullLatestAttendanceAndRoutines(): Promise<{
 
     if (bioSnap.exists()) {
       const bioData = bioSnap.data();
-      if (Array.isArray(bioData?.items) && bioData.items.length > 0) {
+      const cloudArchive =
+        bioData?.monthlyArchive && typeof bioData.monthlyArchive === 'object'
+          ? (bioData.monthlyArchive as MonthlyGateArchiveStore)
+          : null;
+      const itemsList = Array.isArray(bioData?.items) ? bioData.items : [];
+
+      if (itemsList.length > 0 || cloudArchive) {
         safeProcessCloudUpdate(() => {
-          safeLocalSet('ananda_biometric_punch_logs_v1', bioData.items);
-          safeLocalSet('ap_biometric_punch_logs_v1', bioData.items);
+          if (itemsList.length > 0) {
+            safeLocalSet('ananda_biometric_punch_logs_v1', itemsList);
+            safeLocalSet('ap_biometric_punch_logs_v1', itemsList);
+          }
+          const mergedArchive = buildMonthlyArchiveFromBiometricLogs(
+            itemsList as BiometricPunchLog[],
+            mergeMonthlyGateArchives(getStoredMonthlyGateArchive(), cloudArchive)
+          );
+          saveMonthlyGateArchive(mergedArchive);
           result.pulledBiometricLogs = true;
-          if (typeof window !== 'undefined') {
-            window.dispatchEvent(new CustomEvent('ananda-biometric-logs-updated', { detail: { logs: bioData.items } }));
+          if (typeof window !== 'undefined' && itemsList.length > 0) {
+            window.dispatchEvent(new CustomEvent('ananda-biometric-logs-updated', { detail: { logs: itemsList } }));
           }
         });
       }
@@ -1813,12 +1848,27 @@ export function subscribeToSchoolCloud(
 
         if (snap.exists()) {
           const data = snap.data();
-          if (Array.isArray(data?.items)) {
+          const itemsList = Array.isArray(data?.items) ? data.items : [];
+          const cloudArchive =
+            data?.monthlyArchive && typeof data.monthlyArchive === 'object'
+              ? (data.monthlyArchive as MonthlyGateArchiveStore)
+              : null;
+
+          if (itemsList.length > 0 || cloudArchive) {
             safeProcessCloudUpdate(() => {
-              safeLocalSet('ananda_biometric_punch_logs_v1', data.items);
-              safeLocalSet('ap_biometric_punch_logs_v1', data.items);
-              listeners.onBiometricLogsChange?.(data.items);
-              window.dispatchEvent(new CustomEvent('ananda-biometric-logs-updated', { detail: { logs: data.items } }));
+              if (itemsList.length > 0) {
+                safeLocalSet('ananda_biometric_punch_logs_v1', itemsList);
+                safeLocalSet('ap_biometric_punch_logs_v1', itemsList);
+                listeners.onBiometricLogsChange?.(itemsList);
+              }
+              const mergedArchive = buildMonthlyArchiveFromBiometricLogs(
+                itemsList as BiometricPunchLog[],
+                mergeMonthlyGateArchives(getStoredMonthlyGateArchive(), cloudArchive)
+              );
+              saveMonthlyGateArchive(mergedArchive);
+              if (itemsList.length > 0) {
+                window.dispatchEvent(new CustomEvent('ananda-biometric-logs-updated', { detail: { logs: itemsList } }));
+              }
               window.dispatchEvent(new CustomEvent('ananda_biometric_synced', { detail: { timestamp: Date.now() } }));
             });
           }

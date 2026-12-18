@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { Student, PickupPerson, PickupEvent, UserRole } from '../types/school';
 import {
   validatePickupPerson,
@@ -6,7 +6,27 @@ import {
   calculateStudentExpectedArrival,
   toBengaliNumber,
 } from '../utils/schoolLogic';
-import { getBiometricLogs, isTimestampOrDateToday } from '../utils/biometricAttendanceLogic';
+import {
+  getBiometricLogs,
+  isTimestampOrDateToday,
+  parseBiometricMachineFile,
+  saveBiometricLogs,
+} from '../utils/biometricAttendanceLogic';
+import {
+  BENGALI_WEEKDAY_SHORT,
+  MONTHLY_GATE_ARCHIVE_EVENT,
+  buildMonthlyArchiveFromBiometricLogs,
+  buildStudentMonthlyGateSummary,
+  getAvailableGateMonths,
+  getCurrentMonthKey,
+  getStoredMonthlyGateArchive,
+  saveMonthlyGateArchive,
+  shiftMonthKey,
+} from '../utils/monthlyGateArchive';
+import {
+  cloudPullLatestAttendanceAndRoutines,
+  cloudSaveBiometricLogs,
+} from '../lib/schoolCloudSync';
 import { 
   ShieldCheck, 
   QrCode, 
@@ -30,7 +50,11 @@ import {
   Shield,
   User,
   Camera,
-  X
+  X,
+  ChevronLeft,
+  ChevronRight,
+  RefreshCw,
+  Fingerprint,
 } from 'lucide-react';
 
 interface PickupModuleProps {
@@ -97,17 +121,120 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
       s.rollNo.includes(searchQuery)
   );
 
+  // Monthly Calendar & Biometric Sync State
+  const [selectedMonthKey, setSelectedMonthKey] = useState<string>(() => getCurrentMonthKey());
+  const [selectedCalendarDay, setSelectedCalendarDay] = useState<number | null>(null);
+  const [bioSyncVersion, setBioSyncVersion] = useState<number>(0);
+  const [isSyncingBiometric, setIsSyncingBiometric] = useState<boolean>(false);
+  const [biometricSyncMsg, setBiometricSyncMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    const handleBioRefresh = () => setBioSyncVersion((v) => v + 1);
+    window.addEventListener('ananda-biometric-logs-updated', handleBioRefresh);
+    window.addEventListener('ananda_biometric_synced', handleBioRefresh);
+    window.addEventListener(MONTHLY_GATE_ARCHIVE_EVENT, handleBioRefresh);
+    window.addEventListener('storage', handleBioRefresh);
+    return () => {
+      window.removeEventListener('ananda-biometric-logs-updated', handleBioRefresh);
+      window.removeEventListener('ananda_biometric_synced', handleBioRefresh);
+      window.removeEventListener(MONTHLY_GATE_ARCHIVE_EVENT, handleBioRefresh);
+      window.removeEventListener('storage', handleBioRefresh);
+    };
+  }, []);
+
+  // Reset selected day when changing month or student
+  useEffect(() => {
+    setSelectedCalendarDay(null);
+  }, [selectedMonthKey, currentStudent?.id]);
+
+  // Sync biometric machine & Firestore cloud database into month-by-month archive
+  const handleSyncBiometricMonthlyArchive = async () => {
+    setIsSyncingBiometric(true);
+    setBiometricSyncMsg(null);
+    try {
+      // 1. Pull latest logs & monthly archive from Firestore
+      await cloudPullLatestAttendanceAndRoutines();
+
+      // 2. Also pull from live ZLink synced JSON if available
+      let currentLogs = getBiometricLogs();
+      try {
+        const res = await fetch(`/attendance_synced_logs.json?t=${Date.now()}`);
+        if (res.ok) {
+          const text = await res.text();
+          const parsed = parseBiometricMachineFile(text, students, { skipAutoSave: true });
+          if (parsed.newLogs && parsed.newLogs.length > 0) {
+            const existingKeys = new Set(currentLogs.map((l) => `${l.enrollId}_${l.timestamp}`));
+            const toAdd = parsed.newLogs.filter((l) => !existingKeys.has(`${l.enrollId}_${l.timestamp}`));
+            if (toAdd.length > 0) {
+              currentLogs = [...toAdd, ...currentLogs].sort(
+                (a, b) => (b.timestamp || 0) - (a.timestamp || 0)
+              );
+              saveBiometricLogs(currentLogs);
+            }
+          }
+        }
+      } catch {
+        // Non-blocking if local JSON file is unavailable
+      }
+
+      // 3. Rebuild full month-by-month archive and persist both locally & to Firestore
+      const updatedArchive = buildMonthlyArchiveFromBiometricLogs(
+        currentLogs,
+        getStoredMonthlyGateArchive()
+      );
+      saveMonthlyGateArchive(updatedArchive);
+      await cloudSaveBiometricLogs(currentLogs);
+
+      setBioSyncVersion((v) => v + 1);
+      setBiometricSyncMsg('✓ বায়োমেট্রিক মেশিন ও ক্লাউড ডাটাবেজ থেকে মাসভিত্তিক রেকর্ড সিঙ্ক সম্পন্ন হয়েছে!');
+      setTimeout(() => setBiometricSyncMsg(null), 5000);
+    } catch {
+      setBiometricSyncMsg('⚠️ অফলাইন ক্যাশ থেকে মাসভিত্তিক রেকর্ড লোড করা হয়েছে।');
+      setTimeout(() => setBiometricSyncMsg(null), 5000);
+    } finally {
+      setIsSyncingBiometric(false);
+    }
+  };
+
   // Student specific logs
   const studentPickupLogs = useMemo(() => {
     return pickupLogs.filter((l) => l.studentId === currentStudent?.id);
   }, [pickupLogs, currentStudent?.id]);
 
-  // Comprehensive daily In-Time (প্রবেশ সময়) and Out-Time (প্রস্থান সময়) records for this student
+  // All biometric logs + persistent monthly archive
+  const { allBioLogs, monthlyArchive } = useMemo(() => {
+    const logs = getBiometricLogs();
+    const stored = getStoredMonthlyGateArchive();
+    const merged = buildMonthlyArchiveFromBiometricLogs(logs, stored);
+    return { allBioLogs: logs, monthlyArchive: merged };
+  }, [bioSyncVersion]);
+
+  const availableMonths = useMemo(
+    () => getAvailableGateMonths(allBioLogs, monthlyArchive),
+    [allBioLogs, monthlyArchive]
+  );
+
+  const monthlySummary = useMemo(() => {
+    if (!currentStudent) return null;
+    return buildStudentMonthlyGateSummary({
+      student: currentStudent,
+      monthKey: selectedMonthKey,
+      bioLogs: allBioLogs,
+      pickupLogs: studentPickupLogs,
+      archive: monthlyArchive,
+    });
+  }, [currentStudent, selectedMonthKey, allBioLogs, studentPickupLogs, monthlyArchive]);
+
+  const selectedDayRecord = useMemo(() => {
+    if (!monthlySummary || selectedCalendarDay === null) return null;
+    return monthlySummary.days.find((d) => d.day === selectedCalendarDay) || null;
+  }, [monthlySummary, selectedCalendarDay]);
+
+  // Live Today Gate Record (used by top live status cards)
   const dailyGateHistory = useMemo(() => {
     if (!currentStudent) return [];
 
-    const bioLogs = getBiometricLogs();
-    const studentBioPunches = bioLogs.filter(
+    const studentBioPunches = allBioLogs.filter(
       (l) =>
         l &&
         l.personType === 'student' &&
@@ -118,122 +245,38 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
     const todayBioPunches = studentBioPunches.filter((l) => isTimestampOrDateToday(l.timestamp, l.dateStr));
     todayBioPunches.sort((a, b) => a.timestamp - b.timestamp);
     const entryPunch = todayBioPunches.find((p) => p.punchType === 'entry') || (todayBioPunches.length > 0 ? todayBioPunches[0] : null);
+    const exitPunch = [...todayBioPunches].reverse().find((p) => p.punchType === 'exit');
     const realCheckInTime = entryPunch?.punchTimeStr || (currentStudent.currentStatus === 'in_class' ? 'ক্লাসে উপস্থিত' : 'আজকের পাঞ্চ অপেক্ষমাণ');
 
     const todayLiveLog = studentPickupLogs.find((l) => l.timestamp.includes('আজ') || l.id.startsWith('pke-'));
-    const isPickedUpToday = currentStudent.currentStatus === 'picked_up' || Boolean(todayLiveLog);
+    const isPickedUpToday = currentStudent.currentStatus === 'picked_up' || Boolean(todayLiveLog) || Boolean(exitPunch);
 
     return [
       {
         id: 'gate-rec-today',
-        dateBn: 'আজ, ২০২৬',
+        dateBn: 'আজ',
         dayLabelBn: 'আজকের গেট লগ',
         checkInTimeBn: realCheckInTime,
         checkInStatusBn: currentStudent.currentStatus === 'absent' ? 'অনুপস্থিত' : 'সঠিক সময়ে উপস্থিত',
         checkInMethodBn: 'ডিজিটাল বায়োমেট্রিক গেট স্ক্যান',
         checkOutTimeBn: isPickedUpToday
-          ? (todayLiveLog?.timestamp.replace('আজ ', '') || 'দুপুর ১২:১০')
+          ? (exitPunch?.punchTimeStr || todayLiveLog?.timestamp.replace('আজ ', '') || 'নিরাপদ প্রস্থান সম্পন্ন')
           : 'শ্রেণিকক্ষে অবস্থানরত',
         checkOutStatus: (isPickedUpToday ? 'completed' : 'in_school') as 'completed' | 'in_school',
         checkOutStatusBn: isPickedUpToday ? 'নিরাপদ প্রস্থান সম্পন্ন' : 'ক্লাস রানিং (ছুটি অপেক্ষমাণ)',
         guardianNameBn: isPickedUpToday
-          ? (todayLiveLog?.pickupPersonNameBn || currentStudent.authorizedPickups[0]?.nameBn || currentStudent.motherNameBn)
+          ? (todayLiveLog?.pickupPersonNameBn || currentStudent.authorizedPickups[0]?.nameBn || currentStudent.motherNameBn || 'অভিভাবক')
           : '—',
         relationBn: isPickedUpToday
-          ? (todayLiveLog?.relationBn || currentStudent.authorizedPickups[0]?.relationBn || 'মা')
+          ? (todayLiveLog?.relationBn || currentStudent.authorizedPickups[0]?.relationBn || 'অভিভাবক')
           : '—',
         gateCode: todayLiveLog?.gateCode || `GP-9821-${currentStudent.className.toUpperCase()}`,
-        gateOfficerNameBn: todayLiveLog?.gateOfficerNameBn || 'হাবিবুর রহমান (মেইন গেট - পোস্ট ১)',
+        gateOfficerNameBn: todayLiveLog?.gateOfficerNameBn || 'বায়োমেট্রিক গেট টার্মিনাল',
         smsSent: isPickedUpToday,
         isToday: true,
       },
-      {
-        id: 'gate-rec-1',
-        dateBn: '০৫ নভেম্বর ২০২৬',
-        dayLabelBn: 'গতকাল (বৃহস্পতিবার)',
-        checkInTimeBn: 'সকাল ০৮:৪৮',
-        checkInStatusBn: 'সঠিক সময়ে উপস্থিত',
-        checkInMethodBn: 'ডিজিটাল বায়োমেট্রিক গেট স্ক্যান',
-        checkOutTimeBn: 'দুপুর ১২:২৫',
-        checkOutStatus: 'completed' as const,
-        checkOutStatusBn: 'নিরাপদ প্রস্থান সম্পন্ন',
-        guardianNameBn: currentStudent.authorizedPickups[1]?.nameBn || 'রূপালী রায়',
-        relationBn: currentStudent.authorizedPickups[1]?.relationBn || 'মা',
-        gateCode: `GP-7610-${currentStudent.className.toUpperCase()}`,
-        gateOfficerNameBn: 'হাবিবুর রহমান (গেট সিকিউরিটি ইন-চার্জ)',
-        smsSent: true,
-        isToday: false,
-      },
-      {
-        id: 'gate-rec-2',
-        dateBn: '০৪ নভেম্বর ২০২৬',
-        dayLabelBn: 'বুধবার',
-        checkInTimeBn: 'সকাল ০৮:৫২',
-        checkInStatusBn: 'সঠিক সময়ে উপস্থিত',
-        checkInMethodBn: 'ডিজিটাল বায়োমেট্রিক গেট স্ক্যান',
-        checkOutTimeBn: 'দুপুর ১২:৩০',
-        checkOutStatus: 'completed' as const,
-        checkOutStatusBn: 'নিরাপদ প্রস্থান সম্পন্ন',
-        guardianNameBn: currentStudent.authorizedPickups[0]?.nameBn || currentStudent.fatherNameBn,
-        relationBn: currentStudent.authorizedPickups[0]?.relationBn || 'বাবা',
-        gateCode: `GP-7402-${currentStudent.className.toUpperCase()}`,
-        gateOfficerNameBn: 'হাবিবুর রহমান (গেট সিকিউরিটি ইন-চার্জ)',
-        smsSent: true,
-        isToday: false,
-      },
-      {
-        id: 'gate-rec-3',
-        dateBn: '০৩ নভেম্বর ২০২৬',
-        dayLabelBn: 'মঙ্গলবার',
-        checkInTimeBn: 'সকাল ০৮:৪৫',
-        checkInStatusBn: 'সঠিক সময়ে উপস্থিত',
-        checkInMethodBn: 'ডিজিটাল বায়োমেট্রিক গেট স্ক্যান',
-        checkOutTimeBn: 'দুপুর ১২:১৮',
-        checkOutStatus: 'completed' as const,
-        checkOutStatusBn: 'নিরাপদ প্রস্থান সম্পন্ন',
-        guardianNameBn: currentStudent.authorizedPickups[1]?.nameBn || 'রূপালী রায়',
-        relationBn: currentStudent.authorizedPickups[1]?.relationBn || 'মা',
-        gateCode: `GP-7190-${currentStudent.className.toUpperCase()}`,
-        gateOfficerNameBn: 'হাবিবুর রহমান (গেট সিকিউরিটি ইন-চার্জ)',
-        smsSent: true,
-        isToday: false,
-      },
-      {
-        id: 'gate-rec-4',
-        dateBn: '০২ নভেম্বর ২০২৬',
-        dayLabelBn: 'সোমবার',
-        checkInTimeBn: 'সকাল ০৮:৪৭',
-        checkInStatusBn: 'সঠিক সময়ে উপস্থিত',
-        checkInMethodBn: 'ডিজিটাল বায়োমেট্রিক গেট স্ক্যান',
-        checkOutTimeBn: 'দুপুর ১২:২২',
-        checkOutStatus: 'completed' as const,
-        checkOutStatusBn: 'নিরাপদ প্রস্থান সম্পন্ন',
-        guardianNameBn: currentStudent.authorizedPickups[0]?.nameBn || currentStudent.fatherNameBn,
-        relationBn: currentStudent.authorizedPickups[0]?.relationBn || 'বাবা',
-        gateCode: `GP-6844-${currentStudent.className.toUpperCase()}`,
-        gateOfficerNameBn: 'হাবিবুর রহমান (গেট সিকিউরিটি ইন-চার্জ)',
-        smsSent: true,
-        isToday: false,
-      },
-      {
-        id: 'gate-rec-5',
-        dateBn: '০১ নভেম্বর ২০২৬',
-        dayLabelBn: 'রবিবার',
-        checkInTimeBn: 'সকাল ০৮:৪০',
-        checkInStatusBn: 'সঠিক সময়ে উপস্থিত',
-        checkInMethodBn: 'ডিজিটাল বায়োমেট্রিক গেট স্ক্যান',
-        checkOutTimeBn: 'দুপুর ১২:১৫',
-        checkOutStatus: 'completed' as const,
-        checkOutStatusBn: 'নিরাপদ প্রস্থান সম্পন্ন',
-        guardianNameBn: currentStudent.authorizedPickups[1]?.nameBn || 'রূপালী রায়',
-        relationBn: currentStudent.authorizedPickups[1]?.relationBn || 'মা',
-        gateCode: `GP-6612-${currentStudent.className.toUpperCase()}`,
-        gateOfficerNameBn: 'হাবিবুর রহমান (গেট সিকিউরিটি ইন-চার্জ)',
-        smsSent: true,
-        isToday: false,
-      },
     ];
-  }, [currentStudent, studentPickupLogs]);
+  }, [currentStudent, studentPickupLogs, allBioLogs]);
 
   const handleSimulateQrScan = () => {
     setIsScanningQr(true);
@@ -544,181 +587,495 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
             </div>
           </div>
 
-          {/* Core Feature: কবে কোন সময় ঢুকেছে এবং কোন সময় বের হয়েছে (Daily Entry & Exit Logs Table) */}
+          {/* Core Feature: মাসভিত্তিক স্কুলে প্রবেশ ও প্রস্থান ক্যালেন্ডার ও রেকর্ড (Monthly Biometric Gate Calendar & Archive) */}
           <div className="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
-            <div className="p-5 sm:p-6 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-emerald-50/20 to-teal-50/30 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold mb-1.5">
-                  <Clock className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>দৈনিক প্রবেশ ও প্রস্থান বিস্তারিত হিস্ট্রি</span>
+            {/* Header + Top Month Selector & Biometric Sync Controls */}
+            <div className="p-5 sm:p-6 border-b border-slate-100 bg-gradient-to-r from-slate-50 via-emerald-50/30 to-teal-50/40 space-y-4">
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div>
+                  <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold mb-1.5">
+                    <Fingerprint className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>বায়োমেট্রিক মাসিক প্রবেশ ও প্রস্থান আর্কাইভ</span>
+                  </div>
+                  <h3 className="text-base sm:text-lg font-bold text-slate-900">
+                    📅 {currentStudent.nameBn}-এর প্রতিদিনের স্কুলে প্রবেশ ও প্রস্থান রেকর্ড
+                  </h3>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    উপরের মাস সিলেক্ট করে প্রতি মাসের ক্যালেন্ডার থেকে প্রতিদিনের বায়োমেট্রিক প্রবেশ (In-Time) ও প্রস্থান (Out-Time) রেকর্ড দেখুন।
+                  </p>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-900">
-                  📅 {currentStudent.nameBn}-এর প্রতিদিনের স্কুলে প্রবেশ ও প্রস্থান রেকর্ড
-                </h3>
-                <p className="text-xs text-slate-500 mt-0.5">
-                  আপনার সন্তান কবে কোন সময় স্কুলে ঢুকেছে (In-Time) এবং ছুটির পর কোন সময় স্কুল থেকে বের হয়েছে (Out-Time)—তার প্রমাণ্য ডিজিটাল লগ।
-                </p>
-              </div>
 
-              <div className="bg-emerald-100/70 text-emerald-900 px-3 py-1.5 rounded-xl text-xs font-bold shrink-0 self-start sm:self-auto flex items-center gap-1.5 border border-emerald-200">
-                <ShieldCheck className="w-4 h-4 text-emerald-700" />
-                <span>ক্লাউড ভেরিফাইড গেট রেকর্ড</span>
-              </div>
-            </div>
-
-            {/* Desktop Table View */}
-            <div className="hidden md:block overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
-                    <th className="py-3 px-4 font-bold">তারিখ ও বার</th>
-                    <th className="py-3 px-4 font-bold text-emerald-800">
-                      <div className="flex items-center gap-1.5">
-                        <LogIn className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>স্কুলে প্রবেশের সময় (In-Time)</span>
-                      </div>
-                    </th>
-                    <th className="py-3 px-4 font-bold text-teal-800">
-                      <div className="flex items-center gap-1.5">
-                        <LogOut className="w-3.5 h-3.5 text-teal-600" />
-                        <span>স্কুল থেকে প্রস্থান সময় (Out-Time)</span>
-                      </div>
-                    </th>
-                    <th className="py-3 px-4 font-bold">গ্রহণকারী অভিভাবক</th>
-                    <th className="py-3 px-4 font-bold">গেট পাস কোড ও সিকিউরিটি অফিসার</th>
-                    <th className="py-3 px-4 font-bold text-center">স্ট্যাটাস</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
-                  {dailyGateHistory.map((rec) => (
-                    <tr
-                      key={rec.id}
-                      className={`hover:bg-slate-50/60 transition-colors ${
-                        rec.isToday ? 'bg-emerald-50/30 font-medium' : ''
-                      }`}
+                {/* Month Selector Bar & Sync Button */}
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <div className="inline-flex items-center bg-white border border-emerald-200 rounded-xl p-1 shadow-2xs">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedMonthKey((prev) => shiftMonthKey(prev, -1))}
+                      className="p-1.5 rounded-lg hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 transition cursor-pointer"
+                      title="পূর্ববর্তী মাস"
+                      aria-label="পূর্ববর্তী মাস"
                     >
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-2">
-                          <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
-                          <div>
-                            <span className="font-bold text-slate-900 block">{rec.dateBn}</span>
-                            <span className="text-[11px] text-slate-500">{rec.dayLabelBn}</span>
-                          </div>
-                        </div>
-                      </td>
+                      <ChevronLeft className="w-4 h-4" />
+                    </button>
 
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-2">
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold font-mono text-xs">
-                            <LogIn className="w-3 h-3 text-emerald-600" />
-                            <span>{rec.checkInTimeBn}</span>
-                          </span>
-                          <span className="text-[11px] text-slate-500">({rec.checkInStatusBn})</span>
-                        </div>
-                      </td>
+                    <select
+                      aria-label="মাস নির্বাচন করুন"
+                      value={selectedMonthKey}
+                      onChange={(e) => setSelectedMonthKey(e.target.value)}
+                      className="px-2.5 py-1 text-xs sm:text-sm font-black text-emerald-950 bg-transparent outline-none cursor-pointer"
+                    >
+                      {availableMonths.map((m) => (
+                        <option key={m.monthKey} value={m.monthKey}>
+                          {m.labelBn} {m.hasRecords ? '●' : ''}
+                        </option>
+                      ))}
+                    </select>
 
-                      <td className="py-3.5 px-4">
-                        <div className="flex items-center gap-2">
-                          <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold text-xs ${
-                            rec.checkOutStatus === 'completed'
-                              ? 'bg-teal-100 text-teal-800 font-mono'
-                              : 'bg-amber-100 text-amber-800'
-                          }`}>
-                            <LogOut className="w-3 h-3" />
-                            <span>{rec.checkOutTimeBn}</span>
-                          </span>
-                        </div>
-                      </td>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedMonthKey((prev) => shiftMonthKey(prev, 1))}
+                      className="p-1.5 rounded-lg hover:bg-emerald-50 text-slate-700 hover:text-emerald-800 transition cursor-pointer"
+                      title="পরবর্তী মাস"
+                      aria-label="পরবর্তী মাস"
+                    >
+                      <ChevronRight className="w-4 h-4" />
+                    </button>
+                  </div>
 
-                      <td className="py-3.5 px-4">
-                        {rec.checkOutStatus === 'completed' ? (
-                          <div>
-                            <span className="font-bold text-slate-900">{rec.guardianNameBn}</span>
-                            <span className="text-slate-500 text-[11px] ml-1">({rec.relationBn})</span>
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 italic">এখনও নেওয়া হয়নি</span>
-                        )}
-                      </td>
+                  <button
+                    type="button"
+                    onClick={handleSyncBiometricMonthlyArchive}
+                    disabled={isSyncingBiometric}
+                    className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-60 text-white text-xs font-bold shadow-2xs transition cursor-pointer"
+                    title="বায়োমেট্রিক মেশিন ও ক্লাউড ডাটাবেজ থেকে সম্পূর্ণ মাসিক রেকর্ড সিঙ্ক করুন"
+                  >
+                    <RefreshCw className={`w-3.5 h-3.5 ${isSyncingBiometric ? 'animate-spin' : ''}`} />
+                    <span>{isSyncingBiometric ? 'সিঙ্ক হচ্ছে...' : 'বায়োমেট্রিক সিঙ্ক'}</span>
+                  </button>
+                </div>
+              </div>
 
-                      <td className="py-3.5 px-4">
-                        <div>
-                          <span className="font-mono font-bold text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded">
-                            {rec.gateCode}
-                          </span>
-                          <span className="text-[11px] text-slate-500 block mt-0.5">{rec.gateOfficerNameBn}</span>
-                        </div>
-                      </td>
+              {biometricSyncMsg && (
+                <div className="px-3.5 py-2 rounded-xl bg-emerald-100/80 border border-emerald-300 text-emerald-950 text-xs font-bold flex items-center justify-between gap-2">
+                  <span>{biometricSyncMsg}</span>
+                  <button
+                    type="button"
+                    onClick={() => setBiometricSyncMsg(null)}
+                    className="text-emerald-700 hover:text-emerald-950 cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
 
-                      <td className="py-3.5 px-4 text-center">
-                        {rec.checkOutStatus === 'completed' ? (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-1 rounded-full">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>প্রস্থান সম্পন্ন ✓</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">
-                            <Clock className="w-3.5 h-3.5" />
-                            <span>শ্রেণিকক্ষে আছে</span>
-                          </span>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+              {/* Monthly KPI Summary Strip */}
+              {monthlySummary && (
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  <div className="bg-white rounded-xl border border-emerald-200/80 px-3.5 py-2.5 flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-500 block">মোট উপস্থিত দিন</span>
+                      <span className="text-base sm:text-lg font-black text-emerald-700 font-mono">
+                        {toBengaliNumber(monthlySummary.presentDays)} দিন
+                      </span>
+                    </div>
+                    <LogIn className="w-5 h-5 text-emerald-500 shrink-0" />
+                  </div>
+
+                  <div className="bg-white rounded-xl border border-teal-200/80 px-3.5 py-2.5 flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-500 block">প্রস্থান সম্পন্ন</span>
+                      <span className="text-base sm:text-lg font-black text-teal-700 font-mono">
+                        {toBengaliNumber(monthlySummary.completedExitDays)} দিন
+                      </span>
+                    </div>
+                    <LogOut className="w-5 h-5 text-teal-500 shrink-0" />
+                  </div>
+
+                  <div className="bg-white rounded-xl border border-sky-200/80 px-3.5 py-2.5 flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-500 block">সময়মতো প্রবেশ</span>
+                      <span className="text-base sm:text-lg font-black text-sky-700 font-mono">
+                        {toBengaliNumber(monthlySummary.onTimeDays)} দিন
+                      </span>
+                    </div>
+                    <CheckCircle2 className="w-5 h-5 text-sky-500 shrink-0" />
+                  </div>
+
+                  <div className="bg-white rounded-xl border border-amber-200/80 px-3.5 py-2.5 flex items-center justify-between">
+                    <div>
+                      <span className="text-[10px] font-bold text-slate-500 block">বিলম্বিত প্রবেশ</span>
+                      <span className="text-base sm:text-lg font-black text-amber-700 font-mono">
+                        {toBengaliNumber(monthlySummary.lateDays)} দিন
+                      </span>
+                    </div>
+                    <Clock className="w-5 h-5 text-amber-500 shrink-0" />
+                  </div>
+                </div>
+              )}
             </div>
 
-            {/* Mobile Card List View */}
-            <div className="block md:hidden divide-y divide-slate-100 p-4 space-y-3">
-              {dailyGateHistory.map((rec) => (
-                <div
-                  key={rec.id}
-                  className={`p-3.5 rounded-xl border ${
-                    rec.isToday ? 'bg-emerald-50/40 border-emerald-300' : 'bg-slate-50/50 border-slate-200'
-                  } space-y-2.5`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <span className="font-bold text-slate-900 text-xs block">{rec.dateBn}</span>
-                      <span className="text-[10px] text-slate-500">{rec.dayLabelBn}</span>
-                    </div>
-                    {rec.checkOutStatus === 'completed' ? (
-                      <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                        ✓ প্রস্থান সম্পন্ন
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-medium text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
-                        শ্রেণিকক্ষে আছে
-                      </span>
-                    )}
+            {/* Interactive Monthly Calendar Grid */}
+            {monthlySummary && (
+              <div className="p-4 sm:p-6 border-b border-slate-100 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Calendar className="w-4 h-4 text-emerald-700" />
+                    <h4 className="text-sm font-black text-slate-900">
+                      {monthlySummary.monthLabelBn} — মাসিক প্রবেশ ও প্রস্থান ক্যালেন্ডার
+                    </h4>
                   </div>
-
-                  <div className="grid grid-cols-2 gap-2 text-xs pt-1">
-                    <div className="bg-white p-2 rounded-lg border border-slate-200/60">
-                      <span className="text-[10px] font-bold text-emerald-700 block mb-0.5">
-                        প্রবেশ সময় (In-Time):
-                      </span>
-                      <span className="font-mono font-bold text-slate-900">{rec.checkInTimeBn}</span>
-                    </div>
-
-                    <div className="bg-white p-2 rounded-lg border border-slate-200/60">
-                      <span className="text-[10px] font-bold text-teal-700 block mb-0.5">
-                        প্রস্থান সময় (Out-Time):
-                      </span>
-                      <span className="font-bold text-slate-900 truncate block">{rec.checkOutTimeBn}</span>
-                    </div>
-                  </div>
-
-                  <div className="text-[11px] text-slate-600 flex items-center justify-between pt-1">
-                    <span>গ্রহণকারী: {rec.guardianNameBn} ({rec.relationBn})</span>
-                    <span className="font-mono text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded">
-                      {rec.gateCode}
+                  <div className="flex flex-wrap items-center gap-3 text-[10px] sm:text-[11px] font-bold text-slate-600">
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> প্রবেশ ও প্রস্থান
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> প্রবেশ (প্রস্থান অপেক্ষমাণ)
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <span className="w-2.5 h-2.5 rounded-full bg-rose-300" /> শুক্রবার ছুটি
                     </span>
                   </div>
                 </div>
-              ))}
-            </div>
+
+                {/* 7-Column Weekday Header */}
+                <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center">
+                  {BENGALI_WEEKDAY_SHORT.map((dayName, idx) => (
+                    <div
+                      key={dayName}
+                      className={`py-1.5 rounded-lg text-[11px] sm:text-xs font-black ${
+                        idx === 5
+                          ? 'bg-rose-50 text-rose-700 border border-rose-200/70'
+                          : 'bg-slate-100 text-slate-700'
+                      }`}
+                    >
+                      {dayName}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Calendar Days Grid */}
+                <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+                  {Array.from({ length: monthlySummary.firstDayOfWeek }).map((_, idx) => (
+                    <div key={`empty-${idx}`} className="min-h-[68px] sm:min-h-[84px] rounded-xl bg-slate-50/50" />
+                  ))}
+
+                  {monthlySummary.days.map((dayRec) => {
+                    const isSelected = selectedCalendarDay === dayRec.day;
+                    const cellStyle =
+                      dayRec.status === 'completed'
+                        ? 'bg-emerald-50/90 border-emerald-300 hover:border-emerald-500'
+                        : dayRec.status === 'in_school'
+                        ? 'bg-amber-50/90 border-amber-300 hover:border-amber-500'
+                        : dayRec.status === 'weekend'
+                        ? 'bg-rose-50/60 border-rose-200/70 hover:border-rose-300'
+                        : dayRec.status === 'future'
+                        ? 'bg-slate-50/50 border-slate-100 text-slate-400'
+                        : 'bg-white border-slate-200/80 hover:border-slate-300';
+
+                    return (
+                      <button
+                        key={dayRec.dateIso}
+                        type="button"
+                        onClick={() => setSelectedCalendarDay(dayRec.day)}
+                        className={`min-h-[68px] sm:min-h-[84px] p-1.5 sm:p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${cellStyle} ${
+                          isSelected ? 'ring-2 ring-emerald-600 ring-offset-1 shadow-xs' : ''
+                        } ${dayRec.isToday ? 'border-2 border-emerald-600' : ''}`}
+                      >
+                        <div className="flex items-center justify-between gap-1 w-full">
+                          <span
+                            className={`text-xs sm:text-sm font-black leading-none ${
+                              dayRec.isToday
+                                ? 'bg-emerald-700 text-white px-1.5 py-0.5 rounded-md'
+                                : dayRec.isFriday
+                                ? 'text-rose-700'
+                                : dayRec.isFuture
+                                ? 'text-slate-400'
+                                : 'text-slate-800'
+                            }`}
+                          >
+                            {toBengaliNumber(dayRec.day)}
+                          </span>
+                          {dayRec.status === 'completed' && (
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+                          )}
+                          {dayRec.status === 'in_school' && (
+                            <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
+                          )}
+                        </div>
+
+                        <div className="space-y-0.5 w-full overflow-hidden">
+                          {dayRec.checkInTimeBn ? (
+                            <div className="text-[9px] sm:text-[10px] font-bold text-emerald-800 bg-white/80 px-1 py-0.5 rounded truncate border border-emerald-200/60">
+                              ↓ {dayRec.checkInTimeBn}
+                            </div>
+                          ) : null}
+                          {dayRec.checkOutTimeBn ? (
+                            <div className="text-[9px] sm:text-[10px] font-bold text-teal-800 bg-white/80 px-1 py-0.5 rounded truncate border border-teal-200/60">
+                              ↑ {dayRec.checkOutTimeBn}
+                            </div>
+                          ) : dayRec.checkInTimeBn ? (
+                            <div className="text-[9px] font-bold text-amber-700 truncate">
+                              {dayRec.isToday ? 'ক্লাসে আছে' : 'প্রস্থান নেই'}
+                            </div>
+                          ) : dayRec.isFriday ? (
+                            <div className="text-[9px] sm:text-[10px] font-bold text-rose-500">ছুটি</div>
+                          ) : !dayRec.isFuture ? (
+                            <div className="text-[9px] text-slate-400">—</div>
+                          ) : null}
+                        </div>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Selected Calendar Day Detail Card */}
+                {selectedDayRecord && (
+                  <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50/80 via-white to-teal-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-black text-slate-900">
+                          📅 {selectedDayRecord.dateBn} ({selectedDayRecord.weekdayBn})
+                        </span>
+                        <span
+                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                            selectedDayRecord.status === 'completed'
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : selectedDayRecord.status === 'in_school'
+                              ? 'bg-amber-100 text-amber-800'
+                              : selectedDayRecord.status === 'weekend'
+                              ? 'bg-rose-100 text-rose-700'
+                              : 'bg-slate-100 text-slate-600'
+                          }`}
+                        >
+                          {selectedDayRecord.statusLabelBn}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-slate-600">
+                        ডিভাইস: {selectedDayRecord.deviceNameBn} · গেট কোড:{' '}
+                        <span className="font-mono font-bold">{selectedDayRecord.gateCode}</span>
+                      </p>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-2 text-xs">
+                      <div className="px-3 py-1.5 rounded-xl bg-white border border-emerald-200">
+                        <span className="text-[10px] font-bold text-emerald-700 block">প্রবেশ সময় (In-Time)</span>
+                        <span className="font-mono font-black text-slate-900">
+                          {selectedDayRecord.checkInTimeBn || 'রেকর্ড নেই'}
+                        </span>
+                      </div>
+                      <div className="px-3 py-1.5 rounded-xl bg-white border border-teal-200">
+                        <span className="text-[10px] font-bold text-teal-700 block">প্রস্থান সময় (Out-Time)</span>
+                        <span className="font-mono font-black text-slate-900">
+                          {selectedDayRecord.checkOutTimeBn || 'রেকর্ড নেই'}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedCalendarDay(null)}
+                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
+                        title="বন্ধ করুন"
+                      >
+                        <X className="w-4 h-4" />
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Monthly Recorded Days — Desktop Table View */}
+            {monthlySummary && monthlySummary.recordedDays.length > 0 ? (
+              <>
+                <div className="hidden md:block overflow-x-auto">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50/80 text-[11px] uppercase tracking-wider text-slate-500 border-b border-slate-200">
+                        <th className="py-3 px-4 font-bold">তারিখ ও বার</th>
+                        <th className="py-3 px-4 font-bold text-emerald-800">
+                          <div className="flex items-center gap-1.5">
+                            <LogIn className="w-3.5 h-3.5 text-emerald-600" />
+                            <span>স্কুলে প্রবেশের সময় (In-Time)</span>
+                          </div>
+                        </th>
+                        <th className="py-3 px-4 font-bold text-teal-800">
+                          <div className="flex items-center gap-1.5">
+                            <LogOut className="w-3.5 h-3.5 text-teal-600" />
+                            <span>স্কুল থেকে প্রস্থান সময় (Out-Time)</span>
+                          </div>
+                        </th>
+                        <th className="py-3 px-4 font-bold">গ্রহণকারী অভিভাবক</th>
+                        <th className="py-3 px-4 font-bold">গেট পাস কোড ও সোর্স</th>
+                        <th className="py-3 px-4 font-bold text-center">স্ট্যাটাস</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100 text-xs text-slate-700">
+                      {monthlySummary.recordedDays.map((rec) => (
+                        <tr
+                          key={rec.dateIso}
+                          onClick={() => setSelectedCalendarDay(rec.day)}
+                          className={`hover:bg-slate-50/60 transition-colors cursor-pointer ${
+                            rec.isToday ? 'bg-emerald-50/30 font-medium' : ''
+                          } ${selectedCalendarDay === rec.day ? 'bg-emerald-50/70' : ''}`}
+                        >
+                          <td className="py-3.5 px-4">
+                            <div className="flex items-center gap-2">
+                              <Calendar className="w-4 h-4 text-slate-400 shrink-0" />
+                              <div>
+                                <span className="font-bold text-slate-900 block">{rec.dateBn}</span>
+                                <span className="text-[11px] text-slate-500">{rec.weekdayBn}</span>
+                              </div>
+                            </div>
+                          </td>
+
+                          <td className="py-3.5 px-4">
+                            {rec.checkInTimeBn ? (
+                              <div className="flex items-center gap-2">
+                                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 font-bold font-mono text-xs">
+                                  <LogIn className="w-3 h-3 text-emerald-600" />
+                                  <span>{rec.checkInTimeBn}</span>
+                                </span>
+                                <span className={`text-[11px] ${rec.isLate ? 'text-amber-700 font-bold' : 'text-slate-500'}`}>
+                                  ({rec.isLate ? 'বিলম্বিত' : 'সময়মতো'})
+                                </span>
+                              </div>
+                            ) : (
+                              <span className="text-slate-400 italic">পাঞ্চ নেই</span>
+                            )}
+                          </td>
+
+                          <td className="py-3.5 px-4">
+                            <span
+                              className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-lg font-bold text-xs ${
+                                rec.checkOutTimeBn
+                                  ? 'bg-teal-100 text-teal-800 font-mono'
+                                  : 'bg-amber-100 text-amber-800'
+                              }`}
+                            >
+                              <LogOut className="w-3 h-3" />
+                              <span>
+                                {rec.checkOutTimeBn || (rec.isToday ? 'শ্রেণিকক্ষে অবস্থানরত' : 'প্রস্থান অলিখিত')}
+                              </span>
+                            </span>
+                          </td>
+
+                          <td className="py-3.5 px-4">
+                            {rec.checkOutTimeBn ? (
+                              <div>
+                                <span className="font-bold text-slate-900">{rec.guardianNameBn}</span>
+                                <span className="text-slate-500 text-[11px] ml-1">({rec.relationBn})</span>
+                              </div>
+                            ) : (
+                              <span className="text-slate-400 italic">এখনও নেওয়া হয়নি</span>
+                            )}
+                          </td>
+
+                          <td className="py-3.5 px-4">
+                            <div>
+                              <span className="font-mono font-bold text-[11px] bg-slate-100 text-slate-700 px-2 py-0.5 rounded">
+                                {rec.gateCode}
+                              </span>
+                              <span className="text-[11px] text-slate-500 block mt-0.5">{rec.gateOfficerNameBn}</span>
+                            </div>
+                          </td>
+
+                          <td className="py-3.5 px-4 text-center">
+                            {rec.status === 'completed' ? (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-100/80 px-2.5 py-1 rounded-full">
+                                <CheckCircle2 className="w-3.5 h-3.5" />
+                                <span>প্রস্থান সম্পন্ন ✓</span>
+                              </span>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-800 bg-amber-100 px-2.5 py-1 rounded-full">
+                                <Clock className="w-3.5 h-3.5" />
+                                <span>{rec.isToday ? 'শ্রেণিকক্ষে আছে' : 'প্রবেশ রেকর্ড'}</span>
+                              </span>
+                            )}
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+
+                {/* Mobile Card List View */}
+                <div className="block md:hidden divide-y divide-slate-100 p-4 space-y-3">
+                  {monthlySummary.recordedDays.map((rec) => (
+                    <div
+                      key={rec.dateIso}
+                      className={`p-3.5 rounded-xl border ${
+                        rec.isToday ? 'bg-emerald-50/40 border-emerald-300' : 'bg-slate-50/50 border-slate-200'
+                      } space-y-2.5`}
+                    >
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <span className="font-bold text-slate-900 text-xs block">{rec.dateBn}</span>
+                          <span className="text-[10px] text-slate-500">{rec.weekdayBn}</span>
+                        </div>
+                        {rec.status === 'completed' ? (
+                          <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                            ✓ প্রস্থান সম্পন্ন
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-medium text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">
+                            {rec.isToday ? 'শ্রেণিকক্ষে আছে' : 'প্রবেশ রেকর্ড'}
+                          </span>
+                        )}
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-2 text-xs pt-1">
+                        <div className="bg-white p-2 rounded-lg border border-slate-200/60">
+                          <span className="text-[10px] font-bold text-emerald-700 block mb-0.5">
+                            প্রবেশ সময় (In-Time):
+                          </span>
+                          <span className="font-mono font-bold text-slate-900">
+                            {rec.checkInTimeBn || 'রেকর্ড নেই'}
+                          </span>
+                        </div>
+
+                        <div className="bg-white p-2 rounded-lg border border-slate-200/60">
+                          <span className="text-[10px] font-bold text-teal-700 block mb-0.5">
+                            প্রস্থান সময় (Out-Time):
+                          </span>
+                          <span className="font-bold text-slate-900 truncate block">
+                            {rec.checkOutTimeBn || (rec.isToday ? 'শ্রেণিকক্ষে আছে' : 'অলিখিত')}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="text-[11px] text-slate-600 flex items-center justify-between pt-1">
+                        <span>গ্রহণকারী: {rec.guardianNameBn} ({rec.relationBn})</span>
+                        <span className="font-mono text-[10px] bg-slate-200 text-slate-700 px-1.5 py-0.5 rounded">
+                          {rec.gateCode}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="p-8 text-center space-y-3 bg-slate-50/40">
+                <div className="w-12 h-12 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center mx-auto">
+                  <Calendar className="w-6 h-6" />
+                </div>
+                <div>
+                  <h4 className="text-sm font-black text-slate-800">
+                    {monthlySummary?.monthLabelBn} মাসে এখনো কোনো বায়োমেট্রিক প্রবেশ/প্রস্থান রেকর্ড নেই
+                  </h4>
+                  <p className="text-xs text-slate-500 mt-1">
+                    বায়োমেট্রিক মেশিনে পাঞ্চ হলে স্বয়ংক্রিয়ভাবে ডাটাবেজে সিঙ্ক হয়ে এই মাসের ক্যালেন্ডারে যুক্ত হয়ে যাবে।
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleSyncBiometricMonthlyArchive}
+                  disabled={isSyncingBiometric}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold cursor-pointer transition"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${isSyncingBiometric ? 'animate-spin' : ''}`} />
+                  <span>এখনই বায়োমেট্রিক ডাটাবেজ সিঙ্ক করুন</span>
+                </button>
+              </div>
+            )}
           </div>
 
           {/* 2 Columns: Gate Pass QR Card & Authorized Guardians */}

@@ -10,6 +10,11 @@ import { toBengaliNumber } from './schoolLogic';
 import { SCHOOL_TEACHERS, INITIAL_STAFF_ATTENDANCE } from '../data/mockData';
 import { cloudSaveAttendance, cloudSaveStaffAttendance, cloudSaveBiometricLogs } from '../lib/schoolCloudSync';
 import {
+  buildMonthlyArchiveFromBiometricLogs,
+  getStoredMonthlyGateArchive,
+  saveMonthlyGateArchive,
+} from './monthlyGateArchive';
+import {
   REAL_DEVICE_BIOMETRIC_LOGS,
   REAL_DEVICE_STUDENT_ATTENDANCE,
   REAL_DEVICE_STAFF_ATTENDANCE,
@@ -368,6 +373,11 @@ export function saveBiometricLogs(logs: BiometricPunchLog[]): void {
     const json = JSON.stringify(logs);
     safeSetItem(BIOMETRIC_LOGS_KEY, json);
     safeSetItem('ananda_biometric_punch_logs_v1', json);
+    const updatedArchive = buildMonthlyArchiveFromBiometricLogs(
+      logs,
+      getStoredMonthlyGateArchive()
+    );
+    saveMonthlyGateArchive(updatedArchive);
     if (typeof window !== 'undefined') {
       window.dispatchEvent(new CustomEvent('ananda-biometric-logs-updated', { detail: { logs } }));
       window.dispatchEvent(new CustomEvent('ananda_biometric_synced', { detail: { timestamp: Date.now() } }));
