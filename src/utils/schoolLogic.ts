@@ -914,14 +914,20 @@ export function getDeletedPortalAccountIds(): string[] {
 }
 
 export function upsertPortalAccount(account: PortalAccount): void {
+  // Strip any stale server-side passwordHash whenever a fresh passwordHint is saved
+  const normalizedAccount: PortalAccount = { ...account };
+  if (normalizedAccount.passwordHint && normalizedAccount.passwordHint.trim().length > 0) {
+    delete (normalizedAccount as PortalAccount & { passwordHash?: string }).passwordHash;
+  }
+
   memoryCustomAccounts = [
     ...memoryCustomAccounts.filter(
       (a) =>
-        a.id !== account.id &&
-        !(account.studentId && a.studentId === account.studentId) &&
-        !(account.directorId && a.directorId === account.directorId)
+        a.id !== normalizedAccount.id &&
+        !(normalizedAccount.studentId && a.studentId === normalizedAccount.studentId) &&
+        !(normalizedAccount.directorId && a.directorId === normalizedAccount.directorId)
     ),
-    account,
+    normalizedAccount,
   ];
 
   if (typeof window === 'undefined') return;
@@ -930,11 +936,11 @@ export function upsertPortalAccount(account: PortalAccount): void {
     const list: PortalAccount[] = raw ? JSON.parse(raw) : [];
     const filtered = list.filter(
       (a) =>
-        a.id !== account.id &&
-        !(account.studentId && a.studentId === account.studentId) &&
-        !(account.directorId && a.directorId === account.directorId)
+        a.id !== normalizedAccount.id &&
+        !(normalizedAccount.studentId && a.studentId === normalizedAccount.studentId) &&
+        !(normalizedAccount.directorId && a.directorId === normalizedAccount.directorId)
     );
-    const updated = [...filtered, account];
+    const updated = [...filtered, normalizedAccount];
     localStorage.setItem(PORTAL_ACCOUNTS_STORAGE_KEY, JSON.stringify(updated));
     window.dispatchEvent(new CustomEvent('ananda-portal-accounts-updated', { detail: { accounts: updated } }));
   } catch {}

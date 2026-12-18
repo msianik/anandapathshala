@@ -37,12 +37,58 @@ interface StoredPortalAccount {
   directorId?: string;
   studentId?: string;
   className?: string;
+  assignedClass?: string;
+  rollNo?: string;
   isAccessDisabled?: boolean;
   [key: string]: unknown;
 }
 
+interface StoredStudentRecord {
+  id?: string;
+  rollNo?: string;
+  nameBn?: string;
+  nameEn?: string;
+  className?: string;
+  emergencyPhone?: string;
+  email?: string;
+  username?: string;
+  password?: string;
+  photoUrl?: string;
+  portalRole?: string;
+}
+
+interface StoredTeacherRecord {
+  id?: string;
+  nameBn?: string;
+  nameEn?: string;
+  designationBn?: string;
+  departmentBn?: string;
+  staffCategory?: string;
+  phone?: string;
+  email?: string;
+  username?: string;
+  password?: string;
+  photoUrl?: string;
+  portalRole?: string;
+  assignedClass?: string;
+}
+
+interface StoredDirectorRecord {
+  id?: string;
+  nameBn?: string;
+  nameEn?: string;
+  roleBn?: string;
+  phone?: string;
+  email?: string;
+  username?: string;
+  password?: string;
+  photoUrl?: string;
+  portalRole?: string;
+}
+
 const DEFAULT_DATABASE_ID =
   'ai-studio-kindergartenscho-9ee82096-0aea-4672-a0ef-ed73933e59d3';
+const DEFAULT_PORTAL_PASSWORD = process.env.DEFAULT_PORTAL_PASSWORD || 'Ananda123#';
 const SUPER_ADMIN_EMAIL = 'msianik.bd@gmail.com';
 const ADMIN_ROLES = new Set(['super_admin', 'admin', 'principal', 'director']);
 
@@ -162,14 +208,34 @@ function timingSafeStringEqual(a: string, b: string): boolean {
   return crypto.timingSafeEqual(bufA, bufB);
 }
 
+const BN_TO_EN_DIGITS: Record<string, string> = {
+  '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4',
+  '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9',
+};
+
+function convertBnDigits(input: string): string {
+  return input.replace(/[০-৯]/g, (d) => BN_TO_EN_DIGITS[d] ?? d);
+}
+
+function normalizeIdentifier(input: string): string {
+  return convertBnDigits(input).trim().toLowerCase();
+}
+
 function normalizePhone(input: string): string {
-  const bnToEn: Record<string, string> = {
-    '০': '0', '১': '1', '২': '2', '৩': '3', '৪': '4',
-    '৫': '5', '৬': '6', '৭': '7', '৮': '8', '৯': '9',
-  };
-  return input
-    .replace(/[০-৯]/g, (d) => bnToEn[d] ?? d)
-    .replace(/[^\d]/g, '');
+  const digits = convertBnDigits(input).replace(/[^\d]/g, '');
+  if (digits.length === 13 && digits.startsWith('880')) {
+    return `0${digits.slice(3)}`;
+  }
+  if (digits.length === 10 && digits.startsWith('1')) {
+    return `0${digits}`;
+  }
+  return digits;
+}
+
+function resolveEffectivePassword(raw?: string): string {
+  const cleaned = (raw || '').trim();
+  if (!cleaned || cleaned === '123456') return DEFAULT_PORTAL_PASSWORD;
+  return cleaned;
 }
 
 function sanitizeAccountForClient(acc: StoredPortalAccount): Omit<StoredPortalAccount, 'passwordHint' | 'passwordHash'> {
@@ -227,11 +293,167 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
   const adminDb = getFirestore(adminApp, databaseId);
 
   try {
-    const accountsRef = adminDb.collection('portal_data').doc('portal_accounts');
-    const accountsSnap = await accountsRef.get();
-    const accounts: StoredPortalAccount[] = accountsSnap.exists && Array.isArray(accountsSnap.data()?.items)
-      ? (accountsSnap.data()?.items as StoredPortalAccount[])
-      : [];
+    const portalCollection = adminDb.collection('portal_data');
+    const accountsRef = portalCollection.doc('portal_accounts');
+    const [accountsSnap, studentsSnap, teachersSnap, directorsSnap] = await Promise.all([
+      accountsRef.get(),
+      portalCollection.doc('students').get(),
+      portalCollection.doc('teachers').get(),
+      portalCollection.doc('directors').get(),
+    ]);
+
+    const rawPortalAccounts: StoredPortalAccount[] =
+      accountsSnap.exists && Array.isArray(accountsSnap.data()?.items)
+        ? (accountsSnap.data()?.items as StoredPortalAccount[])
+        : [];
+
+    const accounts: StoredPortalAccount[] = rawPortalAccounts.map((a) => ({ ...a }));
+    const rawIndexById = new Map<string, number>();
+    rawPortalAccounts.forEach((a, idx) => {
+      if (a.id) rawIndexById.set(a.id, idx);
+    });
+
+    // Merge Student accounts from portal_data/students so every student can log in
+    // even if their account was not manually edited in portal_accounts
+    const students: StoredStudentRecord[] =
+      studentsSnap.exists && Array.isArray(studentsSnap.data()?.items)
+        ? (studentsSnap.data()?.items as StoredStudentRecord[])
+        : [];
+
+    for (const std of students) {
+      if (!std || !std.id) continue;
+      const normRoll = convertBnDigits(String(std.rollNo || '01')).replace(/[^a-zA-Z0-9]/g, '');
+      const username =
+        (std.username || '').trim() ||
+        (std.id === 'std-1' ? 'parent' : `std${normRoll || std.id.replace('std-', '')}`);
+      const accId = std.id === 'std-1' ? 'acc-parent' : `acc-std-${std.id}`;
+      const cleanPhone = normalizePhone(String(std.emergencyPhone || ''));
+      const effectivePass = resolveEffectivePassword(std.password);
+
+      const existing = accounts.find(
+        (a) => a.id === accId || (a.studentId && a.studentId === std.id)
+      );
+
+      if (existing) {
+        if (!existing.rollNo && std.rollNo) existing.rollNo = String(std.rollNo);
+        if (!existing.phone && cleanPhone) existing.phone = cleanPhone;
+        if (!existing.username && username) existing.username = username;
+        if (!existing.className && std.className) existing.className = std.className;
+        if (!existing.assignedClass && std.className) existing.assignedClass = std.className;
+        if (!existing.passwordHash && !(existing.passwordHint || '').trim()) {
+          existing.passwordHint = effectivePass;
+        }
+      } else {
+        const studentNum = std.id.replace('std-zk-', '');
+        const fallbackPhoto =
+          studentNum && studentNum !== std.id
+            ? `/assets/students/${studentNum}.jpg`
+            : '/assets/biddalay/student_hasin.jpg';
+        accounts.push({
+          id: accId,
+          nameBn: std.nameBn || username,
+          nameEn: std.nameEn || std.nameBn || username,
+          role: std.portalRole || 'parent',
+          roleTitleBn: 'student',
+          portalNameBn: 'শিক্ষার্থী ও অভিভাবক পোর্টাল',
+          email: std.email || `${username}@anandapathshala.edu.bd`,
+          phone: cleanPhone,
+          username,
+          passwordHint: effectivePass,
+          avatarUrl: std.photoUrl || fallbackPhoto,
+          studentId: std.id,
+          className: std.className,
+          assignedClass: std.className,
+          rollNo: std.rollNo ? String(std.rollNo) : undefined,
+        });
+      }
+    }
+
+    // Merge Teacher accounts from portal_data/teachers if not already present
+    const teachers: StoredTeacherRecord[] =
+      teachersSnap.exists && Array.isArray(teachersSnap.data()?.items)
+        ? (teachersSnap.data()?.items as StoredTeacherRecord[])
+        : [];
+
+    for (const tch of teachers) {
+      if (!tch || !tch.id) continue;
+      const role =
+        tch.portalRole ||
+        ((tch.designationBn || '').includes('প্রিন্সিপাল')
+          ? 'principal'
+          : tch.staffCategory === 'support_staff' ||
+            (tch.designationBn || '').includes('সিকিউরিটি') ||
+            (tch.designationBn || '').includes('স্টাফ')
+          ? 'gate_security'
+          : 'teacher');
+      const username =
+        (tch.username || '').trim() ||
+        (role === 'principal'
+          ? 'principal'
+          : (tch.nameEn || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 10) || `tch_${tch.id}`);
+      const accId = `acc-tch-${tch.id}`;
+      const existing = accounts.find(
+        (a) => a.id === accId || normalizeIdentifier(a.username || '') === normalizeIdentifier(username)
+      );
+      if (existing) {
+        if (!existing.passwordHash && !(existing.passwordHint || '').trim()) {
+          existing.passwordHint = resolveEffectivePassword(tch.password);
+        }
+      } else {
+        accounts.push({
+          id: accId,
+          nameBn: tch.nameBn || username,
+          nameEn: tch.nameEn || tch.nameBn || username,
+          role,
+          roleTitleBn: `${tch.designationBn || 'শিক্ষক'}${tch.departmentBn ? ` (${tch.departmentBn})` : ''}`,
+          portalNameBn: role === 'principal' ? 'প্রধান শিক্ষক পোর্টাল' : 'শিক্ষক পোর্টাল',
+          email: tch.email || `${username}@anandapathshala.edu.bd`,
+          phone: normalizePhone(String(tch.phone || '')),
+          username,
+          passwordHint: resolveEffectivePassword(tch.password),
+          avatarUrl: tch.photoUrl || '/assets/fb/logo.jpg',
+          assignedClass: tch.assignedClass || 'Nursery',
+        });
+      }
+    }
+
+    // Merge Director accounts from portal_data/directors if not already present
+    const directors: StoredDirectorRecord[] =
+      directorsSnap.exists && Array.isArray(directorsSnap.data()?.items)
+        ? (directorsSnap.data()?.items as StoredDirectorRecord[])
+        : [];
+
+    for (const dir of directors) {
+      if (!dir || !dir.id) continue;
+      const username = (dir.username || '').trim() || `dir_${dir.id}`;
+      const accId = `acc-dir-${dir.id}`;
+      const existing = accounts.find(
+        (a) =>
+          a.id === accId ||
+          (a.directorId && a.directorId === dir.id) ||
+          normalizeIdentifier(a.username || '') === normalizeIdentifier(username)
+      );
+      if (existing) {
+        if (!existing.passwordHash && !(existing.passwordHint || '').trim()) {
+          existing.passwordHint = resolveEffectivePassword(dir.password);
+        }
+      } else {
+        accounts.push({
+          id: accId,
+          nameBn: dir.nameBn || username,
+          nameEn: dir.nameEn || dir.nameBn || username,
+          role: dir.portalRole || 'director',
+          roleTitleBn: dir.roleBn || 'পরিচালক',
+          portalNameBn: 'পরিচালনা পর্ষদ পোর্টাল',
+          email: dir.email || `${username}@anandapathshala.edu.bd`,
+          phone: normalizePhone(String(dir.phone || '')),
+          username,
+          passwordHint: resolveEffectivePassword(dir.password),
+          avatarUrl: dir.photoUrl || '/assets/fb/logo.jpg',
+          directorId: dir.id,
+        });
+      }
+    }
 
     // Mode 1: Google Sign-In Verification & Custom Claims Sync
     if (body.mode === 'google' || body.idToken) {
@@ -321,14 +543,20 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
       return;
     }
 
-    const idLower = identifier.toLowerCase();
+    const idLower = normalizeIdentifier(identifier);
     const idPhone = normalizePhone(identifier);
 
     const matchedIndex = accounts.findIndex((acc) => {
-      if ((acc.username || '').trim().toLowerCase() === idLower) return true;
-      if ((acc.email || '').trim().toLowerCase() === idLower) return true;
+      if (normalizeIdentifier(acc.username || '') === idLower) return true;
+      const accEmail = (acc.email || '').trim().toLowerCase();
+      if (accEmail && accEmail === idLower) return true;
+      if (accEmail.includes('@') && accEmail.split('@')[0].trim() === idLower) return true;
       if (idPhone.length >= 6 && normalizePhone(acc.phone || '') === idPhone) return true;
       if (acc.id === identifier) return true;
+      if (acc.rollNo) {
+        const normRoll = convertBnDigits(String(acc.rollNo)).replace(/[^a-zA-Z0-9]/g, '').toLowerCase();
+        if (normRoll && (normRoll === idLower || `std${normRoll}` === idLower)) return true;
+      }
       return false;
     });
 
@@ -353,13 +581,15 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     let passwordValid = false;
     let needsHashUpgrade = false;
 
-    if (matched.passwordHash && matched.passwordHash.startsWith('scrypt$')) {
+    const rawHint = (matched.passwordHint || '').trim();
+    const effectiveHint = rawHint === '123456' ? DEFAULT_PORTAL_PASSWORD : rawHint;
+
+    // Check explicit passwordHint first so admin password resets always take effect
+    if (effectiveHint.length > 0 && timingSafeStringEqual(password, effectiveHint)) {
+      passwordValid = true;
+      needsHashUpgrade = true;
+    } else if (matched.passwordHash && matched.passwordHash.startsWith('scrypt$')) {
       passwordValid = verifyPasswordHash(password, matched.passwordHash);
-    } else if (matched.passwordHint && matched.passwordHint.length > 0) {
-      passwordValid = timingSafeStringEqual(password, matched.passwordHint);
-      if (passwordValid) {
-        needsHashUpgrade = true;
-      }
     }
 
     if (!passwordValid) {
@@ -374,11 +604,13 @@ export default async function handler(req: VercelReq, res: VercelRes): Promise<v
     clearAttempts(rateKey);
 
     // Opportunistically migrate legacy plaintext passwordHint to salted scrypt hash
-    if (needsHashUpgrade) {
+    // for accounts persisted in portal_data/portal_accounts
+    const rawIdx = rawIndexById.get(matched.id);
+    if (needsHashUpgrade && rawIdx !== undefined) {
       try {
-        const updatedAccounts = [...accounts];
-        const { passwordHint: _removed, ...rest } = matched;
-        updatedAccounts[matchedIndex] = {
+        const updatedAccounts = [...rawPortalAccounts];
+        const { passwordHint: _removed, ...rest } = updatedAccounts[rawIdx];
+        updatedAccounts[rawIdx] = {
           ...rest,
           passwordHash: hashPasswordScrypt(password),
         };
