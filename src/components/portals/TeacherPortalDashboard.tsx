@@ -94,6 +94,12 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
+import {
+  StudentPortalThemeId,
+  getStoredTeacherPortalTheme,
+  getPortalThemeInfo,
+  TEACHER_PORTAL_THEME_CHANGE_EVENT,
+} from '../../utils/studentPortalTheme';
 
 interface TeacherPortalDashboardProps {
   account: PortalAccount;
@@ -122,6 +128,43 @@ export const TeacherPortalDashboard: React.FC<TeacherPortalDashboardProps> = ({
     (account.assignedClass as SchoolClass) || 'Nursery';
 
   const [liveFacultyList, setLiveFacultyList] = useState<TeacherMember[]>(() => getStoredStaffMembers());
+  const [portalTheme, setPortalTheme] = useState<StudentPortalThemeId>(() =>
+    getStoredTeacherPortalTheme()
+  );
+
+  useEffect(() => {
+    const handleTeacherThemeSync = (e: Event) => {
+      const next = (e as CustomEvent)?.detail?.theme || getStoredTeacherPortalTheme();
+      setPortalTheme(next);
+    };
+    window.addEventListener(TEACHER_PORTAL_THEME_CHANGE_EVENT, handleTeacherThemeSync);
+    window.addEventListener('storage', handleTeacherThemeSync);
+    return () => {
+      window.removeEventListener(TEACHER_PORTAL_THEME_CHANGE_EVENT, handleTeacherThemeSync);
+      window.removeEventListener('storage', handleTeacherThemeSync);
+    };
+  }, []);
+
+  const teacherHeroThemeClass: Record<StudentPortalThemeId, string> = {
+    classic:
+      'bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white border border-indigo-800/60 shadow-lg',
+    bento:
+      'bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-900 text-white border border-emerald-500/30 shadow-md',
+    'smart-app':
+      'bg-gradient-to-br from-emerald-600 via-teal-600 to-emerald-800 text-white border border-teal-300/40 shadow-lg',
+    'elegant-split':
+      'bg-gradient-to-br from-emerald-950 via-emerald-900 to-amber-800 text-white border-2 border-amber-400/50 shadow-xl',
+    playful:
+      'bg-gradient-to-br from-[#58CC02] via-[#1CB0F6] to-[#0284c7] text-white border-2 border-b-4 border-sky-200 shadow-lg',
+    apple:
+      'bg-gradient-to-br from-zinc-950 via-neutral-900 to-zinc-800 text-white border border-zinc-700/80 shadow-sm',
+    'dark-glass':
+      'bg-slate-900/75 backdrop-blur-xl text-white border border-emerald-400/30 shadow-[0_0_40px_-10px_rgba(16,185,129,0.35)]',
+    illustrated:
+      'bg-gradient-to-br from-rose-500 via-amber-500 to-emerald-600 text-white border-2 border-amber-200/70 shadow-lg',
+  };
+
+  const activeThemeInfo = getPortalThemeInfo(portalTheme);
 
   useEffect(() => {
     const handleSync = () => setLiveFacultyList(getStoredStaffMembers());
@@ -211,8 +254,10 @@ export const TeacherPortalDashboard: React.FC<TeacherPortalDashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Dedicated Teacher Classroom Banner (Indigo-Violet Academic Theme) */}
-      <div className="rounded-3xl bg-gradient-to-br from-indigo-950 via-slate-900 to-indigo-900 text-white p-5 sm:p-7 shadow-lg border border-indigo-800/60 space-y-5">
+      {/* Dedicated Teacher Classroom Banner (Theme-Aware across all 8 Portal Themes) */}
+      <div
+        className={`rounded-3xl p-5 sm:p-7 space-y-5 transition-all duration-300 ${teacherHeroThemeClass[portalTheme]}`}
+      >
         {/* Top Row: Teacher Profile Header (Clean, Responsive, No Horizontal Squeeze) */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-white/15">
           <div className="flex items-center gap-3.5 sm:gap-4.5 min-w-0">
@@ -239,6 +284,12 @@ export const TeacherPortalDashboard: React.FC<TeacherPortalDashboardProps> = ({
                   <CheckCircle2 className="w-3 h-3" />
                   <span>সক্রিয় শিক্ষাবর্ষ ২০২৬</span>
                 </span>
+                {portalTheme !== 'classic' && (
+                  <span className="inline-flex items-center gap-1 bg-white/15 text-white border border-white/25 px-2.5 py-0.5 rounded-full text-[11px] font-bold">
+                    <span>{activeThemeInfo.emoji}</span>
+                    <span>{activeThemeInfo.shortNameBn}</span>
+                  </span>
+                )}
               </div>
 
               <h2 className="text-xl sm:text-2xl lg:text-3xl font-black tracking-tight text-white truncate">

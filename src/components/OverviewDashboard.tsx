@@ -92,6 +92,12 @@ import { AddEditNoticeModal } from './dashboard/AddEditNoticeModal';
 import { BoardOfDirectorsSection } from './dashboard/BoardOfDirectorsSection';
 import { AchievementsSection } from './dashboard/AchievementsSection';
 import { FacebookGallerySection } from './dashboard/FacebookGallerySection';
+import {
+  StudentPortalThemeId,
+  getStoredAdminPortalTheme,
+  getPortalThemeInfo,
+  ADMIN_PORTAL_THEME_CHANGE_EVENT,
+} from '../utils/studentPortalTheme';
 
 interface OverviewDashboardProps {
   students: Student[];
@@ -142,6 +148,44 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
   const attendanceStats = calculateAttendanceStats(attendanceRecords);
   const pickedUpCount = students.filter((s) => s.currentStatus === 'picked_up').length;
   const inClassCount = students.filter((s) => s.currentStatus === 'in_class').length;
+
+  const [portalTheme, setPortalTheme] = useState<StudentPortalThemeId>(() =>
+    getStoredAdminPortalTheme()
+  );
+
+  useEffect(() => {
+    const handleAdminThemeSync = (e: Event) => {
+      const next = (e as CustomEvent)?.detail?.theme || getStoredAdminPortalTheme();
+      setPortalTheme(next);
+    };
+    window.addEventListener(ADMIN_PORTAL_THEME_CHANGE_EVENT, handleAdminThemeSync);
+    window.addEventListener('storage', handleAdminThemeSync);
+    return () => {
+      window.removeEventListener(ADMIN_PORTAL_THEME_CHANGE_EVENT, handleAdminThemeSync);
+      window.removeEventListener('storage', handleAdminThemeSync);
+    };
+  }, []);
+
+  const adminHeroThemeClass: Record<StudentPortalThemeId, string> = {
+    classic:
+      'bg-gradient-to-r from-emerald-800 via-teal-800 to-amber-700 text-white shadow-sm',
+    bento:
+      'bg-gradient-to-r from-slate-900 via-slate-800 to-emerald-900 text-white border border-emerald-500/30 shadow-md',
+    'smart-app':
+      'bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-800 text-white border border-teal-300/40 shadow-lg',
+    'elegant-split':
+      'bg-gradient-to-r from-emerald-950 via-emerald-900 to-amber-700 text-white border-2 border-amber-400/50 shadow-xl',
+    playful:
+      'bg-gradient-to-r from-[#58CC02] via-[#1CB0F6] to-[#0284c7] text-white border-2 border-b-4 border-sky-200 shadow-lg',
+    apple:
+      'bg-gradient-to-r from-zinc-950 via-neutral-900 to-zinc-800 text-white border border-zinc-700/80 shadow-sm',
+    'dark-glass':
+      'bg-slate-900/75 backdrop-blur-xl text-white border border-emerald-400/30 shadow-[0_0_40px_-10px_rgba(16,185,129,0.35)]',
+    illustrated:
+      'bg-gradient-to-r from-rose-500 via-amber-500 to-emerald-600 text-white border-2 border-amber-200/70 shadow-lg',
+  };
+
+  const activeThemeInfo = getPortalThemeInfo(portalTheme);
 
   // Media Manager & Lightbox State
   const [showMediaManager, setShowMediaManager] = useState(false);
@@ -925,8 +969,10 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
 
   return (
     <div className="space-y-6">
-      {/* Welcome Banner with Cover & Logo */}
-      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-emerald-800 via-teal-800 to-amber-700 text-white shadow-sm print:hidden">
+      {/* Welcome Banner with Cover & Logo (Theme-Aware across all 8 Portal Themes) */}
+      <div
+        className={`relative overflow-hidden rounded-3xl transition-all duration-300 print:hidden ${adminHeroThemeClass[portalTheme]}`}
+      >
         <div className="absolute inset-0 opacity-20 pointer-events-none">
           <img
             src={schoolProfile.coverUrl}
@@ -953,6 +999,12 @@ export const OverviewDashboard: React.FC<OverviewDashboardProps> = ({
                   <Sparkles className="w-3.5 h-3.5 text-amber-200" />
                   <span>{schoolProfile.taglineBn}</span>
                 </div>
+                {portalTheme !== 'classic' && (
+                  <div className="inline-flex items-center gap-1 bg-white/15 backdrop-blur-md px-2.5 py-0.5 rounded-full text-[11px] font-bold border border-white/25">
+                    <span>{activeThemeInfo.emoji}</span>
+                    <span>{activeThemeInfo.shortNameBn}</span>
+                  </div>
+                )}
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-black tracking-tight">

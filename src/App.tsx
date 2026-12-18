@@ -83,6 +83,12 @@ import {
   setStoredPublicWebsiteTheme,
   PUBLIC_THEME_CHANGE_EVENT,
 } from './utils/publicWebsiteTheme';
+import {
+  StudentPortalThemeId,
+  getStoredPortalThemeForRole,
+  TEACHER_PORTAL_THEME_CHANGE_EVENT,
+  ADMIN_PORTAL_THEME_CHANGE_EVENT,
+} from './utils/studentPortalTheme';
 import { ROUTINE_UPDATE_EVENT, getClassRoutines } from './utils/routineLogic';
 import { AppUpdateChecker } from './components/AppUpdateChecker';
 
@@ -302,6 +308,29 @@ export default function App({ initialOpenLogin = false }: { initialOpenLogin?: b
       }
     }
   }, [currentTab, currentRole, publicTheme]);
+
+  // Active Portal Theme for Teacher & Admin Panels
+  const [activePortalTheme, setActivePortalTheme] = useState<StudentPortalThemeId>(() =>
+    getStoredPortalThemeForRole(currentRole)
+  );
+
+  useEffect(() => {
+    setActivePortalTheme(getStoredPortalThemeForRole(currentRole));
+  }, [currentRole]);
+
+  useEffect(() => {
+    const syncPortalTheme = () => {
+      setActivePortalTheme(getStoredPortalThemeForRole(currentRole));
+    };
+    window.addEventListener(TEACHER_PORTAL_THEME_CHANGE_EVENT, syncPortalTheme);
+    window.addEventListener(ADMIN_PORTAL_THEME_CHANGE_EVENT, syncPortalTheme);
+    window.addEventListener('storage', syncPortalTheme);
+    return () => {
+      window.removeEventListener(TEACHER_PORTAL_THEME_CHANGE_EVENT, syncPortalTheme);
+      window.removeEventListener(ADMIN_PORTAL_THEME_CHANGE_EVENT, syncPortalTheme);
+      window.removeEventListener('storage', syncPortalTheme);
+    };
+  }, [currentRole]);
 
   // Dedicated App Mode detector (iOS App, Standalone PWA, /login, or ?app=ios)
   // When active, the Public Website is completely hidden and the app functions purely as a Portal
@@ -1670,7 +1699,14 @@ export default function App({ initialOpenLogin = false }: { initialOpenLogin?: b
           </>
         ) : (
           /* Authenticated Role-Specific Portal (Principal/Admin, Teacher, or Parent) */
-          <>
+          <div
+            className="min-h-screen flex flex-col transition-colors duration-300"
+            data-portal-theme={
+              currentRole !== 'parent' && activePortalTheme !== 'classic'
+                ? activePortalTheme
+                : undefined
+            }
+          >
             <TopNavigation
               currentTab={currentTab}
               onSelectTab={setCurrentTab}
@@ -2077,7 +2113,7 @@ export default function App({ initialOpenLogin = false }: { initialOpenLogin?: b
                 onNavigateTab={setCurrentTab}
               />
             </Suspense>
-          </>
+          </div>
         )}
 
         {/* Native Mobile App Bottom Navigation Bar (Portal & Theme 1 only; Theme 2/3 have their own built-in navigation) */}

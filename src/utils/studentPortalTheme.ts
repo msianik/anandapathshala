@@ -34,6 +34,15 @@ export interface StudentPortalThemeInfo {
 export const STUDENT_PORTAL_THEME_STORAGE_KEY = 'ananda_student_portal_theme_v1';
 export const STUDENT_PORTAL_THEME_CHANGE_EVENT = 'ananda_student_portal_theme_changed';
 
+export const TEACHER_PORTAL_THEME_STORAGE_KEY = 'ananda_teacher_portal_theme_v1';
+export const TEACHER_PORTAL_THEME_CHANGE_EVENT = 'ananda_teacher_portal_theme_changed';
+
+export const ADMIN_PORTAL_THEME_STORAGE_KEY = 'ananda_admin_portal_theme_v1';
+export const ADMIN_PORTAL_THEME_CHANGE_EVENT = 'ananda_admin_portal_theme_changed';
+
+export type PortalThemeScope = 'student' | 'teacher' | 'admin';
+export type PortalThemeId = StudentPortalThemeId;
+
 export const STUDENT_PORTAL_THEMES: StudentPortalThemeInfo[] = [
   {
     id: 'classic',
@@ -153,11 +162,75 @@ const VALID_THEME_IDS: StudentPortalThemeId[] = [
 ];
 
 export function getStoredStudentPortalTheme(): StudentPortalThemeId {
+  return getStoredThemeByKey(STUDENT_PORTAL_THEME_STORAGE_KEY);
+}
+
+export function setStoredStudentPortalTheme(theme: StudentPortalThemeId): void {
+  setStoredThemeByKey(
+    STUDENT_PORTAL_THEME_STORAGE_KEY,
+    STUDENT_PORTAL_THEME_CHANGE_EVENT,
+    theme
+  );
+}
+
+export function getStoredTeacherPortalTheme(): StudentPortalThemeId {
+  return getStoredThemeByKey(TEACHER_PORTAL_THEME_STORAGE_KEY);
+}
+
+export function setStoredTeacherPortalTheme(theme: StudentPortalThemeId): void {
+  setStoredThemeByKey(
+    TEACHER_PORTAL_THEME_STORAGE_KEY,
+    TEACHER_PORTAL_THEME_CHANGE_EVENT,
+    theme
+  );
+}
+
+export function getStoredAdminPortalTheme(): StudentPortalThemeId {
+  return getStoredThemeByKey(ADMIN_PORTAL_THEME_STORAGE_KEY);
+}
+
+export function setStoredAdminPortalTheme(theme: StudentPortalThemeId): void {
+  setStoredThemeByKey(
+    ADMIN_PORTAL_THEME_STORAGE_KEY,
+    ADMIN_PORTAL_THEME_CHANGE_EVENT,
+    theme
+  );
+}
+
+export function getPortalThemeScopeForRole(role: string): PortalThemeScope {
+  if (role === 'parent') return 'student';
+  if (role === 'teacher') return 'teacher';
+  return 'admin';
+}
+
+export function getStoredPortalThemeForRole(role: string): StudentPortalThemeId {
+  const scope = getPortalThemeScopeForRole(role);
+  if (scope === 'student') return getStoredStudentPortalTheme();
+  if (scope === 'teacher') return getStoredTeacherPortalTheme();
+  return getStoredAdminPortalTheme();
+}
+
+export function setStoredPortalThemeForRole(role: string, theme: StudentPortalThemeId): void {
+  const scope = getPortalThemeScopeForRole(role);
+  if (scope === 'student') {
+    setStoredStudentPortalTheme(theme);
+  } else if (scope === 'teacher') {
+    setStoredTeacherPortalTheme(theme);
+  } else {
+    setStoredAdminPortalTheme(theme);
+  }
+}
+
+export function getPortalThemeInfo(themeId: StudentPortalThemeId): StudentPortalThemeInfo {
+  return STUDENT_PORTAL_THEMES.find((t) => t.id === themeId) || STUDENT_PORTAL_THEMES[0];
+}
+
+function getStoredThemeByKey(storageKey: string): StudentPortalThemeId {
   if (typeof window === 'undefined' || !window.localStorage) {
     return 'classic';
   }
   try {
-    const stored = localStorage.getItem(STUDENT_PORTAL_THEME_STORAGE_KEY) as StudentPortalThemeId | null;
+    const stored = localStorage.getItem(storageKey) as StudentPortalThemeId | null;
     if (stored && VALID_THEME_IDS.includes(stored)) {
       return stored;
     }
@@ -165,12 +238,16 @@ export function getStoredStudentPortalTheme(): StudentPortalThemeId {
   return 'classic';
 }
 
-export function setStoredStudentPortalTheme(theme: StudentPortalThemeId): void {
+function setStoredThemeByKey(
+  storageKey: string,
+  eventName: string,
+  theme: StudentPortalThemeId
+): void {
   if (typeof window === 'undefined' || !window.localStorage) return;
   try {
-    localStorage.setItem(STUDENT_PORTAL_THEME_STORAGE_KEY, theme);
+    localStorage.setItem(storageKey, theme);
     window.dispatchEvent(
-      new CustomEvent(STUDENT_PORTAL_THEME_CHANGE_EVENT, {
+      new CustomEvent(eventName, {
         detail: { theme },
       })
     );

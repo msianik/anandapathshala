@@ -461,5 +461,157 @@ body {
   }
 }
 
+/* =========================================================================
+   Teacher & Admin Portal Theme Engine (8 Themes matching Student Portal)
+   Scoped to [data-portal-theme] on Teacher / Admin portal shell
+   ========================================================================= */
+
+/* 1. Bento Grid Theme */
+[data-portal-theme="bento"] {
+  background: linear-gradient(180deg, #f1f5f9 0%, #f8fafc 45%, #ecfdf5 100%);
+}
+[data-portal-theme="bento"] header {
+  background-color: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  border-bottom-color: #cbd5e1;
+}
+[data-portal-theme="bento"] main .bg-white {
+  border-color: #dbe4ee;
+  box-shadow: 0 2px 10px -2px rgba(15, 23, 42, 0.05);
+}
+
+/* 2. Smart App Style Theme */
+[data-portal-theme="smart-app"] {
+  background: linear-gradient(180deg, #ecfdf5 0%, #f0fdfa 50%, #f8fafc 100%);
+}
+[data-portal-theme="smart-app"] header {
+  background-color: rgba(255, 255, 255, 0.95);
+  border-bottom-color: #99f6e4;
+}
+[data-portal-theme="smart-app"] main .rounded-2xl,
+[data-portal-theme="smart-app"] main .rounded-3xl {
+  border-radius: 1.5rem;
+}
+[data-portal-theme="smart-app"] main .bg-white {
+  border-color: #ccfbf1;
+  box-shadow: 0 6px 20px -6px rgba(13, 148, 136, 0.12);
+}
+
+/* 3. Elegant Split Portal Theme (Deep Emerald & Gold on Warm Ivory) */
+[data-portal-theme="elegant-split"] {
+  background: linear-gradient(180deg, #fbfaf5 0%, #f7f3e8 100%);
+}
+[data-portal-theme="elegant-split"] header {
+  background-color: #fffdf7;
+  border-bottom-color: rgba(217, 119, 6, 0.35);
+}
+[data-portal-theme="elegant-split"] main .bg-white {
+  background-color: #fffef9;
+  border-color: rgba(217, 119, 6, 0.25);
+  box-shadow: 0 4px 16px -4px rgba(6, 78, 59, 0.08);
+}
+
+/* 4. Playful Kids / Tactile 3D Theme */
+[data-portal-theme="playful"] {
+  background: radial-gradient(circle at top left, #e0f7ff 0%, #f4fbff 42%, #fefce8 100%);
+}
+[data-portal-theme="playful"] header {
+  background-color: #ffffff;
+  border-bottom: 3px solid #bae6fd;
+}
+[data-portal-theme="playful"] main .bg-white {
+  border-width: 2px;
+  border-bottom-width: 4px;
+  border-color: #bae6fd;
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 0 0 rgba(28, 176, 246, 0.16);
+}
+
+/* 5. Ultra-Clean Minimalist (Apple / Linear) */
+[data-portal-theme="apple"] {
+  background-color: #fafafa;
+}
+[data-portal-theme="apple"] header {
+  background-color: rgba(255, 255, 255, 0.85);
+  backdrop-filter: blur(18px);
+  border-bottom-color: #e5e7eb;
+}
+[data-portal-theme="apple"] main .bg-white {
+  background-color: #ffffff;
+  border-color: #e5e7eb;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03);
+}
+
+/* 6. Dark Premium Glassmorphism */
+[data-portal-theme="dark-glass"] {
+  background: radial-gradient(circle at 12% 0%, rgba(16, 185, 129, 0.16), transparent 36%),
+    radial-gradient(circle at 88% 8%, rgba(6, 182, 212, 0.14), transparent 34%),
+    #020617;
+  color: #f1f5f9;
+}
+[data-portal-theme="dark-glass"] header {
+  background-color: rgba(15, 23, 42, 0.86) !important;
+  backdrop-filter: blur(16px);
+  border-bottom-color: rgba(52, 211, 153, 0.22) !important;
+}
+[data-portal-theme="dark-glass"] header a,
+[data-portal-theme="dark-glass"] header .text-slate-900,
+[data-portal-theme="dark-glass"] header .text-slate-700 {
+  color: #f1f5f9 !important;
+}
+[data-portal-theme="dark-glass"] header .bg-slate-100\/90,
+[data-portal-theme="dark-glass"] header .bg-slate-50,
+[data-portal-theme="dark-glass"] header .bg-white {
+  background-color: rgba(15, 23, 42, 0.94) !important;
+  border-color: rgba(148, 163, 184, 0.22) !important;
+}
+[data-portal-theme="dark-glass"] main .bg-white,
+[data-portal-theme="dark-glass"] main .bg-slate-50,
+[data-portal-theme="dark-glass"] main .bg-slate-50\/70 {
+  background-color: rgba(15, 23, 42, 0.78) !important;
+  backdrop-filter: blur(12px);
+  border-color: rgba(52, 211, 153, 0.18) !important;
+  color: #f1f5f9;
+}
+[data-portal-theme="dark-glass"] main .text-slate-900,
+[data-portal-theme="dark-glass"] main .text-slate-800 {
+  color: #f8fafc !important;
+}
+[data-portal-theme="dark-glass"] main .text-slate-700,
+[data-portal-theme="dark-glass"] main .text-slate-600 {
+  color: #cbd5e1 !important;
+}
+[data-portal-theme="dark-glass"] main .text-slate-500,
+[data-portal-theme="dark-glass"] main .text-slate-400 {
+  color: #94a3b8 !important;
+}
+[data-portal-theme="dark-glass"] main .border-slate-100,
+[data-portal-theme="dark-glass"] main .border-slate-200,
+[data-portal-theme="dark-glass"] main .border-indigo-100 {
+  border-color: rgba(148, 163, 184, 0.2) !important;
+}
+[data-portal-theme="dark-glass"] main input,
+[data-portal-theme="dark-glass"] main select,
+[data-portal-theme="dark-glass"] main textarea {
+  background-color: rgba(30, 41, 59, 0.9) !important;
+  border-color: rgba(148, 163, 184, 0.3) !important;
+  color: #f8fafc !important;
+}
+
+/* 7. Colorful Illustrated School Portal */
+[data-portal-theme="illustrated"] {
+  background: linear-gradient(135deg, #ecfdf5 0%, #f0f9ff 48%, #fff7ed 100%);
+}
+[data-portal-theme="illustrated"] header {
+  background: linear-gradient(90deg, #ffffff 0%, #fffbeb 50%, #fdf2f8 100%);
+  border-bottom-color: #fbcfe8;
+}
+[data-portal-theme="illustrated"] main .bg-white {
+  background-color: rgba(255, 255, 255, 0.92);
+  border-color: #fbcfe8;
+  box-shadow: 0 6px 20px -8px rgba(236, 72, 153, 0.14);
+}
+
+
 
 
