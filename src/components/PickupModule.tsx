@@ -13,7 +13,6 @@ import {
   saveBiometricLogs,
 } from '../utils/biometricAttendanceLogic';
 import {
-  BENGALI_WEEKDAY_SHORT,
   MONTHLY_GATE_ARCHIVE_EVENT,
   buildMonthlyArchiveFromBiometricLogs,
   buildStudentMonthlyGateSummary,
@@ -121,9 +120,8 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
       s.rollNo.includes(searchQuery)
   );
 
-  // Monthly Calendar & Biometric Sync State
+  // Monthly Selector & Biometric Sync State
   const [selectedMonthKey, setSelectedMonthKey] = useState<string>(() => getCurrentMonthKey());
-  const [selectedCalendarDay, setSelectedCalendarDay] = useState<number | null>(null);
   const [bioSyncVersion, setBioSyncVersion] = useState<number>(0);
   const [isSyncingBiometric, setIsSyncingBiometric] = useState<boolean>(false);
   const [biometricSyncMsg, setBiometricSyncMsg] = useState<string | null>(null);
@@ -141,11 +139,6 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
       window.removeEventListener('storage', handleBioRefresh);
     };
   }, []);
-
-  // Reset selected day when changing month or student
-  useEffect(() => {
-    setSelectedCalendarDay(null);
-  }, [selectedMonthKey, currentStudent?.id]);
 
   // Sync biometric machine & Firestore cloud database into month-by-month archive
   const handleSyncBiometricMonthlyArchive = async () => {
@@ -224,11 +217,6 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
       archive: monthlyArchive,
     });
   }, [currentStudent, selectedMonthKey, allBioLogs, studentPickupLogs, monthlyArchive]);
-
-  const selectedDayRecord = useMemo(() => {
-    if (!monthlySummary || selectedCalendarDay === null) return null;
-    return monthlySummary.days.find((d) => d.day === selectedCalendarDay) || null;
-  }, [monthlySummary, selectedCalendarDay]);
 
   // Live Today Gate Record (used by top live status cards)
   const dailyGateHistory = useMemo(() => {
@@ -601,7 +589,7 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
                     📅 {currentStudent.nameBn}-এর প্রতিদিনের স্কুলে প্রবেশ ও প্রস্থান রেকর্ড
                   </h3>
                   <p className="text-xs text-slate-500 mt-0.5">
-                    উপরের মাস সিলেক্ট করে প্রতি মাসের ক্যালেন্ডার থেকে প্রতিদিনের বায়োমেট্রিক প্রবেশ (In-Time) ও প্রস্থান (Out-Time) রেকর্ড দেখুন।
+                    উপরের মাস সিলেক্ট করে ওই মাসের প্রতিদিনের বায়োমেট্রিক প্রবেশ (In-Time) ও প্রস্থান (Out-Time) রেকর্ড দেখুন।
                   </p>
                 </div>
 
@@ -714,175 +702,6 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
               )}
             </div>
 
-            {/* Interactive Monthly Calendar Grid */}
-            {monthlySummary && (
-              <div className="p-4 sm:p-6 border-b border-slate-100 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <Calendar className="w-4 h-4 text-emerald-700" />
-                    <h4 className="text-sm font-black text-slate-900">
-                      {monthlySummary.monthLabelBn} — মাসিক প্রবেশ ও প্রস্থান ক্যালেন্ডার
-                    </h4>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-3 text-[10px] sm:text-[11px] font-bold text-slate-600">
-                    <span className="inline-flex items-center gap-1">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> প্রবেশ ও প্রস্থান
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400" /> প্রবেশ (প্রস্থান অপেক্ষমাণ)
-                    </span>
-                    <span className="inline-flex items-center gap-1">
-                      <span className="w-2.5 h-2.5 rounded-full bg-rose-300" /> শুক্রবার ছুটি
-                    </span>
-                  </div>
-                </div>
-
-                {/* 7-Column Weekday Header */}
-                <div className="grid grid-cols-7 gap-1.5 sm:gap-2 text-center">
-                  {BENGALI_WEEKDAY_SHORT.map((dayName, idx) => (
-                    <div
-                      key={dayName}
-                      className={`py-1.5 rounded-lg text-[11px] sm:text-xs font-black ${
-                        idx === 5
-                          ? 'bg-rose-50 text-rose-700 border border-rose-200/70'
-                          : 'bg-slate-100 text-slate-700'
-                      }`}
-                    >
-                      {dayName}
-                    </div>
-                  ))}
-                </div>
-
-                {/* Calendar Days Grid */}
-                <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
-                  {Array.from({ length: monthlySummary.firstDayOfWeek }).map((_, idx) => (
-                    <div key={`empty-${idx}`} className="min-h-[68px] sm:min-h-[84px] rounded-xl bg-slate-50/50" />
-                  ))}
-
-                  {monthlySummary.days.map((dayRec) => {
-                    const isSelected = selectedCalendarDay === dayRec.day;
-                    const cellStyle =
-                      dayRec.status === 'completed'
-                        ? 'bg-emerald-50/90 border-emerald-300 hover:border-emerald-500'
-                        : dayRec.status === 'in_school'
-                        ? 'bg-amber-50/90 border-amber-300 hover:border-amber-500'
-                        : dayRec.status === 'weekend'
-                        ? 'bg-rose-50/60 border-rose-200/70 hover:border-rose-300'
-                        : dayRec.status === 'future'
-                        ? 'bg-slate-50/50 border-slate-100 text-slate-400'
-                        : 'bg-white border-slate-200/80 hover:border-slate-300';
-
-                    return (
-                      <button
-                        key={dayRec.dateIso}
-                        type="button"
-                        onClick={() => setSelectedCalendarDay(dayRec.day)}
-                        className={`min-h-[68px] sm:min-h-[84px] p-1.5 sm:p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${cellStyle} ${
-                          isSelected ? 'ring-2 ring-emerald-600 ring-offset-1 shadow-xs' : ''
-                        } ${dayRec.isToday ? 'border-2 border-emerald-600' : ''}`}
-                      >
-                        <div className="flex items-center justify-between gap-1 w-full">
-                          <span
-                            className={`text-xs sm:text-sm font-black leading-none ${
-                              dayRec.isToday
-                                ? 'bg-emerald-700 text-white px-1.5 py-0.5 rounded-md'
-                                : dayRec.isFriday
-                                ? 'text-rose-700'
-                                : dayRec.isFuture
-                                ? 'text-slate-400'
-                                : 'text-slate-800'
-                            }`}
-                          >
-                            {toBengaliNumber(dayRec.day)}
-                          </span>
-                          {dayRec.status === 'completed' && (
-                            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
-                          )}
-                          {dayRec.status === 'in_school' && (
-                            <span className="w-2 h-2 rounded-full bg-amber-500 shrink-0" />
-                          )}
-                        </div>
-
-                        <div className="space-y-0.5 w-full overflow-hidden">
-                          {dayRec.checkInTimeBn ? (
-                            <div className="text-[9px] sm:text-[10px] font-bold text-emerald-800 bg-white/80 px-1 py-0.5 rounded truncate border border-emerald-200/60">
-                              ↓ {dayRec.checkInTimeBn}
-                            </div>
-                          ) : null}
-                          {dayRec.checkOutTimeBn ? (
-                            <div className="text-[9px] sm:text-[10px] font-bold text-teal-800 bg-white/80 px-1 py-0.5 rounded truncate border border-teal-200/60">
-                              ↑ {dayRec.checkOutTimeBn}
-                            </div>
-                          ) : dayRec.checkInTimeBn ? (
-                            <div className="text-[9px] font-bold text-amber-700 truncate">
-                              {dayRec.isToday ? 'ক্লাসে আছে' : 'প্রস্থান নেই'}
-                            </div>
-                          ) : dayRec.isFriday ? (
-                            <div className="text-[9px] sm:text-[10px] font-bold text-rose-500">ছুটি</div>
-                          ) : !dayRec.isFuture ? (
-                            <div className="text-[9px] text-slate-400">—</div>
-                          ) : null}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Selected Calendar Day Detail Card */}
-                {selectedDayRecord && (
-                  <div className="p-4 rounded-2xl bg-gradient-to-r from-emerald-50/80 via-white to-teal-50/70 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-black text-slate-900">
-                          📅 {selectedDayRecord.dateBn} ({selectedDayRecord.weekdayBn})
-                        </span>
-                        <span
-                          className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
-                            selectedDayRecord.status === 'completed'
-                              ? 'bg-emerald-100 text-emerald-800'
-                              : selectedDayRecord.status === 'in_school'
-                              ? 'bg-amber-100 text-amber-800'
-                              : selectedDayRecord.status === 'weekend'
-                              ? 'bg-rose-100 text-rose-700'
-                              : 'bg-slate-100 text-slate-600'
-                          }`}
-                        >
-                          {selectedDayRecord.statusLabelBn}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-600">
-                        ডিভাইস: {selectedDayRecord.deviceNameBn} · গেট কোড:{' '}
-                        <span className="font-mono font-bold">{selectedDayRecord.gateCode}</span>
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 text-xs">
-                      <div className="px-3 py-1.5 rounded-xl bg-white border border-emerald-200">
-                        <span className="text-[10px] font-bold text-emerald-700 block">প্রবেশ সময় (In-Time)</span>
-                        <span className="font-mono font-black text-slate-900">
-                          {selectedDayRecord.checkInTimeBn || 'রেকর্ড নেই'}
-                        </span>
-                      </div>
-                      <div className="px-3 py-1.5 rounded-xl bg-white border border-teal-200">
-                        <span className="text-[10px] font-bold text-teal-700 block">প্রস্থান সময় (Out-Time)</span>
-                        <span className="font-mono font-black text-slate-900">
-                          {selectedDayRecord.checkOutTimeBn || 'রেকর্ড নেই'}
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setSelectedCalendarDay(null)}
-                        className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
-                        title="বন্ধ করুন"
-                      >
-                        <X className="w-4 h-4" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
             {/* Monthly Recorded Days — Desktop Table View */}
             {monthlySummary && monthlySummary.recordedDays.length > 0 ? (
               <>
@@ -912,10 +731,9 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
                       {monthlySummary.recordedDays.map((rec) => (
                         <tr
                           key={rec.dateIso}
-                          onClick={() => setSelectedCalendarDay(rec.day)}
-                          className={`hover:bg-slate-50/60 transition-colors cursor-pointer ${
+                          className={`hover:bg-slate-50/60 transition-colors ${
                             rec.isToday ? 'bg-emerald-50/30 font-medium' : ''
-                          } ${selectedCalendarDay === rec.day ? 'bg-emerald-50/70' : ''}`}
+                          }`}
                         >
                           <td className="py-3.5 px-4">
                             <div className="flex items-center gap-2">
