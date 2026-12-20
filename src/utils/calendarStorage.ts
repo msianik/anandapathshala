@@ -1,9 +1,31 @@
 import { useState, useEffect, useCallback } from 'react';
 import { AcademicCalendarEvent } from '../types/school';
-import { INITIAL_ACADEMIC_EVENTS } from '../data/mockData';
+import {
+  INITIAL_ACADEMIC_EVENTS,
+  OFFICIAL_2027_JAN_FEB_ACADEMIC_EVENTS,
+} from '../data/mockData';
 
 export const ACADEMIC_EVENTS_STORAGE_KEY = 'ananda_academic_calendar_events_v2';
 export const ACADEMIC_EVENTS_UPDATED_EVENT = 'ananda-academic-events-updated';
+
+/**
+ * Ensures the official January–February 2027 academic schedule events are present
+ * without duplicating or removing admin-added custom events.
+ */
+export function mergeOfficial2027CalendarEvents(
+  events: AcademicCalendarEvent[]
+): AcademicCalendarEvent[] {
+  const existingIds = new Set(events.map((e) => e.id));
+  const missingOfficial = OFFICIAL_2027_JAN_FEB_ACADEMIC_EVENTS.filter(
+    (ev) => !existingIds.has(ev.id)
+  );
+  if (missingOfficial.length === 0) {
+    return events;
+  }
+  // Remove obsolete placeholder 'cal-event-6' (2 Jan 2027) once official schedule is merged
+  const cleaned = events.filter((e) => e.id !== 'cal-event-6');
+  return [...cleaned, ...missingOfficial];
+}
 
 /**
  * Retrieves the currently saved academic events from localStorage or returns defaults
@@ -15,14 +37,14 @@ export function getStoredAcademicEvents(): AcademicCalendarEvent[] {
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          return parsed;
+          return mergeOfficial2027CalendarEvents(parsed);
         }
       }
     } catch (e) {
       console.warn('Failed to parse stored academic events:', e);
     }
   }
-  return INITIAL_ACADEMIC_EVENTS;
+  return mergeOfficial2027CalendarEvents(INITIAL_ACADEMIC_EVENTS);
 }
 
 /**

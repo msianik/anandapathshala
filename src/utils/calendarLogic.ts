@@ -79,10 +79,12 @@ export function parseDateString(dateStr?: string): { year: number; month: number
     return { year, month, day };
   }
 
-  // Bengali month names matching
+  // Bengali month names matching (normalize both য় and য় spellings)
+  const normalizeBnYa = (s: string) => s.replace(/\u09DF/g, '\u09AF\u09BC');
+  const normDateStr = normalizeBnYa(dateStr);
   for (let m = 0; m < BN_MONTH_NAMES.length; m++) {
-    const bnName = BN_MONTH_NAMES[m];
-    if (dateStr.includes(bnName)) {
+    const bnName = normalizeBnYa(BN_MONTH_NAMES[m]);
+    if (normDateStr.includes(bnName)) {
       // Find day (first number before month) and year (number after month)
       const parts = normalized.split(/\s+/);
       let day = 1;

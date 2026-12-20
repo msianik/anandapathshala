@@ -67,6 +67,7 @@ import { INITIAL_EXAM_SCHEDULES } from '../utils/examScheduleLogic';
 import { INITIAL_STUDENT_HEALTH_PROFILES } from '../utils/healthLogic';
 import { loadAllHomeworkChecklists } from '../utils/homeworkChecklistLogic';
 import { INITIAL_ACADEMIC_EVENTS, INITIAL_ADMISSIONS } from '../data/mockData';
+import { mergeOfficial2027CalendarEvents } from '../utils/calendarStorage';
 import { getAllStudentFeeConfigs } from '../utils/feeManagementLogic';
 import { INITIAL_STAFF_LEAVES } from '../utils/staffManagementLogic';
 import { INITIAL_PARENT_TEACHER_MESSAGES } from '../utils/directChatLogic';
@@ -2132,10 +2133,11 @@ export function subscribeToSchoolCloud(
         if (snap.exists()) {
           const data = snap.data();
           if (Array.isArray(data?.items)) {
+            const mergedAcademic = mergeOfficial2027CalendarEvents(data.items);
             safeProcessCloudUpdate(() => {
-              safeLocalSet('ananda_academic_calendar_events_v2', data.items);
-              listeners.onAcademicEventsChange?.(data.items);
-              window.dispatchEvent(new CustomEvent('ananda-academic-events-updated', { detail: { events: data.items } }));
+              safeLocalSet('ananda_academic_calendar_events_v2', mergedAcademic);
+              listeners.onAcademicEventsChange?.(mergedAcademic);
+              window.dispatchEvent(new CustomEvent('ananda-academic-events-updated', { detail: { events: mergedAcademic } }));
             });
           }
         } else {
