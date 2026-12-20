@@ -177,7 +177,7 @@ export const ParentClassRoutineView: React.FC<ParentClassRoutineViewProps> = ({
                 সেকশন: <strong className="text-amber-300">{myChild.section}</strong>
               </span>
               <span className="bg-black/30 px-3 py-1 rounded-xl border border-white/15">
-                রোল: <strong className="text-white">{toBengaliNumber(myChild.rollNo)}</strong>
+                আইডি নং: <strong className="text-white">{toBengaliNumber(myChild.rollNo)}</strong>
               </span>
               <span className="bg-black/30 px-3 py-1 rounded-xl border border-white/15">
                 শিফট: <strong className="text-emerald-300">{myChild.shift === 'day' ? 'দিবা শিফট (১১:০০ - ০২:০০)' : 'প্রভাতী শিফট (০৮:০০ - ১১:০০)'}</strong>
