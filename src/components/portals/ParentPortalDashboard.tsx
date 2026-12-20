@@ -94,6 +94,7 @@ import {
   ChevronDown,
   ChevronUp,
   Users,
+  Camera,
 } from 'lucide-react';
 import {
   StudentPortalThemeId,
@@ -338,6 +339,11 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
 
   const [parentPickupNote, setParentPickupNote] = useState('');
   const [pickupSentBanner, setPickupSentBanner] = useState(false);
+  const [pickupSenderType, setPickupSenderType] = useState<'guardian' | 'driver'>('guardian');
+  const [driverNameBn, setDriverNameBn] = useState('');
+  const [driverPhone, setDriverPhone] = useState('');
+  const [driverPhotoDataUrl, setDriverPhotoDataUrl] = useState<string | null>(null);
+  const [urgentAlertSuccess, setUrgentAlertSuccess] = useState<string | null>(null);
 
   // Student Portal UI Theme State & Live Sync
   const [portalTheme, setPortalTheme] = useState<StudentPortalThemeId>(() =>
@@ -630,16 +636,73 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
     return 'অভিভাবক';
   }, [account.nameBn, myChild]);
 
-  const handleParentArrivedAtGate = (e: React.FormEvent) => {
-    e.preventDefault();
-    onSendUrgentPickupAlert(
-      myChild,
-      childGuardianName,
-      'অভিভাবক (পোর্টাল থেকে)',
-      parentPickupNote || `আমি স্কুলের মেইন গেটে পৌঁছেছি, অনুগ্রহ করে ${myChild.nameBn}-কে পাঠানোর ব্যবস্থা করুন।`
+  const handleDriverPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') {
+        setDriverPhotoDataUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleParentArrivedAtGate = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (pickupSenderType === 'driver' && !driverNameBn.trim()) {
+      alert('অনুগ্রহ করে ড্রাইভার বা প্রতিনিধির নাম লিখুন।');
+      return;
+    }
+
+    const guardianName =
+      pickupSenderType === 'driver'
+        ? `${driverNameBn.trim()}${driverPhone.trim() ? ` (${driverPhone.trim()})` : ''}`
+        : childGuardianName;
+    const relation =
+      pickupSenderType === 'driver'
+        ? 'ড্রাইভার / প্রতিনিধি'
+        : 'অভিভাবক (পোর্টাল থেকে)';
+
+    const photoFlag = pickupSenderType === 'driver' && driverPhotoDataUrl ? ' [ছবিসহ ভেরিফাইড]' : '';
+    const baseNote =
+      parentPickupNote.trim() ||
+      `আমি স্কুলের মেইন গেটে পৌঁছেছি, অনুগ্রহ করে ${myChild.nameBn}-কে পাঠানোর ব্যবস্থা করুন।`;
+    const fullNote = `${baseNote}${photoFlag}`.trim();
+
+    if (pickupSenderType === 'driver') {
+      try {
+        const existing = JSON.parse(localStorage.getItem('ap_urgent_driver_pickup_requests') || '[]');
+        existing.unshift({
+          id: `drv-${Date.now()}`,
+          studentId: myChild.id,
+          studentNameBn: myChild.nameBn,
+          driverNameBn: driverNameBn.trim(),
+          driverPhone: driverPhone.trim(),
+          photoUrl: driverPhotoDataUrl,
+          noteBn: parentPickupNote.trim(),
+          createdAt: new Date().toISOString(),
+        });
+        localStorage.setItem('ap_urgent_driver_pickup_requests', JSON.stringify(existing.slice(0, 20)));
+      } catch {
+        // ignore storage quota errors
+      }
+    }
+
+    onSendUrgentPickupAlert(myChild, guardianName, relation, fullNote);
+    setUrgentAlertSuccess(
+      pickupSenderType === 'driver'
+        ? `ড্রাইভার / প্রতিনিধি (${driverNameBn.trim()})-এর${driverPhotoDataUrl ? ' ছবিসহ' : ''} জরুরি পিকআপ অ্যালার্ট শ্রেণি শিক্ষক ও গেট সিকিউরিটির কাছে পাঠানো হয়েছে!`
+        : 'আপনার জরুরি পিকআপ অ্যালার্ট শ্রেণি শিক্ষক ও গেট সিকিউরিটির কাছে পাঠানো হয়েছে!'
     );
     setParentPickupNote('');
     setPickupSentBanner(true);
+    if (pickupSenderType === 'driver') {
+      setDriverNameBn('');
+      setDriverPhone('');
+      setDriverPhotoDataUrl(null);
+    }
+    setTimeout(() => setUrgentAlertSuccess(null), 6000);
   };
 
   const handleManualSync = () => {
@@ -918,54 +981,128 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
 
       {/* Direct Parent-Teacher Chat and Exam Result cards removed from home overview as requested */}
 
-      {/* Parent 1-Click Urgent Pickup Request to Class Teacher via FCM */}
-      <div className="bg-white rounded-3xl border-2 border-amber-300 p-6 shadow-2xs space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      {/* Instant Teacher FCM Alert for Gate Arrival (Same as Security Tab #urgent-pickup-box) */}
+      <div
+        id="urgent-pickup-box"
+        className="bg-white rounded-2xl border border-rose-200 p-5 sm:p-6 shadow-2xs space-y-4"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-rose-100 pb-3">
           <div>
-            <h3 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <BellRing className="w-5 h-5 text-rose-600" />
-              <span>🚗 স্কুল গেটে পৌঁছেছেন? শ্রেণি শিক্ষককে তাৎক্ষণিক পিক-আপ মেসেজ পাঠান</span>
-            </h3>
+            <h4 className="text-sm font-bold text-rose-900 flex items-center gap-2">
+              <BellRing className="w-4 h-4 text-rose-600" />
+              <span>🚨 আপনি কি গেটে পৌঁছেছেন? শ্রেণি-শিক্ষককে দ্রুত অ্যালার্ট পাঠান</span>
+            </h4>
+            <p className="text-xs text-rose-700 mt-0.5">
+              স্কুলের গেটে পৌঁছালে শ্রেণি-শিক্ষককে তাৎক্ষণিক পুশ নোটিফিকেশন পাঠান যেন সন্তানকে দ্রুত প্রস্তুত করে গেটে পাঠানো হয়।
+            </p>
           </div>
-          <span className="text-[10px] font-bold bg-rose-100 text-rose-800 px-2.5 py-1 rounded-full shrink-0 self-start">
-            ইনস্ট্যান্ট শিক্ষক নোটিফিকেশন
+          <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 shrink-0 self-start border border-rose-200">
+            FCM Instant Alert
           </span>
         </div>
 
-        {pickupSentBanner && (
-          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-300 text-xs text-emerald-900 font-semibold flex items-center justify-between">
-            <span className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              শ্রেণি শিক্ষিকা {childClassTeacher.nameBn}-এর কাছে আপনার জরুরি পিক-আপ রিকোয়েস্ট সফলভাবে পৌঁছেছে!
-            </span>
-            <button
-              onClick={() => setPickupSentBanner(false)}
-              className="text-emerald-700 underline text-[11px]"
-            >
-              ঠিক আছে
-            </button>
+        <div className="flex items-center gap-2 pt-1 flex-wrap">
+          <button
+            type="button"
+            onClick={() => setPickupSenderType('guardian')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+              pickupSenderType === 'guardian'
+                ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                : 'bg-rose-50/50 text-rose-800 border-rose-200 hover:bg-rose-100'
+            }`}
+          >
+            অভিভাবক নিজে
+          </button>
+          <button
+            type="button"
+            onClick={() => setPickupSenderType('driver')}
+            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+              pickupSenderType === 'driver'
+                ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                : 'bg-rose-50/50 text-rose-800 border-rose-200 hover:bg-rose-100'
+            }`}
+          >
+            🚗 ড্রাইভার / প্রতিনিধি পাঠাচ্ছেন (ছবিসহ)
+          </button>
+        </div>
+
+        {pickupSenderType === 'driver' && (
+          <div className="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200 space-y-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input
+                type="text"
+                value={driverNameBn}
+                onChange={(e) => setDriverNameBn(e.target.value)}
+                placeholder="ড্রাইভার / প্রতিনিধির নাম *"
+                className="px-3 py-2 text-xs bg-white border border-rose-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 text-slate-800"
+              />
+              <input
+                type="text"
+                value={driverPhone}
+                onChange={(e) => setDriverPhone(e.target.value)}
+                placeholder="মোবাইল নম্বর (যেমন: ০১৭XX-XXXXXX)"
+                className="px-3 py-2 text-xs bg-white border border-rose-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 text-slate-800 font-mono"
+              />
+            </div>
+            <div className="flex items-center gap-3 flex-wrap">
+              <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-rose-300 text-rose-800 text-xs font-bold cursor-pointer hover:bg-rose-100/60 transition">
+                <Camera className="w-4 h-4 text-rose-600" />
+                <span>{driverPhotoDataUrl ? 'ছবি পরিবর্তন করুন' : 'ড্রাইভারের ছবি আপলোড করুন'}</span>
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleDriverPhotoChange}
+                  className="hidden"
+                />
+              </label>
+              {driverPhotoDataUrl && (
+                <div className="flex items-center gap-2 bg-white px-2.5 py-1 rounded-xl border border-emerald-200">
+                  <img
+                    src={driverPhotoDataUrl}
+                    alt="ড্রাইভারের ছবি"
+                    className="w-8 h-8 rounded-lg object-cover border border-emerald-300"
+                  />
+                  <span className="text-[11px] font-bold text-emerald-700">ছবি সংযুক্ত ✓</span>
+                  <button
+                    type="button"
+                    onClick={() => setDriverPhotoDataUrl(null)}
+                    className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                    title="ছবি সরান"
+                  >
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
         <form
           onSubmit={handleParentArrivedAtGate}
-          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
+          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1"
         >
           <input
             type="text"
             value={parentPickupNote}
             onChange={(e) => setParentPickupNote(e.target.value)}
-            placeholder="শিক্ষকের জন্য বার্তা (ঐচ্ছিক): যেমন—আমি মেইন গেটে আছি, আদিত্যকে ব্যাগসহ পাঠিয়ে দিন..."
-            className="flex-1 px-4 py-2.5 text-xs bg-amber-50/50 border border-amber-300 rounded-xl focus:outline-none focus:bg-white"
+            placeholder="যেমন: জরুরি কাজে নির্ধারিত সময়ের আগে গেট ১-এ এসেছি..."
+            className="flex-1 px-3.5 py-2.5 text-xs bg-rose-50/40 border border-rose-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 text-slate-800 placeholder-slate-400"
           />
           <button
             type="submit"
-            className="px-5 py-2.5 bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-700 hover:to-amber-700 text-white rounded-xl text-xs font-bold shadow-sm flex items-center justify-center gap-2 whitespace-nowrap"
+            className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2 whitespace-nowrap active:scale-98 cursor-pointer"
           >
-            <Send className="w-4 h-4" />
-            <span>আমি গেটে আছি — শিক্ষককে জানান</span>
+            <BellRing className="w-4 h-4" />
+            <span>শিক্ষক ও গেট সিকিউরিটিকে জরুরি অ্যালার্ট পাঠান</span>
           </button>
         </form>
+
+        {urgentAlertSuccess && (
+          <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span>{urgentAlertSuccess}</span>
+          </div>
+        )}
       </div>
 
       {/* ========================================================
