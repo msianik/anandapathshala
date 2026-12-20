@@ -22,6 +22,7 @@ PUBLIC_JSON = os.path.join(ROOT_DIR, "public", "attendance_synced_logs.json")
 FIREBASE_CONFIG = os.path.join(ROOT_DIR, "firebase-applet-config.json")
 
 sys.path.insert(0, SCRIPT_DIR)
+from firestore_auth import get_firestore_auth_headers, get_firestore_portal_base  # noqa: E402
 from notify_ntfy import send_ntfy  # noqa: E402
 
 BDT_TZ = timezone(timedelta(hours=6))
@@ -29,18 +30,13 @@ BDT_TZ = timezone(timedelta(hours=6))
 
 def check_firestore_health() -> tuple[bool, dict, str]:
     """Verify Firestore portal_data/biometric_logs is reachable without 403/errors."""
-    project_id = "anando-pathshala-b044f"
-    if os.path.exists(FIREBASE_CONFIG):
-        try:
-            with open(FIREBASE_CONFIG, "r", encoding="utf-8") as f:
-                cfg = json.load(f)
-                project_id = cfg.get("projectId", project_id)
-        except Exception:
-            pass
+    auth_headers, auth_err = get_firestore_auth_headers()
+    if not auth_headers:
+        return False, {}, f"Firestore Auth ত্রুটি: {auth_err}"
 
-    url = f"https://firestore.googleapis.com/v1/projects/{project_id}/databases/(default)/documents/portal_data/biometric_logs"
+    url = f"{get_firestore_portal_base()}/biometric_logs"
     try:
-        req = urllib.request.Request(url, method="GET")
+        req = urllib.request.Request(url, headers=auth_headers, method="GET")
         with urllib.request.urlopen(req, timeout=20) as resp:
             if resp.status != 200:
                 return False, {}, f"Firestore HTTP {resp.status}"

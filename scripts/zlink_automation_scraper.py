@@ -41,7 +41,7 @@ ZLINK_URL = os.getenv("ZLINK_URL", config.get("zlink_url", "https://zlink.minerv
 USERNAME = os.getenv("ZLINK_USERNAME", config.get("username", "")).strip()
 PASSWORD = os.getenv("ZLINK_PASSWORD", config.get("password", "")).strip()
 SYNC_INTERVAL_MINUTES = int(os.getenv("SYNC_INTERVAL_MINUTES", config.get("sync_interval_minutes", 15)))
-HEADLESS = bool(os.getenv("HEADLESS", config.get("headless", True)))
+HEADLESS = str(os.getenv("HEADLESS", config.get("headless", True))).lower() not in ("false", "0", "no")
 
 def run_scraper():
     try:
@@ -222,9 +222,17 @@ def run_scraper():
                 import urllib.error
                 from datetime import timezone, timedelta
 
+                script_dir = os.path.dirname(os.path.abspath(__file__))
+                if script_dir not in sys.path:
+                    sys.path.insert(0, script_dir)
+                from firestore_auth import get_firestore_auth_headers, get_firestore_portal_base
+
                 bdt_tz = timezone(timedelta(hours=6))
-                fs_base = "https://firestore.googleapis.com/v1/projects/gen-lang-client-0036381817/databases/ai-studio-kindergartenscho-9ee82096-0aea-4672-a0ef-ed73933e59d3/documents/portal_data"
+                fs_base = get_firestore_portal_base()
                 fs_url = f"{fs_base}/biometric_logs"
+                fs_auth_headers, fs_auth_err = get_firestore_auth_headers()
+                if not fs_auth_headers:
+                    raise RuntimeError(f"Firestore Auth ব্যর্থ: {fs_auth_err}")
 
                 bn_digits = str.maketrans("0123456789", "০১২৩৪৫৬৭৮৯")
                 en_digits = str.maketrans("০১২৩৪৫৬৭৮৯", "0123456789")
@@ -256,7 +264,7 @@ def run_scraper():
                 student_lookup = {}
                 teacher_lookup = {}
                 try:
-                    with urllib.request.urlopen(urllib.request.Request(f"{fs_base}/students", method="GET"), timeout=15) as s_resp:
+                    with urllib.request.urlopen(urllib.request.Request(f"{fs_base}/students", headers=fs_auth_headers, method="GET"), timeout=15) as s_resp:
                         if s_resp.status == 200:
                             s_doc = json.loads(s_resp.read().decode("utf-8"))
                             for sv in s_doc.get("fields", {}).get("items", {}).get("arrayValue", {}).get("values", []):
@@ -279,7 +287,7 @@ def run_scraper():
                     print(f"[!] শিক্ষার্থী তালিকা লোড সতর্কতা: {st_err}", flush=True)
 
                 try:
-                    with urllib.request.urlopen(urllib.request.Request(f"{fs_base}/teachers", method="GET"), timeout=15) as t_resp:
+                    with urllib.request.urlopen(urllib.request.Request(f"{fs_base}/teachers", headers=fs_auth_headers, method="GET"), timeout=15) as t_resp:
                         if t_resp.status == 200:
                             t_doc = json.loads(t_resp.read().decode("utf-8"))
                             for tv in t_doc.get("fields", {}).get("items", {}).get("arrayValue", {}).get("values", []):
@@ -335,7 +343,7 @@ def run_scraper():
                 existing_bio_map = {}
                 dropped_invalid_count = 0
                 try:
-                    get_req = urllib.request.Request(fs_url, method="GET")
+                    get_req = urllib.request.Request(fs_url, headers=fs_auth_headers, method="GET")
                     with urllib.request.urlopen(get_req, timeout=15) as get_resp:
                         if get_resp.status == 200:
                             existing_doc = json.loads(get_resp.read().decode("utf-8"))
@@ -474,7 +482,7 @@ def run_scraper():
                 req = urllib.request.Request(
                     target_url,
                     data=json.dumps(body).encode("utf-8"),
-                    headers={"Content-Type": "application/json"},
+                    headers={**fs_auth_headers, "Content-Type": "application/json"},
                     method="PATCH"
                 )
                 with urllib.request.urlopen(req, timeout=20) as resp:
