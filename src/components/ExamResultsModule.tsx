@@ -284,7 +284,7 @@ export const ExamResultsModule: React.FC<ExamResultsModuleProps> = ({
                 <div className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-emerald-100 font-medium">
                   <span>শ্রেণি: {getSchoolClassNameBn(parentStudent?.className || parentResult?.className || 'Nursery')}</span>
                   <span>•</span>
-                  <span>রোল: {toBengaliNumber(parentStudent?.rollNo || parentResult?.rollNo || '১০১')}</span>
+                  <span>আইডি নং: {toBengaliNumber(parentStudent?.rollNo || parentResult?.rollNo || '১০১')}</span>
                   <span>•</span>
                   <span>শাখা: {parentStudent?.section || parentResult?.sectionBn || 'ক (শাপলা)'}</span>
                   <span>•</span>
@@ -1226,7 +1226,7 @@ const EditStudentMarksModal: React.FC<EditStudentMarksModalProps> = ({
             <div>
               <h3 className="font-bold text-base sm:text-lg">নম্বর এন্ট্রি ও মূল্যায়ন</h3>
               <p className="text-xs text-emerald-100">
-                {result.studentNameBn} · রোল: {result.rollNo} · {getSchoolClassNameBn(result.className)}
+                {result.studentNameBn} · আইডি নং: {result.rollNo} · {getSchoolClassNameBn(result.className)}
               </p>
             </div>
           </div>
