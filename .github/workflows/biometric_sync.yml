@@ -32,7 +32,7 @@ jobs:
 
       - name: Install Playwright & Dependencies
         run: |
-          pip install playwright
+          pip install playwright google-auth requests
           playwright install --with-deps chromium
 
       - name: Run Zero-Token Biometric Cloud Watchdog
@@ -40,6 +40,11 @@ jobs:
           ZLINK_USERNAME: ${{ secrets.ZLINK_USERNAME || 'msianik.bd@gmail.com' }}
           ZLINK_PASSWORD: ${{ secrets.ZLINK_PASSWORD || 'Azrin@2103' }}
           NTFY_TOPIC: ${{ secrets.NTFY_TOPIC || 'ananda-pathshala-6a485ba9a4fa' }}
+          FIREBASE_SERVICE_ACCOUNT_JSON: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_JSON }}
+          PORTAL_AUTH_IDENTIFIER: ${{ secrets.PORTAL_AUTH_IDENTIFIER }}
+          PORTAL_AUTH_PASSWORD: ${{ secrets.PORTAL_AUTH_PASSWORD }}
+          FIREBASE_AUTH_EMAIL: ${{ secrets.FIREBASE_AUTH_EMAIL }}
+          FIREBASE_AUTH_PASSWORD: ${{ secrets.FIREBASE_AUTH_PASSWORD }}
           HEADLESS: 'true'
           SYNC_ONCE: 'true'
           FORCE_NTFY_REPORT: ${{ github.event_name == 'workflow_dispatch' && inputs.send_ntfy_report || 'false' }}
