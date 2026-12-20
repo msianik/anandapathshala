@@ -326,7 +326,7 @@ export const UserProfileModal: React.FC<UserProfileModalProps> = ({
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="bg-white p-2 rounded-xl border border-amber-100">
                       <span className="text-[10px] text-slate-400 font-bold flex items-center gap-1">
-                        <Hash className="w-3 h-3 text-amber-600" /> রোল নম্বর
+                        <Hash className="w-3 h-3 text-amber-600" /> আইডি নম্বর
                       </span>
                       <p className="font-black text-slate-900 mt-0.5">
                         {toBengaliNumber(linkedStudent.rollNo || '০১')}
