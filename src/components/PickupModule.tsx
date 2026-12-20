@@ -276,9 +276,18 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
     }, 1200);
   };
 
+  const isMobileDevice =
+    typeof navigator !== 'undefined' &&
+    /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+
   const handleDriverPhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      alert('অনুগ্রহ করে শুধুমাত্র ছবি (JPG, PNG, WEBP) নির্বাচন করুন।');
+      e.target.value = '';
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === 'string') {
@@ -286,6 +295,7 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
       }
     };
     reader.readAsDataURL(file);
+    e.target.value = '';
   };
 
   const handleDispatchUrgentPickupFcm = () => {
@@ -1047,13 +1057,28 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
                         className="px-3 py-2 text-xs bg-white border border-rose-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 text-slate-800 font-mono"
                       />
                     </div>
-                    <div className="flex items-center gap-3 flex-wrap">
+                    <div className="flex items-center gap-2.5 flex-wrap">
                       <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-rose-300 text-rose-800 text-xs font-bold cursor-pointer hover:bg-rose-100/60 transition">
                         <Camera className="w-4 h-4 text-rose-600" />
                         <span>{driverPhotoDataUrl ? 'ছবি পরিবর্তন করুন' : 'ড্রাইভারের ছবি আপলোড করুন'}</span>
                         <input
                           type="file"
+                          accept="image/jpeg,image/png,image/webp,image/*"
+                          onChange={handleDriverPhotoChange}
+                          className="hidden"
+                        />
+                      </label>
+                      <label
+                        className={`${
+                          isMobileDevice ? 'inline-flex' : 'inline-flex md:hidden'
+                        } items-center gap-2 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer shadow-xs transition`}
+                      >
+                        <Camera className="w-4 h-4" />
+                        <span>ক্যামেরা চালু করুন</span>
+                        <input
+                          type="file"
                           accept="image/*"
+                          capture="environment"
                           onChange={handleDriverPhotoChange}
                           className="hidden"
                         />
