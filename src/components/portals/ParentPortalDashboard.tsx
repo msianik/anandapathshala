@@ -842,7 +842,7 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
                   শ্রেণি: <strong className="text-amber-300 font-bold">{getSchoolClassNameBn(myChild.className)}</strong> ({myChild.section})
                 </span>
                 <span>·</span>
-                <span>রোল: <strong>{myChild.rollNo}</strong></span>
+                <span>আইডি নং- <strong>{myChild.rollNo}</strong></span>
                 <span>·</span>
                 <span>ব্লাড গ্রুপ: <strong>{myChild.bloodGroup}</strong></span>
                 <span>·</span>
@@ -1003,29 +1003,42 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
           </h4>
         </div>
 
-        <div className="flex items-center gap-2 pt-1 flex-wrap">
-          <button
-            type="button"
-            onClick={() => setPickupSenderType('guardian')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-              pickupSenderType === 'guardian'
-                ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                : 'bg-rose-50/50 text-rose-800 border-rose-200 hover:bg-rose-100'
-            }`}
-          >
-            অভিভাবক নিজে
-          </button>
-          <button
-            type="button"
-            onClick={() => setPickupSenderType('driver')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
-              pickupSenderType === 'driver'
-                ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
-                : 'bg-rose-50/50 text-rose-800 border-rose-200 hover:bg-rose-100'
-            }`}
-          >
-            🚗 ড্রাইভার / প্রতিনিধি পাঠাচ্ছেন (ছবিসহ)
-          </button>
+        <div className="flex items-center justify-between gap-2 pt-1 flex-wrap">
+          <div className="flex items-center gap-2 flex-wrap">
+            <button
+              type="button"
+              onClick={() => setPickupSenderType('guardian')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                pickupSenderType === 'guardian'
+                  ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                  : 'bg-rose-50/50 text-rose-800 border-rose-200 hover:bg-rose-100'
+              }`}
+            >
+              অভিভাবক নিজে
+            </button>
+            <button
+              type="button"
+              onClick={() => setPickupSenderType('driver')}
+              className={`px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ${
+                pickupSenderType === 'driver'
+                  ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                  : 'bg-rose-50/50 text-rose-800 border-rose-200 hover:bg-rose-100'
+              }`}
+            >
+              🚗 ড্রাইভার / প্রতিনিধি পাঠাচ্ছেন (ছবিসহ)
+            </button>
+          </div>
+
+          {pickupSenderType === 'guardian' && (
+            <button
+              type="button"
+              onClick={() => handleParentArrivedAtGate()}
+              className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2 whitespace-nowrap active:scale-98 cursor-pointer"
+            >
+              <BellRing className="w-4 h-4" />
+              <span>শিক্ষক ও গেট সিকিউরিটিকে জরুরি অ্যালার্ট পাঠান</span>
+            </button>
+          )}
         </div>
 
         {pickupSenderType === 'driver' && (
@@ -1046,73 +1059,64 @@ export const ParentPortalDashboard: React.FC<ParentPortalDashboardProps> = ({
                 className="px-3 py-2 text-xs bg-white border border-rose-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 text-slate-800 font-mono"
               />
             </div>
-            <div className="flex items-center gap-2.5 flex-wrap">
-              <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-rose-300 text-rose-800 text-xs font-bold cursor-pointer hover:bg-rose-100/60 transition">
-                <Camera className="w-4 h-4 text-rose-600" />
-                <span>{driverPhotoDataUrl ? 'ছবি পরিবর্তন করুন' : 'ড্রাইভারের ছবি আপলোড করুন'}</span>
-                <input
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,image/*"
-                  onChange={handleDriverPhotoChange}
-                  className="hidden"
-                />
-              </label>
-              <label
-                className={`${
-                  isMobileDevice ? 'inline-flex' : 'inline-flex md:hidden'
-                } items-center gap-2 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer shadow-xs transition`}
-              >
-                <Camera className="w-4 h-4" />
-                <span>ক্যামেরা চালু করুন</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  capture="environment"
-                  onChange={handleDriverPhotoChange}
-                  className="hidden"
-                />
-              </label>
-              {driverPhotoDataUrl && (
-                <div className="flex items-center gap-2 bg-white px-2.5 py-1 rounded-xl border border-emerald-200">
-                  <img
-                    src={driverPhotoDataUrl}
-                    alt="ড্রাইভারের ছবি"
-                    className="w-8 h-8 rounded-lg object-cover border border-emerald-300"
+            <div className="flex items-center justify-between gap-2.5 flex-wrap">
+              <div className="flex items-center gap-2.5 flex-wrap">
+                <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-rose-300 text-rose-800 text-xs font-bold cursor-pointer hover:bg-rose-100/60 transition">
+                  <Camera className="w-4 h-4 text-rose-600" />
+                  <span>{driverPhotoDataUrl ? 'ছবি পরিবর্তন করুন' : 'ড্রাইভারের ছবি আপলোড করুন'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,image/*"
+                    onChange={handleDriverPhotoChange}
+                    className="hidden"
                   />
-                  <span className="text-[11px] font-bold text-emerald-700">ছবি সংযুক্ত ✓</span>
-                  <button
-                    type="button"
-                    onClick={() => setDriverPhotoDataUrl(null)}
-                    className="text-slate-400 hover:text-rose-600 cursor-pointer"
-                    title="ছবি সরান"
-                  >
-                    <X className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-              )}
+                </label>
+                <label
+                  className={`${
+                    isMobileDevice ? 'inline-flex' : 'inline-flex md:hidden'
+                  } items-center gap-2 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer shadow-xs transition`}
+                >
+                  <Camera className="w-4 h-4" />
+                  <span>ক্যামেরা চালু করুন</span>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handleDriverPhotoChange}
+                    className="hidden"
+                  />
+                </label>
+                {driverPhotoDataUrl && (
+                  <div className="flex items-center gap-2 bg-white px-2.5 py-1 rounded-xl border border-emerald-200">
+                    <img
+                      src={driverPhotoDataUrl}
+                      alt="ড্রাইভারের ছবি"
+                      className="w-8 h-8 rounded-lg object-cover border border-emerald-300"
+                    />
+                    <span className="text-[11px] font-bold text-emerald-700">ছবি সংযুক্ত ✓</span>
+                    <button
+                      type="button"
+                      onClick={() => setDriverPhotoDataUrl(null)}
+                      className="text-slate-400 hover:text-rose-600 cursor-pointer"
+                      title="ছবি সরান"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => handleParentArrivedAtGate()}
+                className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2 whitespace-nowrap active:scale-98 cursor-pointer"
+              >
+                <BellRing className="w-4 h-4" />
+                <span>শিক্ষক ও গেট সিকিউরিটিকে জরুরি অ্যালার্ট পাঠান</span>
+              </button>
             </div>
           </div>
         )}
-
-        <form
-          onSubmit={handleParentArrivedAtGate}
-          className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 pt-1"
-        >
-          <input
-            type="text"
-            value={parentPickupNote}
-            onChange={(e) => setParentPickupNote(e.target.value)}
-            placeholder="যেমন: জরুরি কাজে নির্ধারিত সময়ের আগে গেট ১-এ এসেছি..."
-            className="flex-1 px-3.5 py-2.5 text-xs bg-rose-50/40 border border-rose-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-rose-500/20 text-slate-800 placeholder-slate-400"
-          />
-          <button
-            type="submit"
-            className="px-4 py-2.5 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold shadow-xs transition-all flex items-center justify-center gap-2 whitespace-nowrap active:scale-98 cursor-pointer"
-          >
-            <BellRing className="w-4 h-4" />
-            <span>শিক্ষক ও গেট সিকিউরিটিকে জরুরি অ্যালার্ট পাঠান</span>
-          </button>
-        </form>
 
         {urgentAlertSuccess && (
           <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center gap-2">

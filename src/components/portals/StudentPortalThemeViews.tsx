@@ -207,7 +207,7 @@ export const StudentPortalThemeViews: React.FC<StudentPortalThemeViewProps> = (p
                 </span>
               </div>
               <p className="text-xs text-slate-500 mt-1">
-                {getSchoolClassNameBn(myChild.className)} · {myChild.section} · রোল: {myChild.rollNo} · ব্লাড গ্রুপ: {myChild.bloodGroup || 'N/A'} · অভিভাবক: {childGuardianName}
+                {getSchoolClassNameBn(myChild.className)} · {myChild.section} · আইডি নং- {myChild.rollNo} · ব্লাড গ্রুপ: {myChild.bloodGroup || 'N/A'} · অভিভাবক: {childGuardianName}
               </p>
             </div>
           </div>
@@ -920,7 +920,7 @@ export const StudentPortalThemeViews: React.FC<StudentPortalThemeViewProps> = (p
               <p className="text-xs font-bold text-slate-500 mt-1 flex flex-wrap items-center gap-1.5">
                 <span>{getSchoolClassNameBn(myChild.className)} ({myChild.section})</span>
                 <span>·</span>
-                <span>রোল: {myChild.rollNo}</span>
+                <span>আইডি নং- {myChild.rollNo}</span>
                 <span>·</span>
                 <span>অভিভাবক: {childGuardianName}</span>
                 <span>·</span>
