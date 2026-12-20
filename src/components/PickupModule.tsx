@@ -1000,18 +1000,10 @@ export const PickupModule: React.FC<PickupModuleProps> = ({
               {/* Instant Teacher FCM Alert for Gate Arrival */}
               <div id="urgent-pickup-box" className="bg-white rounded-2xl border border-rose-200 p-5 sm:p-6 shadow-2xs space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-rose-100 pb-3">
-                  <div>
-                    <h4 className="text-sm font-bold text-rose-900 flex items-center gap-2">
-                      <BellRing className="w-4 h-4 text-rose-600" />
-                      <span>🚨 আপনি কি গেটে পৌঁছেছেন? শ্রেণি-শিক্ষককে দ্রুত অ্যালার্ট পাঠান</span>
-                    </h4>
-                    <p className="text-xs text-rose-700 mt-0.5">
-                      স্কুলের গেটে পৌঁছালে শ্রেণি-শিক্ষককে তাৎক্ষণিক পুশ নোটিফিকেশন পাঠান যেন সন্তানকে দ্রুত প্রস্তুত করে গেটে পাঠানো হয়।
-                    </p>
-                  </div>
-                  <span className="text-[10px] font-bold uppercase px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 shrink-0 self-start border border-rose-200">
-                    FCM Instant Alert
-                  </span>
+                  <h4 className="text-sm font-bold text-rose-900 flex items-center gap-2">
+                    <BellRing className="w-4 h-4 text-rose-600" />
+                    <span>🚨 আপনি কি গেটে পৌঁছেছেন? শ্রেণি-শিক্ষককে দ্রুত অ্যালার্ট পাঠান</span>
+                  </h4>
                 </div>
 
                 <div className="flex items-center gap-2 pt-1">
